@@ -5,6 +5,7 @@ body[data-controller="Home" i] {
 	main {
 		margin-top: 0;
 	}
+
 	/* ログインしていない場合だと、検索ボックスがないのでボーダーが二重になってしまうので消す */
 	& main:not(:has(#search-box)) > h1 {
 		border-top: none;
@@ -38,6 +39,7 @@ body[data-controller="Home" i] {
 	.nav-sub {
 		border-top: none;
 	}
+
 	/* トップページ ユーザー検索結果 */
 	#user-list ul {
 		display: block;
@@ -51,6 +53,7 @@ body[data-controller="Home" i] {
 	.pagination {
 		margin-top: 0;
 	}
+
 	/* プライバシーポリシー、利用規約、運営者情報ページのスタイル */
 	&[data-action="Privacy" i],
 	&[data-action="Terms" i],
@@ -59,6 +62,7 @@ body[data-controller="Home" i] {
 			border-top: none;
 		}
 	}
+
 	/* 運営者ページ */
 	.operator-info {
 		padding: 0.5rem 0.5rem 0 0.5rem;
@@ -98,9 +102,5 @@ body[data-controller="Home" i] {
 	&[data-action="Terms" i] main > article,
 	&[data-action="Operator" i] main > article {
 		margin-top: 0.5rem;
-	}
-
-	footer {
-		border-top: 1px solid var(--color-border);
 	}
 }

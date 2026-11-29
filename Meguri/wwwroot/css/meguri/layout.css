@@ -51,6 +51,8 @@ main {
 }
 
 footer {
+	border-top: 1px solid var(--color-border);
+
 	:where(nav.nav-grid) + & {
 		margin-top: 0;
 	}

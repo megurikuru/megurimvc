@@ -4,6 +4,9 @@ body[data-controller="Tag" i] {
 		border-bottom: 1px solid var(--color-border);
 	}
 
+
+
+
 	.pagination {
 		border-top: none;
 	}
@@ -23,6 +26,10 @@ body[data-controller="Tag" i] {
 
 		#post-list > article:first-of-type h1 {
 			border-top: none;
+		}
+
+		#post-list > article:last-child {
+			padding-bottom: 0.5rem;
 		}
 
 		nav.pagination {
