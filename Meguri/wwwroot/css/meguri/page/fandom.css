@@ -12,13 +12,20 @@ body[data-controller="Fandom" i] {
 		}
 
 		.pagination {
-			border-top: none;
+			/*border-top: none;*/
+			/*border-bottom: 1px solid var(--color-border);*/
 			margin-top: 0;
 		}
 
 		nav#nav-main {
 			margin-top: 0;
 			border-top: none;
+		}
+
+		&:has(.pagination) {
+			nav#nav-main {
+				margin-top: 0.5rem;
+			}
 		}
 	}
 }

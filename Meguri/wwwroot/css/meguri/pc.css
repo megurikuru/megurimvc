@@ -345,4 +345,11 @@
 			}
 		}
 	}
+
+	body[data-controller="Fandom" i][data-action="Details" i] {
+		.pagination {
+			border-top: none;
+		}
+	}		
+
 }
