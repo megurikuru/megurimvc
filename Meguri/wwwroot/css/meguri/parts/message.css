@@ -3,6 +3,8 @@
 /* メッセージ一覧 */
 #messageContainer {
 	display: block;
+	margin-top: 0.5rem;
+	border-top: 1px solid var(--color-border);
 
 	& > :not([hidden]) ~ :not([hidden]) {
 		margin-top: 0.5rem;
@@ -267,12 +269,6 @@
 
 .message-composer {
 	border-top: 1px solid var(--color-border);
-
-	:is(h1, h2) + &,
-	:is(h1, h2) + div > &:first-child,
-	:has(> :is(h1, h2):last-child) + & {
-		border-top: none;
-	}
 
 	& > form {
 		display: block;

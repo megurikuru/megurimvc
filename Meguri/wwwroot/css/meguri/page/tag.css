@@ -1,18 +1,7 @@
 body[data-controller="Tag" i] {
 
-	#post-list {
-		border-bottom: 1px solid var(--color-border);
-	}
-
-
-
-
 	.pagination {
-		border-top: none;
-	}
-
-	#search-box {
-		border-top: none;
+		border-top: 1px solid var(--color-border);
 	}
 
 	footer {
@@ -20,61 +9,78 @@ body[data-controller="Tag" i] {
 	}
 
 	&[data-action="Details" i] {
-		#post-list > h1 {
-			border-top: none;
-		}
 
-		#post-list > article:first-of-type h1 {
-			border-top: none;
-		}
 
-		#post-list > article:last-child {
-			padding-bottom: 0.5rem;
-		}
+		#post-list {
+			& > h1 {
+				border-top: 1px solid var(--color-border);
+			}
 
-		nav.pagination {
-			margin-top: 0;
-		}
-	}
+			& > h1 + article {
+				border-top: 1px solid var(--color-border);
+			}
 
-	&[data-action="Disambiguation" i] {
+			& > article:not(:has(h1)) {
+				border-top: none;
+			}
 
-		main:has(nav) {
-			article:nth-child(2) {
+			p:first-child {
 				border-top: 1px solid var(--color-border);
 			}
 		}
+	}
 
-		article:first-child {
+	#post-list > h1 {
+		border-top: none;
+	}
+
+	#post-list > article:first-of-type h1 {
+		border-top: none;
+	}
+
+	nav.pagination {
+		margin-top: 0;
+	}
+}
+
+&[data-action="Disambiguation" i] {
+
+	main:has(nav) {
+		article:nth-child(2) {
 			border-top: 1px solid var(--color-border);
 		}
-
-		& main > article > h2 {
-			margin-top: 0.5rem;
-		}
-
-		article > div {
-			padding: 0.5rem 0.5rem 0 0.5rem;
-
-			& > .inline-actions {
-				margin: 0.5rem 0 0 0;
-
-				&:first-child {
-					margin-top: 0;
-				}
-			}
-
-			& > :not(.inline-actions):not([hidden]) {
-				margin-top: 0.5rem;
-
-				&:first-child {
-					margin-top: 0;
-				}
-			}
-		}
 	}
 
-	#nav-main {
+	article:first-child {
+		border-top: 1px solid var(--color-border);
+	}
+
+	& main > article > h2 {
 		margin-top: 0.5rem;
 	}
+
+	article > div {
+		padding: 0.5rem 0.5rem 0 0.5rem;
+
+		& > .inline-actions {
+			margin: 0.5rem 0 0 0;
+
+			&:first-child {
+				margin-top: 0;
+			}
+		}
+
+		& > :not(.inline-actions):not([hidden]) {
+			margin-top: 0.5rem;
+
+			&:first-child {
+				margin-top: 0;
+			}
+		}
+	}
+}
+
+#nav-main {
+	margin-top: 0.5rem;
+}
 }

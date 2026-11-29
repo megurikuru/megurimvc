@@ -1,6 +1,10 @@
 /* Manageページ固有スタイル */
 body[data-controller="Manage" i] {
 
+	article > h2 + form {
+		border-top: 1px solid var(--color-border);
+	}
+
 	#qrCode {
 		display: block;
 		width: fit-content;
@@ -15,8 +19,16 @@ body[data-controller="Manage" i] {
 		margin-top: 0.5rem;
 	}
 
-	&[data-action="Passkeys" i] article + article {
-		margin-top: 0.5rem;
+	&[data-action="Passkeys" i] {
+		article > h2 + div.account {
+			border-top: 1px solid var(--color-border);
+		}
+	}
+
+	&[data-action="Options" i] {
+		main > h2 + article {
+			border-top: 1px solid var(--color-border);
+		}
 	}
 }
 

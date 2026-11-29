@@ -3,12 +3,22 @@ body[data-controller="Fandom" i] {
 
 	&[data-action="Details" i] {
 
+		nav.nav-grid {
+			border-top: 1px solid var(--color-border);
+		}
+
 		main > div:nth-child(1) > nav.nav-grid > ul > li {
 			border-top: none;
 		}
 
 		.pagination {
+			border-top: none;
 			margin-top: 0;
+		}
+
+		nav#nav-main {
+			margin-top: 0;
+			border-top: none;
 		}
 	}
 }

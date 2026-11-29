@@ -90,15 +90,23 @@
 			border-left: 1px solid var(--color-border);
 		}
 
-		.message-composer,
-		#messageContainer {
+		.message-composer {
+			padding-bottom: 0.5rem;
 			border-right: 1px solid var(--color-border);
 			border-left: 1px solid var(--color-border);
 		}
 
 		#messageContainer {
+			margin-top: 0;
 			padding-bottom: 0.5rem;
 			border-bottom: 1px solid var(--color-border);
+			border-right: 1px solid var(--color-border);
+			border-left: 1px solid var(--color-border);
+		}
+
+		.pagination {
+			margin-top: 0;
+			border-top: none;
 		}
 	}
 
@@ -140,11 +148,13 @@
 
 	body[data-controller="Tag" i] {
 		#search-box {
-			padding-top: 0.5rem;
+			padding: 0.5rem 0;
+			border-top: 1px solid var(--color-border);
 		}
 	}
 
 	.tag-wrap {
+		margin-top: 0;
 		border-right: 1px solid var(--color-border);
 		border-left: 1px solid var(--color-border);
 	}
@@ -273,7 +283,6 @@
 		}
 	}
 
-	/* ホーム画面以外 */
 	body:not(:has(> .nav-sub)) {
 		& > #nav-main {
 			grid-column: 2;
@@ -307,12 +316,33 @@
 
 	body[data-controller="message" i] {
 		.date-search {
-			border-top: none;
+			padding: 0.5rem 0;
+			border-top: 1px solid var(--color-border);
+		}
+
+		article:first-of-type {
+			margin-top: 0;
 		}
 
 		.pagination {
 			margin-top: 0;
 			border-top: none;
+		}
+
+		&[data-action="Create" i] {
+			main article {
+				margin-top: 0.5rem;
+				padding-bottom: 0.5rem;
+			}
+		}
+	}
+
+	body[data-controller="Tag" i] {
+		&[data-action="Details" i] {
+			& article:not(:has(h1)) {
+				padding-bottom: 0.5rem;
+				border-bottom: 1px solid var(--color-border);	
+			}
 		}
 	}
 }

@@ -4,6 +4,12 @@ body[data-controller="Profile" i][data-action="Details" i] {
 		text-align: center;
 	}
 
+	.profile-info {
+		& > h1 + .profile-bio {
+			border-top: 1px solid var(--color-border);
+		}
+	}
+
 	article p:not(.markdown-body *, .markdown-editor *) {
 		padding: 0.5rem 0.5rem 0 0.5rem;
 	}
@@ -11,8 +17,8 @@ body[data-controller="Profile" i][data-action="Details" i] {
 	#post-list {
 		margin-top: 0.5rem;
 
-		article:first-of-type h1 {
-			border-top: none;
+		article p {
+			border-top: 1px solid var(--color-border);
 		}
 	}
 
