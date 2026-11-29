@@ -238,6 +238,10 @@
 				border-top: 1px solid var(--color-border);
 			}
 		}
+			
+		& main:not(:has(#search-box)) > h1 {
+			border-top: 1px solid var(--color-border);
+		}
 
 		& > .nav-sub {
 			grid-column: 2;
@@ -286,6 +290,10 @@
 					border-left: 1px solid var(--color-border);
 					border-right: 1px solid var(--color-border);
 					border-bottom: none;
+				}
+
+				li:last-child {
+					border-bottom: 1px solid var(--color-border);
 				}
 			}
 		}
