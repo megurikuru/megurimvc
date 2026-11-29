@@ -32,6 +32,10 @@ body[data-controller="Tag" i] {
 	/* Tag/Disambiguation */
 	&[data-action="Disambiguation" i] {
 
+		& main > article > h2 {
+			margin-top: 0.5rem;
+		}
+
 		article > div {
 			padding: 0.5rem 0.5rem 0 0.5rem;
 

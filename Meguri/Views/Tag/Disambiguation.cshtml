@@ -32,7 +32,9 @@
 
 @* 編集権限がない場合（作成者以外）の注意メッセージ *@
 @if (!Model.CanEdit) {
-	<p>@SharedLocalizer["Tag_OnlyOwnerCanEdit"]</p>
+	<article>
+		<p>@SharedLocalizer["Tag_OnlyOwnerCanEdit"]</p>
+	</article>
 }
 
 @* 曖昧さ回避・シソーラス設定の説明文 *@
