@@ -40,7 +40,7 @@ class ImageViewer {
         closeBtn.type = 'button';
         closeBtn.className = 'image-viewer-btn image-viewer-close';
         closeBtn.setAttribute('aria-label', 'Close');
-        closeBtn.textContent = '×';
+        closeBtn.textContent = 'X';
 
         const counter = document.createElement('div');
         counter.className = 'image-viewer-counter';
