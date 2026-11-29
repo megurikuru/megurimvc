@@ -5,10 +5,13 @@ body[data-controller="Home" i] {
 	main {
 		margin-top: 0;
 	}
-
 	/* ログインしていない場合だと、検索ボックスがないのでボーダーが二重になってしまうので消す */
 	& main:not(:has(#search-box)) > h1 {
-		border-top: none;		
+		border-top: none;
+	}
+
+	.nav-grid {
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	#search-box {

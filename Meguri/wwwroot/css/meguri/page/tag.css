@@ -12,6 +12,10 @@ body[data-controller="Tag" i] {
 		border-top: none;
 	}
 
+	footer {
+		border-top: 1px solid var(--color-border);
+	}
+
 	&[data-action="Details" i] {
 		#post-list > h1 {
 			border-top: none;
@@ -24,13 +28,19 @@ body[data-controller="Tag" i] {
 		nav.pagination {
 			margin-top: 0;
 		}
-
-		footer {
-			border-top: none;
-		}
 	}
-	/* Tag/Disambiguation */
+
 	&[data-action="Disambiguation" i] {
+
+		main:has(nav) {
+			article:nth-child(2) {
+				border-top: 1px solid var(--color-border);
+			}
+		}
+
+		article:first-child {
+			border-top: 1px solid var(--color-border);
+		}
 
 		& main > article > h2 {
 			margin-top: 0.5rem;
