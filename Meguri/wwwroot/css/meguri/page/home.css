@@ -6,8 +6,9 @@ body[data-controller="Home" i] {
 		margin-top: 0;
 	}
 
-	main > h1 {
-		border-top: none;
+	/* ログインしていない場合だと、検索ボックスがないのでボーダーが二重になってしまうので消す */
+	& main:not(:has(#search-box)) > h1 {
+		border-top: none;		
 	}
 
 	#search-box {
@@ -46,6 +47,14 @@ body[data-controller="Home" i] {
 
 	.pagination {
 		margin-top: 0;
+	}
+	/* プライバシーポリシー、利用規約、運営者情報ページのスタイル */
+	&[data-action="Privacy" i],
+	&[data-action="Terms" i],
+	&[data-action="Operator" i] {
+		footer {
+			border-top: none;
+		}
 	}
 	/* 運営者ページ */
 	.operator-info {

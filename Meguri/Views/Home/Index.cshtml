@@ -55,9 +55,10 @@
 	<div id="post-list">
 		@* 投稿リストをループして描画 *@
 		@foreach (var post in Model.Posts) {
-			<partial name="_PostItem" model="new PostItemViewModel { 
-				Post = post, 
-				ShowStats = false 
+			<partial name="_PostItem" model="new PostItemViewModel {
+				Post = post,
+				ShowStats = false,
+				DateOnly = true
 			}" />
 		}
 	</div>

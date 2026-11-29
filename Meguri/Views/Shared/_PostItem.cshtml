@@ -143,7 +143,11 @@
 			}
 			@* 投稿日時（Tag/Details では日付のみ DateOnly=true、Post/Index では日時表示） *@
 			@if (Model.ShowCreatedAt) {
-				@post.CreatedAt.ToLocalTime(Model.DateOnly)
+				if (Model.DateOnly) {
+					<span>@post.CreatedAt.ToLocalTime().ToString("MM/dd")</span>
+				} else {
+					<span>@post.CreatedAt.ToLocalTime().ToString("MM/dd HH:mm")</span>
+				}
 			}
 		</div>
 	}

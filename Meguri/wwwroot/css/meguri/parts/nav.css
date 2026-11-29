@@ -71,9 +71,10 @@ body {
 	}
 }
 
-body > main > div:nth-child(1) > nav.nav-grid > ul > li {
+/* これがあると/Manage/Indexのようなページで枠線が消えちゃう */
+/*body > main > div:nth-child(1) > nav.nav-grid > ul > li {
 	border-top: none;
-}
+}*/
 
 .nav-sub {
 	margin-top: 0.5rem;

@@ -2,6 +2,11 @@
 body[data-controller="Fandom" i] {
 
 	&[data-action="Details" i] {
+
+		main > div:nth-child(1) > nav.nav-grid > ul > li {
+			border-top: none;
+		}
+
 		.pagination {
 			margin-top: 0;
 		}
