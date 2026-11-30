@@ -40,12 +40,13 @@ body[data-controller="Home" i] {
 		border-top: none;
 	}
 	/* トップページ ユーザー検索結果 */
-	#user-list ul {
-		display: block;
+	#user-list {
+		border-top: 1px solid var(--color-border);
 		padding: 0.5rem 0.5rem 0 0.5rem;
 
-		& > li + li {
-			margin-top: 0.5rem;
+		ul {
+			display: block grid;
+			gap: 0.5rem;
 		}
 	}
 

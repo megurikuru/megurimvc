@@ -29,7 +29,7 @@
 	<div id="user-list">
 		<ul>
 			@foreach (var u in Model.Users) {
-				<li>
+				<li class="button-like">
 					@if (!u.IsProfilePublic && User.Identity?.IsAuthenticated != true) {
 						@if (u.ActiveAvatarImageId.HasValue) {
 							<img src="/Image/File/@u.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
