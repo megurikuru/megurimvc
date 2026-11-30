@@ -7,9 +7,18 @@ body[data-controller="Tag" i] {
 	footer {
 		border-top: 1px solid var(--color-border);
 	}
-
+	/* 詳細 */
 	&[data-action="Details" i] {
 
+		.broader {
+			.tag:first-of-type {
+				border-top: 1px solid var(--color-border);
+			}
+
+			.tag:last-of-type {
+				padding-bottom: 0.5rem;
+			}
+		}
 
 		#post-list {
 			& > h1 {
@@ -53,10 +62,6 @@ body[data-controller="Tag" i] {
 
 	article:first-child {
 		border-top: 1px solid var(--color-border);
-	}
-
-	& main > article > h2 {
-		margin-top: 0.5rem;
 	}
 
 	article > div {

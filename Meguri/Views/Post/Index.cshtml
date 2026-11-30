@@ -39,7 +39,7 @@
 
 @if (!string.IsNullOrEmpty(Model.CurrentTag)) {
 	<div class="inline-actions">
-		<span>@Html.Raw(string.Format(SharedLocalizer["Post_ShowingTagFormat"].Value, $"<strong>#{Model.CurrentTag}</strong>"))</span>
+		<span>@Html.Raw(string.Format(SharedLocalizer["Post_ShowingTagFormat"].Value, $"<strong>{Model.CurrentTag}</strong>"))</span>
 		<a asp-action="Index" class="button-like btn-sm">@SharedLocalizer["Common_All"]</a>
 	</div>
 }

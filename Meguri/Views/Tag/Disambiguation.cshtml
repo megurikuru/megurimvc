@@ -12,23 +12,22 @@
 }
 
 @* ヘッダーエリア（パンくずリスト・見出し・戻るボタン） *@
-<div>
-	@* パンくずリスト *@
-	<partial name="_Breadcrumb" model="breadcrumbs" />
-	@* 曖昧さ回避ページの見出し *@
-	<h1>@string.Format(SharedLocalizer["Tag_DisambiguationTitle"].Value, Model.PrimaryTagText)</h1>
 
-	@* ナビゲーション（タグ詳細ページへ戻る） *@
-	<nav class="nav-grid">
-		<ul>
-			<li>
-				<a asp-action="Details" asp-route-conceptId="@Model.TagConceptId" class="button-like">
-					@SharedLocalizer["Common_Back"]
-				</a>
-			</li>
-		</ul>
-	</nav>
-</div>
+@* パンくずリスト *@
+<partial name="_Breadcrumb" model="breadcrumbs" />
+@* 曖昧さ回避ページの見出し *@
+<h1>@string.Format(SharedLocalizer["Tag_DisambiguationTitle"].Value, Model.PrimaryTagText)</h1>
+
+@* ナビゲーション（タグ詳細ページへ戻る） *@
+<nav class="nav-grid">
+	<ul>
+		<li>
+			<a asp-action="Details" asp-route-conceptId="@Model.TagConceptId" class="button-like">
+				@SharedLocalizer["Common_Back"]
+			</a>
+		</li>
+	</ul>
+</nav>
 
 @* 編集権限がない場合（作成者以外）の注意メッセージ *@
 @if (!Model.CanEdit) {

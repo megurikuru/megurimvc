@@ -38,7 +38,7 @@
 				<h2>@SharedLocalizer["Tag_SynonymTerms"]</h2>
 				<p>
 					@foreach (var t in Model.Concept.Tags.Where(t => t.TagText != Model.PrimaryTag)) {
-						<span class="icon-wrap">#@t.TagText</span>
+						<span class="icon-wrap">@t.TagText</span>
 					}
 				</p>
 			</article>
@@ -46,15 +46,13 @@
 
 		@* 上位語（このタグがSubjectでPredicate=="broader"のObjectConcept） *@
 		@if (Model.Concept.SubjectRelationships.Any(r => r.Predicate == "broader")) {
-			<article>
+			<article class="broader">
 				<h2><img src="~/icons/arrow-up.svg" class="icon" />@SharedLocalizer["Tag_BroaderTerms"]</h2>
-				<p>
+				<p class="tag">
 					@foreach (var r in Model.Concept.SubjectRelationships.Where(r => r.Predicate == "broader")) {
 						// 上位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
 						var text = r.ObjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.ObjectConceptId}";
-						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">
-							#@text
-						</a>
+						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">@text</a>
 					}
 				</p>
 			</article>
@@ -68,9 +66,7 @@
 					@foreach (var r in Model.Concept.ObjectRelationships.Where(r => r.Predicate == "broader")) {
 						// 下位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
 						var text = r.SubjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.SubjectConceptId}";
-						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">
-							#@text
-						</a>
+						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>
 					}
 				</p>
 			</article>
@@ -83,16 +79,12 @@
 				@* このタグがSubject側の関連概念 *@
 				@foreach (var r in Model.Concept.SubjectRelationships.Where(r => r.Predicate == "related")) {
 					var text = r.ObjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.ObjectConceptId}";
-					<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">
-						#@text
-					</a>
+					<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">@text</a>
 				}
 				@* このタグがObject側の関連概念 *@
 				@foreach (var r in Model.Concept.ObjectRelationships.Where(r => r.Predicate == "related")) {
 					var text = r.SubjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.SubjectConceptId}";
-					<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">
-						#@text
-					</a>
+					<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>
 				}
 			</article>
 		}

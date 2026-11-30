@@ -62,7 +62,8 @@ body[data-controller="Home" i] {
 	}
 	/* 運営者ページ */
 	.operator-info {
-		padding: 0.5rem 0.5rem 0 0.5rem;
+		padding: 0.5rem;
+		border-top: 1px solid var(--color-border);
 
 		& > div + div {
 			margin-top: 0.5rem;
@@ -90,8 +91,18 @@ body[data-controller="Home" i] {
 
 	.terms,
 	.privacy {
+		border-top: 1px solid var(--color-border);
+
 		p {
 			margin-bottom: 0;
+
+			&:last-child {
+				margin-bottom: 0.5rem;
+			}
+		}
+
+		h3 {
+			padding-bottom: 0;
 		}
 	}
 

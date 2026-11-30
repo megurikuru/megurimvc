@@ -88,7 +88,7 @@
 			@foreach (var pt in post.PostTags) {
 				var tagText = pt.TagConcept?.Tags?.FirstOrDefault()?.TagText;
 				if (!string.IsNullOrEmpty(tagText)) {
-					<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId">#@tagText</a>
+					<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId">@tagText</a>
 				}
 			}
 		</div>
