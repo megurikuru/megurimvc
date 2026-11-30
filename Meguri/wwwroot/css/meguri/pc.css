@@ -58,8 +58,16 @@
 		}
 	}
 
-	body[data-controller="Post" i][data-action="Details" i] article:has(> .reaction-buttons:last-child) {
-		padding-bottom: 0;
+	body[data-controller="Post" i][data-action="Details" i] {
+		article:has(> .reaction-buttons:last-child) {
+			padding-bottom: 0;
+		}
+
+		#messageContainer {
+			p:last-child {
+				padding-bottom: 0.5rem;
+			}
+		}
 	}
 
 	h1,

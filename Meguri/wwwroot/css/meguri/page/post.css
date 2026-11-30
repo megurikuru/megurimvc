@@ -4,8 +4,13 @@ body[data-controller="Post" i] {
 		margin-top: 0.5rem;
 	}
 
-	main > article > .reaction-buttons {
-		margin-top: 0;
-		border-top: none;
+	main > article {
+		& > h1 + p {
+			border-top: 1px solid var(--color-border);
+		}
+
+		& > .reaction-buttons {
+			margin-top: 0;
+		}
 	}
 }
