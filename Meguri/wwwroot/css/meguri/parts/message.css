@@ -3,6 +3,7 @@
 /* メッセージ一覧 */
 #messageContainer {
 	display: block;
+	margin-top: 0.5rem;
 	border-top: 1px solid var(--color-border);
 
 	& > :not([hidden]) ~ :not([hidden]) {

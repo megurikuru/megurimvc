@@ -4,12 +4,20 @@ body[data-controller="Post" i] {
 		margin-top: 0.5rem;
 	}
 
-	main > article {
-		& > h1 + p {
+	main {
+		& > nav + article h1 + p {
 			border-top: 1px solid var(--color-border);
 		}
 
-		& > .reaction-buttons {
+		& > h1 + article > form {
+			border-top: 1px solid var(--color-border);
+		}
+
+		article > .reaction-buttons {
+			margin-top: 0;
+		}
+
+		.attribute-wrap {
 			margin-top: 0;
 		}
 	}

@@ -24,7 +24,12 @@ class ImageViewer {
         prevBtn.type = 'button';
         prevBtn.className = 'image-viewer-btn image-viewer-prev';
         prevBtn.setAttribute('aria-label', 'Previous image');
-        prevBtn.textContent = '‹';
+        const prevIcon = document.createElement('img');
+        prevIcon.src = '/icons/chevron-left.svg';
+        prevIcon.alt = '';
+        prevIcon.setAttribute('aria-hidden', 'true');
+        prevIcon.className = 'image-viewer-icon';
+        prevBtn.appendChild(prevIcon);
 
         const img = document.createElement('img');
         img.className = 'image-viewer-img';
@@ -34,13 +39,23 @@ class ImageViewer {
         nextBtn.type = 'button';
         nextBtn.className = 'image-viewer-btn image-viewer-next';
         nextBtn.setAttribute('aria-label', 'Next image');
-        nextBtn.textContent = '›';
+        const nextIcon = document.createElement('img');
+        nextIcon.src = '/icons/chevron-right.svg';
+        nextIcon.alt = '';
+        nextIcon.setAttribute('aria-hidden', 'true');
+        nextIcon.className = 'image-viewer-icon';
+        nextBtn.appendChild(nextIcon);
 
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
         closeBtn.className = 'image-viewer-btn image-viewer-close';
         closeBtn.setAttribute('aria-label', 'Close');
-        closeBtn.textContent = 'X';
+        const closeIcon = document.createElement('img');
+        closeIcon.src = '/icons/x.svg';
+        closeIcon.alt = '';
+        closeIcon.setAttribute('aria-hidden', 'true');
+        closeIcon.className = 'image-viewer-icon';
+        closeBtn.appendChild(closeIcon);
 
         const counter = document.createElement('div');
         counter.className = 'image-viewer-counter';
@@ -127,13 +142,14 @@ class ImageViewer {
         this.imgEl.alt = current.alt || '';
 
         const hasMultiple = this.images.length > 1;
-        this.prevBtn.hidden = !hasMultiple;
-        this.nextBtn.hidden = !hasMultiple;
-        this.counterEl.hidden = !hasMultiple;
+        this.prevBtn.toggleAttribute('hidden', this.currentIndex <= 0);
+        this.nextBtn.toggleAttribute('hidden', this.currentIndex >= this.images.length - 1);
+        this.counterEl.toggleAttribute('hidden', !hasMultiple);
+
+        this.prevBtn.setAttribute('aria-hidden', String(this.currentIndex <= 0));
+        this.nextBtn.setAttribute('aria-hidden', String(this.currentIndex >= this.images.length - 1));
 
         if (hasMultiple) {
-            this.prevBtn.disabled = this.currentIndex <= 0;
-            this.nextBtn.disabled = this.currentIndex >= this.images.length - 1;
             this.counterEl.textContent = `${this.currentIndex + 1} / ${this.images.length}`;
         }
     }

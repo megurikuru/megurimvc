@@ -344,7 +344,7 @@
 			border-top: none;
 		}
 
-		&[data-action="Create" i] {
+		& [data-action="Create" i] {
 			main article {
 				margin-top: 0.5rem;
 				padding-bottom: 0.5rem;

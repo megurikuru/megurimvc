@@ -80,7 +80,7 @@ input[type="radio"] {
 
 /* 補助ボタン等の横並びラッパー */
 .inline-actions {
-	display: block flex;
+	display: flex;
 	margin: 0.5rem 0.5rem 0 0.5rem;
 	flex-wrap: wrap;
 	align-items: center;
@@ -91,9 +91,25 @@ input[type="radio"] {
 		width: max-content;
 	}
 
+	& > a:not(.button-like) {
+		display: inline-flex;
+		align-items: center;
+		box-sizing: border-box;
+		min-height: var(--control-height-sm);
+		padding-block: 0.5rem;
+		border: 1px solid transparent;
+		line-height: 1.25;
+	}
+
 	form {
+		margin: 0;
 		padding: 0;
 		display: inline-flex;
+		align-items: center;
+
+		& > button {
+			margin: 0;
+		}
 	}
 
 	p {
@@ -108,9 +124,8 @@ input[type="radio"] {
 	gap: 0.5rem;
 	margin-top: 0.5rem;
 	padding: 0.5rem 0.5rem 0 0.5rem;
-	border-top: 1px solid var(--color-border);
 
-	&[hidden] {
+	& [hidden] {
 		display: none;
 	}
 

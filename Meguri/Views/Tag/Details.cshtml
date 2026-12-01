@@ -120,17 +120,17 @@
 	<nav class="pagination">
 		@* 前のページ（存在する場合はリンク、ない場合は無効化ボタン） *@
 		@if (Model.PostTagsHasPrevious) {
-			<a asp-action="Details" asp-route-conceptId="@Model.Concept.Id" asp-route-postSkip="@Model.PostTagsPreviousSkip">@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostTagsPageSize)</a>
+			<a asp-action="Details" asp-route-conceptId="@Model.Concept.Id" asp-route-postSkip="@Model.PostTagsPreviousSkip" aria-label="@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostTagsPageSize)"><img src="~/icons/chevron-left.svg" class="pagination-icon" alt="" aria-hidden="true" /></a>
 		} else {
-			<button type="button" disabled>@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostTagsPageSize)</button>
+			<button type="button" disabled aria-label="@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostTagsPageSize)"><img src="~/icons/chevron-left.svg" class="pagination-icon" alt="" aria-hidden="true" /></button>
 		}
 		@* 現在の表示範囲と総件数 *@
 		<span>@(Model.PostTagsSkip + 1) - @(Model.PostTagsSkip + Model.PostTags.Count) / @Model.PostTagsTotalCount @SharedLocalizer["Common_ItemsSuffix"]</span>
 		@* 次のページ（存在する場合はリンク、ない場合は無効化ボタン） *@
 		@if (Model.PostTagsHasNext) {
-			<a asp-action="Details" asp-route-conceptId="@Model.Concept.Id" asp-route-postSkip="@Model.PostTagsNextSkip">@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostTagsPageSize)</a>
+			<a asp-action="Details" asp-route-conceptId="@Model.Concept.Id" asp-route-postSkip="@Model.PostTagsNextSkip" aria-label="@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostTagsPageSize)"><img src="~/icons/chevron-right.svg" class="pagination-icon" alt="" aria-hidden="true" /></a>
 		} else {
-			<button type="button" disabled>@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostTagsPageSize)</button>
+			<button type="button" disabled aria-label="@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostTagsPageSize)"><img src="~/icons/chevron-right.svg" class="pagination-icon" alt="" aria-hidden="true" /></button>
 		}
 	</nav>
 }

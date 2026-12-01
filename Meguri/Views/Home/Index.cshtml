@@ -69,9 +69,9 @@
 	<nav class="pagination">
 		@* 前のページ（存在する場合はリンク、ない場合は無効化ボタン） *@
 		@if (Model.PostsHasPrevious) {
-			<a asp-action="Index" asp-route-skip="@Model.PostsPreviousSkip" asp-route-search="@Model.Search">@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostsPageSize)</a>
+			<a asp-action="Index" asp-route-skip="@Model.PostsPreviousSkip" asp-route-search="@Model.Search" aria-label="@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostsPageSize)"><img src="~/icons/chevron-left.svg" class="pagination-icon" alt="" aria-hidden="true" /></a>
 		} else {
-			<button type="button" disabled>@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostsPageSize)</button>
+			<button type="button" disabled aria-label="@string.Format(SharedLocalizer["Pagination_PreviousCountFormat"].Value, Model.PostsPageSize)"><img src="~/icons/chevron-left.svg" class="pagination-icon" alt="" aria-hidden="true" /></button>
 		}
 
 		@* 現在の表示範囲と総件数 (例: 1 - 40 / 120件) *@
@@ -79,9 +79,9 @@
 
 		@* 次のページ（存在する場合はリンク、ない場合は無効化ボタン） *@
 		@if (Model.PostsHasNext) {
-			<a asp-action="Index" asp-route-skip="@Model.PostsNextSkip" asp-route-search="@Model.Search">@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostsPageSize)</a>
+			<a asp-action="Index" asp-route-skip="@Model.PostsNextSkip" asp-route-search="@Model.Search" aria-label="@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostsPageSize)"><img src="~/icons/chevron-right.svg" class="pagination-icon" alt="" aria-hidden="true" /></a>
 		} else {
-			<button type="button" disabled>@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostsPageSize)</button>
+			<button type="button" disabled aria-label="@string.Format(SharedLocalizer["Pagination_NextCountFormat"].Value, Model.PostsPageSize)"><img src="~/icons/chevron-right.svg" class="pagination-icon" alt="" aria-hidden="true" /></button>
 		}
 	</nav>
 }

@@ -37,6 +37,10 @@ body[data-controller="Tag" i] {
 				border-top: 1px solid var(--color-border);
 			}
 		}
+
+		#nav-main {
+			margin-top: 0.5rem;
+		}
 	}
 
 	#post-list > h1 {
@@ -50,42 +54,50 @@ body[data-controller="Tag" i] {
 	nav.pagination {
 		margin-top: 0;
 	}
-}
 
-&[data-action="Disambiguation" i] {
-
-	main:has(nav) {
-		article:nth-child(2) {
-			border-top: 1px solid var(--color-border);
-		}
-	}
-
-	article:first-child {
-		border-top: 1px solid var(--color-border);
-	}
-
-	article > div {
-		padding: 0.5rem 0.5rem 0 0.5rem;
-
-		& > .inline-actions {
-			margin: 0.5rem 0 0 0;
-
-			&:first-child {
-				margin-top: 0;
+	&[data-action="Disambiguation" i] {
+		main:has(nav) {
+			article:nth-child(2) {
+				border-top: 1px solid var(--color-border);
 			}
 		}
 
-		& > :not(.inline-actions):not([hidden]) {
+		article {
+			& > p:first-of-type {
+				border-top: 1px solid var(--color-border);
+			}
+
+			p:last-child {
+				margin-bottom: 0.5rem;
+			}
+
+			& > h2 {
+				margin-top: 0.5rem;
+			}
+		}
+
+		article > div:not(.inline-actions) {
+			padding: 0.5rem 0.5rem 0 0.5rem;
+
+			& > .inline-actions {
+				margin: 0.5rem 0 0 0;
+
+				&:first-child {
+					margin-top: 0;
+				}
+			}
+
+			& > :not(.inline-actions):not([hidden]) {
+				margin-top: 0.5rem;
+
+				&:first-child {
+					margin-top: 0;
+				}
+			}
+		}
+
+		#nav-main {
 			margin-top: 0.5rem;
-
-			&:first-child {
-				margin-top: 0;
-			}
 		}
 	}
-}
-
-#nav-main {
-	margin-top: 0.5rem;
-}
 }

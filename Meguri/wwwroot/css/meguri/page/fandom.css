@@ -17,7 +17,7 @@ body[data-controller="Fandom" i] {
 			margin-top: 0;
 		}
 
-		nav#nav-main {
+		#nav-main {
 			margin-top: 0;
 			border-top: none;
 		}

@@ -39,6 +39,10 @@
 }
 
 /* 画像ビューアー（オリジナルサイズ／画面サイズ上限モーダル） */
+.image-viewer-overlay[hidden] {
+	display: none;
+}
+
 .image-viewer-overlay {
 	position: fixed;
 	inset: 0;
@@ -50,7 +54,7 @@
 	box-sizing: border-box;
 	background-color: var(--color-bg-overlay);
 
-	&[hidden] {
+	& [hidden] {
 		display: none;
 	}
 
@@ -69,6 +73,7 @@
 		position: fixed;
 		z-index: 10000;
 		display: inline-flex;
+		padding: 0;
 		align-items: center;
 		justify-content: center;
 		width: 2.75rem;
@@ -91,9 +96,17 @@
 			cursor: not-allowed;
 		}
 
-		&[hidden] {
+		}
+
+		& .image-viewer-btn[hidden] {
 			display: none;
 		}
+
+		& .image-viewer-icon {
+		width: 1.25rem;
+		height: 1.25rem;
+		margin: 0;
+		vertical-align: middle;
 	}
 
 	& .image-viewer-prev {
@@ -127,7 +140,7 @@
 		font-size: 0.875rem;
 		user-select: none;
 
-		&[hidden] {
+		& [hidden] {
 			display: none;
 		}
 	}
