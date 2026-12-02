@@ -39,9 +39,13 @@
 			@* 認証アプリ未登録の場合：追加リンクを表示 *@
 			<a class="button-like" asp-action="EnableAuthenticator">@SharedLocalizer["Manage_TwoFactorAuthentication_AddAuthenticator"]</a>
 		} else {
-			@* 認証アプリ登録済みの場合：再設定およびキーのリセットリンクを表示 *@
+			@* 認証アプリ登録済みの場合：再設定およびキーのリセット操作を表示 *@
 			<a class="button-like" asp-action="EnableAuthenticator">@SharedLocalizer["Manage_TwoFactorAuthentication_ConfigureAuthenticator"]</a>
-			<a class="button-like" asp-action="ResetAuthenticatorWarning">@SharedLocalizer["Manage_TwoFactorAuthentication_ResetAuthenticatorKey"]</a>
+			@if (Model.Is2faEnabled) {
+				<a class="button-like" asp-action="ResetAuthenticatorWarning">@SharedLocalizer["Manage_TwoFactorAuthentication_ResetAuthenticatorKey"]</a>
+			} else {
+				<button type="button" disabled>@SharedLocalizer["Manage_TwoFactorAuthentication_ResetAuthenticatorKey"]</button>
+			}
 		}
 	</div>
 </article>

@@ -393,9 +393,6 @@
   <data name="Account_ResetPassword_Title" xml:space="preserve">
     <value>Reset password</value>
   </data>
-  <data name="Account_ResetPassword_Description" xml:space="preserve">
-    <value>Reset your password.</value>
-  </data>
   <data name="Account_ResetPassword_ResetButton" xml:space="preserve">
     <value>Reset</value>
   </data>
@@ -403,10 +400,7 @@
     <value>Reset password confirmation</value>
   </data>
   <data name="Account_ResetPasswordConfirmation_Success" xml:space="preserve">
-    <value>Your password has been reset. Please</value>
-  </data>
-  <data name="Account_ResetPasswordConfirmation_ClickHereToLogin" xml:space="preserve">
-    <value>click here to log in</value>
+    <value>Your password has been reset.</value>
   </data>
   <data name="Account_SignedOut_Title" xml:space="preserve">
     <value>Signed out</value>
@@ -1978,5 +1972,8 @@ If you did not request this, someone may have entered your email address by mist
   </data>
   <data name="Post_UseMarkdown" xml:space="preserve">
     <value>Use Markdown</value>
+  </data>
+  <data name="New_Password" xml:space="preserve">
+    <value>New password</value>
   </data>
 </root>

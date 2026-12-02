@@ -7,10 +7,7 @@ using Meguri.Validation;
 
 namespace Meguri.ViewModels.Account {
     public class ResetPasswordViewModel {
-        [Required(ErrorMessage = "Validation_Required")]
-        [EmailAddress(ErrorMessage = "Validation_InvalidEmail")]
-        [Display(Name = "Account_Field_Email")]
-        public string Email { get; set; }
+        public string UserId { get; set; }
 
         [Required(ErrorMessage = "Validation_Required")]
         [PasswordRequirements]

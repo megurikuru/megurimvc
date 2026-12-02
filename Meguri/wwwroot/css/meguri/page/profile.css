@@ -6,6 +6,7 @@ body[data-controller="Profile" i][data-action="Details" i] {
 
 	.profile-info {
 		& > h1 + .profile-bio {
+			padding-bottom: 0.5rem;
 			border-top: 1px solid var(--color-border);
 		}
 	}
@@ -15,7 +16,6 @@ body[data-controller="Profile" i][data-action="Details" i] {
 	}
 
 	#post-list {
-		margin-top: 0.5rem;
 
 		article p {
 			border-top: 1px solid var(--color-border);

@@ -30,7 +30,23 @@ body[data-controller="Manage" i] {
 			border-top: 1px solid var(--color-border);
 		}
 	}
+
+
+	&[data-action="TwoFactorAuthentication"] {
+		main article h2 + .account {
+			border-top: 1px solid var(--color-border);
+		}
+	}
+
+	&[data-action="EnableAuthenticator"] {
+		main article h2 + .description {
+			border-top: 1px solid var(--color-border);
+		}
+	}
+
+	&[data-action="ResetAuthenticatorWarning"] {
+		main h2 + form {
+			border-top: 1px solid var(--color-border);
+		}
+	}
 }
-
-
-

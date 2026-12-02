@@ -608,11 +608,11 @@ namespace Meguri.Controllers {
 
         [HttpGet]
         [AllowAnonymous]
-        public IActionResult ResetPassword(string code = null) {
-            if (code == null) {
-                throw new ApplicationException("A code must be supplied for password reset.");
+        public IActionResult ResetPassword(string userId = null, string code = null) {
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(code)) {
+                throw new ApplicationException("A userId and code must be supplied for password reset.");
             }
-            var model = new ResetPasswordViewModel { Code = code };
+            var model = new ResetPasswordViewModel { UserId = userId, Code = code };
             return View(model);
         }
 
@@ -623,7 +623,10 @@ namespace Meguri.Controllers {
             if (!ModelState.IsValid) {
                 return View(model);
             }
-            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (string.IsNullOrEmpty(model.UserId) || string.IsNullOrEmpty(model.Code)) {
+                return RedirectToAction(nameof(ResetPasswordConfirmation));
+            }
+            var user = await _userManager.FindByIdAsync(model.UserId);
             if (user == null) {
                 // Don't reveal that the user does not exist
                 return RedirectToAction(nameof(ResetPasswordConfirmation));
