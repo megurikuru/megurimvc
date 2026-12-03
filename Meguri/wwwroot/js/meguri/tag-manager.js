@@ -86,7 +86,12 @@ export class TagManager {
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
             removeBtn.setAttribute('aria-label', removeLabel);
-            removeBtn.textContent = '×';
+            const removeIcon = document.createElement('img');
+            removeIcon.src = '/icons/x.svg';
+            removeIcon.alt = '';
+            removeIcon.setAttribute('aria-hidden', 'true');
+            removeIcon.className = 'icon';
+            removeBtn.appendChild(removeIcon);
             removeBtn.addEventListener('click', handleRemoveTagClick);
 
             badge.appendChild(removeBtn);

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
 using Meguri.ViewModels.Tag;
@@ -16,10 +17,12 @@ namespace Meguri.Controllers {
     public class TagController : Controller {
         private readonly ApplicationDbContext _context;
         private readonly ITagService _tagService;
+        private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public TagController(ApplicationDbContext context, ITagService tagService) {
+        public TagController(ApplicationDbContext context, ITagService tagService, IStringLocalizer<SharedResource> localizer) {
             _context = context;
             _tagService = tagService;
+            _localizer = localizer;
         }
 
         // GET: /Tag
@@ -46,41 +49,51 @@ namespace Meguri.Controllers {
                 resolvedSkip = Math.Max(0, totalCount - pageSize);
             }
 
-            // データの取得 (SQL)
-            List<TagConcept> concepts;
+            // データの取得 (SQLで投稿数の多い順にIDを取得し、Include後も順序を維持)
+            List<long> orderedConceptIds;
             if (!string.IsNullOrWhiteSpace(q)) {
                 var keywordPattern = $"%{q.Trim()}%";
-                concepts = await _context.TagConcepts
-                    .FromSqlInterpolated($@"
-                        SELECT tc.*
+                orderedConceptIds = await _context.Database
+                    .SqlQuery<long>($@"
+                        SELECT tc.""Id"" AS ""Value""
                         FROM ""TagConcepts"" tc
                         INNER JOIN ""Tags"" t ON tc.""Id"" = t.""TagConceptId""
                         LEFT JOIN ""PostTags"" pt ON tc.""Id"" = pt.""TagConceptId""
                         LEFT JOIN ""ImageTags"" it ON tc.""Id"" = it.""TagConceptId""
                         WHERE t.""TagText"" LIKE {keywordPattern}
                         GROUP BY tc.""Id""
-                        ORDER BY (COUNT(DISTINCT pt.""Id"") + COUNT(DISTINCT it.""Id"")) DESC
+                        ORDER BY COUNT(DISTINCT pt.""PostId"") DESC, COUNT(DISTINCT it.""Id"") DESC, tc.""Id"" ASC
                         LIMIT {pageSize} OFFSET {resolvedSkip}")
-                    .Include(tc => tc.Tags)
-                    .Include(tc => tc.PostTags)
-                    .Include(tc => tc.ImageTags)
-                    .Include(tc => tc.User)
                     .ToListAsync();
             } else {
-                concepts = await _context.TagConcepts
-                    .FromSqlInterpolated($@"
-                        SELECT tc.*
+                orderedConceptIds = await _context.Database
+                    .SqlQuery<long>($@"
+                        SELECT tc.""Id"" AS ""Value""
                         FROM ""TagConcepts"" tc
                         LEFT JOIN ""PostTags"" pt ON tc.""Id"" = pt.""TagConceptId""
                         LEFT JOIN ""ImageTags"" it ON tc.""Id"" = it.""TagConceptId""
                         GROUP BY tc.""Id""
-                        ORDER BY (COUNT(DISTINCT pt.""Id"") + COUNT(DISTINCT it.""Id"")) DESC
+                        ORDER BY COUNT(DISTINCT pt.""PostId"") DESC, COUNT(DISTINCT it.""Id"") DESC, tc.""Id"" ASC
                         LIMIT {pageSize} OFFSET {resolvedSkip}")
+                    .ToListAsync();
+            }
+
+            List<TagConcept> concepts;
+            if (orderedConceptIds.Count > 0) {
+                var conceptMap = await _context.TagConcepts
+                    .Where(tc => orderedConceptIds.Contains(tc.Id))
                     .Include(tc => tc.Tags)
                     .Include(tc => tc.PostTags)
                     .Include(tc => tc.ImageTags)
                     .Include(tc => tc.User)
-                    .ToListAsync();
+                    .ToDictionaryAsync(tc => tc.Id);
+
+                concepts = orderedConceptIds
+                    .Where(id => conceptMap.ContainsKey(id))
+                    .Select(id => conceptMap[id])
+                    .ToList();
+            } else {
+                concepts = new List<TagConcept>();
             }
 
             var routeValues = new Dictionary<string, string>();
@@ -141,7 +154,7 @@ namespace Meguri.Controllers {
             if (isAuthenticated) {
                 postTagsTotalCount = await _context.Database
                     .SqlQuery<int>($@"
-                        SELECT COUNT(*) AS ""Value""
+                        SELECT COUNT(DISTINCT pt.""PostId"") AS ""Value""
                         FROM ""PostTags"" pt
                         INNER JOIN ""Posts"" p ON pt.""PostId"" = p.""Id""
                         WHERE pt.""TagConceptId"" = {conceptId}
@@ -151,7 +164,7 @@ namespace Meguri.Controllers {
             } else {
                 postTagsTotalCount = await _context.Database
                     .SqlQuery<int>($@"
-                        SELECT COUNT(*) AS ""Value""
+                        SELECT COUNT(DISTINCT pt.""PostId"") AS ""Value""
                         FROM ""PostTags"" pt
                         INNER JOIN ""Posts"" p ON pt.""PostId"" = p.""Id""
                         WHERE pt.""TagConceptId"" = {conceptId}
@@ -171,11 +184,16 @@ namespace Meguri.Controllers {
                 postTags = await _context.PostTags
                     .FromSqlInterpolated($@"
                         SELECT pt.*
-                        FROM ""PostTags"" pt
+                        FROM (
+                            SELECT DISTINCT ON (pt_inner.""PostId"") pt_inner.*
+                            FROM ""PostTags"" pt_inner
+                            INNER JOIN ""Posts"" p_inner ON pt_inner.""PostId"" = p_inner.""Id""
+                            WHERE pt_inner.""TagConceptId"" = {conceptId}
+                              AND (p_inner.""IsSexual"" = FALSE OR {showSexual})
+                              AND (p_inner.""IsViolence"" = FALSE OR {showViolence})
+                            ORDER BY pt_inner.""PostId"", pt_inner.""Id""
+                        ) pt
                         INNER JOIN ""Posts"" p ON pt.""PostId"" = p.""Id""
-                        WHERE pt.""TagConceptId"" = {conceptId}
-                          AND (p.""IsSexual"" = FALSE OR {showSexual})
-                          AND (p.""IsViolence"" = FALSE OR {showViolence})
                         ORDER BY p.""CreatedAt"" DESC
                         LIMIT {pageSize} OFFSET {resolvedPostSkip}")
                     .Include(pt => pt.Post).ThenInclude(p => p.User)
@@ -187,12 +205,17 @@ namespace Meguri.Controllers {
                 postTags = await _context.PostTags
                     .FromSqlInterpolated($@"
                         SELECT pt.*
-                        FROM ""PostTags"" pt
+                        FROM (
+                            SELECT DISTINCT ON (pt_inner.""PostId"") pt_inner.*
+                            FROM ""PostTags"" pt_inner
+                            INNER JOIN ""Posts"" p_inner ON pt_inner.""PostId"" = p_inner.""Id""
+                            WHERE pt_inner.""TagConceptId"" = {conceptId}
+                              AND p_inner.""IsPublic"" = TRUE
+                              AND p_inner.""IsSexual"" = FALSE
+                              AND p_inner.""IsViolence"" = FALSE
+                            ORDER BY pt_inner.""PostId"", pt_inner.""Id""
+                        ) pt
                         INNER JOIN ""Posts"" p ON pt.""PostId"" = p.""Id""
-                        WHERE pt.""TagConceptId"" = {conceptId}
-                          AND p.""IsPublic"" = TRUE
-                          AND p.""IsSexual"" = FALSE
-                          AND p.""IsViolence"" = FALSE
                         ORDER BY p.""CreatedAt"" DESC
                         LIMIT {pageSize} OFFSET {resolvedPostSkip}")
                     .Include(pt => pt.Post).ThenInclude(p => p.User)
@@ -223,8 +246,7 @@ namespace Meguri.Controllers {
                 .Include(it => it.Image)
                 .ToListAsync();
 
-            var primaryTag = concept.Tags.FirstOrDefault(t => t.IsCanonical)?.TagText
-                ?? concept.Tags.FirstOrDefault()?.TagText ?? $"Tag#{concept.Id}";
+            var primaryTag = concept.GetPrimaryTagText($"Tag#{concept.Id}");
 
             var viewModel = new TagDetailsViewModel {
                 Concept = concept,
@@ -273,8 +295,7 @@ namespace Meguri.Controllers {
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var canEdit = concept.UserId == currentUserId || User.IsInRole("Admin");
 
-            var primaryTag = concept.Tags.FirstOrDefault(t => t.IsCanonical)?.TagText
-                ?? concept.Tags.FirstOrDefault()?.TagText ?? $"Tag#{concept.Id}";
+            var primaryTag = concept.GetPrimaryTagText($"Tag#{concept.Id}");
 
             var vm = new DisambiguationViewModel {
                 TagConceptId = concept.Id,
@@ -293,7 +314,7 @@ namespace Meguri.Controllers {
                     .Select(r => new RelatedConceptDto {
                         RelationshipId = r.Id,
                         ConceptId = r.ObjectConceptId,
-                        Text = r.ObjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.ObjectConceptId}"
+                        Text = r.ObjectConcept.GetPrimaryTagText()
                     }).ToList(),
 
                 NarrowerConcepts = concept.ObjectRelationships
@@ -301,7 +322,7 @@ namespace Meguri.Controllers {
                     .Select(r => new RelatedConceptDto {
                         RelationshipId = r.Id,
                         ConceptId = r.SubjectConceptId,
-                        Text = r.SubjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.SubjectConceptId}"
+                        Text = r.SubjectConcept.GetPrimaryTagText()
                     }).ToList(),
 
                 RelatedConcepts = concept.SubjectRelationships
@@ -309,14 +330,14 @@ namespace Meguri.Controllers {
                     .Select(r => new RelatedConceptDto {
                         RelationshipId = r.Id,
                         ConceptId = r.ObjectConceptId,
-                        Text = r.ObjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.ObjectConceptId}"
+                        Text = r.ObjectConcept.GetPrimaryTagText()
                     })
                     .Concat(concept.ObjectRelationships
                         .Where(r => r.Predicate == "related")
                         .Select(r => new RelatedConceptDto {
                             RelationshipId = r.Id,
                             ConceptId = r.SubjectConceptId,
-                            Text = r.SubjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.SubjectConceptId}"
+                            Text = r.SubjectConcept.GetPrimaryTagText()
                         }))
                     .ToList()
             };
@@ -336,7 +357,8 @@ namespace Meguri.Controllers {
             if (concept == null) return NotFound();
 
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (concept.UserId != currentUserId && !User.IsInRole("Admin")) {
+            var isAdmin = User.IsInRole("Admin");
+            if (concept.UserId != currentUserId && !isAdmin) {
                 return Forbid();
             }
 
@@ -344,14 +366,106 @@ namespace Meguri.Controllers {
                 var text = synonymText.Trim();
                 var normalized = text.ToLowerInvariant();
 
-                var existsCount = await _context.Database
-                    .SqlQuery<int>($"SELECT COUNT(*) AS \"Value\" FROM \"Tags\" WHERE \"TagConceptId\" = {tagConceptId} AND \"NormalizedText\" = {normalized}")
-                    .SingleAsync();
+                var existingTag = await _context.Tags
+                    .Include(t => t.TagConcept)
+                    .FirstOrDefaultAsync(t => t.NormalizedText == normalized);
 
-                if (existsCount == 0) {
+                if (existingTag == null) {
                     await _context.Database.ExecuteSqlInterpolatedAsync($@"
                         INSERT INTO ""Tags"" (""TagConceptId"", ""TagText"", ""NormalizedText"", ""LanguageCode"", ""IsCanonical"")
-                        VALUES ({tagConceptId}, {text}, {normalized}, 'ja', false)");
+                        VALUES ({tagConceptId}, {text}, {normalized}, 'ja', false)
+                        ON CONFLICT (""NormalizedText"") DO NOTHING");
+                } else if (existingTag.TagConceptId == tagConceptId) {
+                    TempData["SynonymError"] = _localizer["Tag_SynonymAlreadyExists"].Value;
+                } else {
+                    var sourceConceptId = existingTag.TagConceptId;
+                    var canMergeSource = isAdmin || existingTag.TagConcept.UserId == currentUserId;
+                    if (!canMergeSource) {
+                        TempData["SynonymError"] = _localizer["Tag_SynonymOwnedByOther"].Value;
+                    } else {
+                        await using var transaction = await _context.Database.BeginTransactionAsync();
+
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            UPDATE ""PostTags""
+                            SET ""TagConceptId"" = {tagConceptId}
+                            WHERE ""TagConceptId"" = {sourceConceptId}");
+
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            DELETE FROM ""ImageTags"" it_src
+                            WHERE it_src.""TagConceptId"" = {sourceConceptId}
+                              AND EXISTS (
+                                  SELECT 1 FROM ""ImageTags"" it_dst
+                                  WHERE it_dst.""ImageId"" = it_src.""ImageId""
+                                    AND it_dst.""TagConceptId"" = {tagConceptId}
+                              )");
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            UPDATE ""ImageTags""
+                            SET ""TagConceptId"" = {tagConceptId}
+                            WHERE ""TagConceptId"" = {sourceConceptId}");
+
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            DELETE FROM ""TagRelationships"" tr_src
+                            WHERE tr_src.""SubjectConceptId"" = {sourceConceptId}
+                              AND (
+                                  tr_src.""ObjectConceptId"" = {tagConceptId}
+                                  OR EXISTS (
+                                      SELECT 1 FROM ""TagRelationships"" tr_dst
+                                      WHERE tr_dst.""SubjectConceptId"" = {tagConceptId}
+                                        AND tr_dst.""ObjectConceptId"" = tr_src.""ObjectConceptId""
+                                        AND tr_dst.""Predicate"" = tr_src.""Predicate""
+                                  )
+                                  OR (
+                                      tr_src.""Predicate"" = 'related'
+                                      AND EXISTS (
+                                          SELECT 1 FROM ""TagRelationships"" tr_rev
+                                          WHERE tr_rev.""SubjectConceptId"" = tr_src.""ObjectConceptId""
+                                            AND tr_rev.""ObjectConceptId"" = {tagConceptId}
+                                            AND tr_rev.""Predicate"" = 'related'
+                                      )
+                                  )
+                              )");
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            UPDATE ""TagRelationships""
+                            SET ""SubjectConceptId"" = {tagConceptId}
+                            WHERE ""SubjectConceptId"" = {sourceConceptId}");
+
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            DELETE FROM ""TagRelationships"" tr_src
+                            WHERE tr_src.""ObjectConceptId"" = {sourceConceptId}
+                              AND (
+                                  tr_src.""SubjectConceptId"" = {tagConceptId}
+                                  OR EXISTS (
+                                      SELECT 1 FROM ""TagRelationships"" tr_dst
+                                      WHERE tr_dst.""SubjectConceptId"" = tr_src.""SubjectConceptId""
+                                        AND tr_dst.""ObjectConceptId"" = {tagConceptId}
+                                        AND tr_dst.""Predicate"" = tr_src.""Predicate""
+                                  )
+                                  OR (
+                                      tr_src.""Predicate"" = 'related'
+                                      AND EXISTS (
+                                          SELECT 1 FROM ""TagRelationships"" tr_rev
+                                          WHERE tr_rev.""SubjectConceptId"" = {tagConceptId}
+                                            AND tr_rev.""ObjectConceptId"" = tr_src.""SubjectConceptId""
+                                            AND tr_rev.""Predicate"" = 'related'
+                                      )
+                                  )
+                              )");
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            UPDATE ""TagRelationships""
+                            SET ""ObjectConceptId"" = {tagConceptId}
+                            WHERE ""ObjectConceptId"" = {sourceConceptId}");
+
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            UPDATE ""Tags""
+                            SET ""TagConceptId"" = {tagConceptId}, ""IsCanonical"" = false
+                            WHERE ""TagConceptId"" = {sourceConceptId}");
+
+                        await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                            DELETE FROM ""TagConcepts""
+                            WHERE ""Id"" = {sourceConceptId}");
+
+                        await transaction.CommitAsync();
+                    }
                 }
             }
 
@@ -382,6 +496,45 @@ namespace Meguri.Controllers {
                         await _context.Database.ExecuteSqlInterpolatedAsync($"DELETE FROM \"Tags\" WHERE \"Id\" = {tagId}");
                     }
                 }
+            }
+
+            return RedirectToAction(nameof(Disambiguation), new { id = tagConceptId });
+        }
+
+        // POST: /Tag/SetCanonicalTag
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetCanonicalTag(long tagId, long tagConceptId) {
+            var concept = await _context.TagConcepts
+                .FromSqlInterpolated($"SELECT * FROM \"TagConcepts\" WHERE \"Id\" = {tagConceptId}")
+                .FirstOrDefaultAsync();
+
+            if (concept == null) return NotFound();
+
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (concept.UserId != currentUserId && !User.IsInRole("Admin")) {
+                return Forbid();
+            }
+
+            var tag = await _context.Tags
+                .FromSqlInterpolated($"SELECT * FROM \"Tags\" WHERE \"Id\" = {tagId} AND \"TagConceptId\" = {tagConceptId}")
+                .FirstOrDefaultAsync();
+
+            if (tag != null && !tag.IsCanonical) {
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+
+                await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                    UPDATE ""Tags""
+                    SET ""IsCanonical"" = false
+                    WHERE ""TagConceptId"" = {tagConceptId}");
+
+                await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                    UPDATE ""Tags""
+                    SET ""IsCanonical"" = true
+                    WHERE ""Id"" = {tagId} AND ""TagConceptId"" = {tagConceptId}");
+
+                await transaction.CommitAsync();
             }
 
             return RedirectToAction(nameof(Disambiguation), new { id = tagConceptId });

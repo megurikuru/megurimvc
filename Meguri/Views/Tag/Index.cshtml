@@ -24,15 +24,38 @@
 <div class="tag-wrap">
 	<div class="tag-list">
 		@* タグ概念（TagConcept）一覧のループ表示 *@
+		@{
+			var searchQuery = Model.SearchQuery?.Trim();
+			const int maxDisplaySynonyms = 3;
+		}
 		@foreach (var concept in Model.Concepts) {
-			// 代表タグ名の取得（存在しない場合はConcept IDでフォールバック）
-			var tagText = concept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{concept.Id}";
-			// 紐づく投稿数と画像数の合計カウント
-			var count = concept.PostTags.Count + concept.ImageTags.Count;
+			// 代表タグ名の取得（IsCanonical=true 優先、存在しない場合はConcept IDでフォールバック）
+			var tagText = concept.GetPrimaryTagText();
+			// 代表タグ以外の同義語一覧（検索時はヒットした同義語を優先表示）
+			var synonyms = concept.Tags
+				.Where(t => !string.Equals(t.TagText, tagText, StringComparison.Ordinal))
+				.Select(t => t.TagText)
+				.ToList();
+			var orderedSynonyms = !string.IsNullOrEmpty(searchQuery)
+				? synonyms.OrderByDescending(s => s.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)).ToList()
+				: synonyms;
+			var displaySynonyms = orderedSynonyms.Take(maxDisplaySynonyms).ToList();
+			var remainingSynonymCount = orderedSynonyms.Count - displaySynonyms.Count;
+			// 紐づく投稿数（同一投稿の重複を除く）と画像数の合計カウント
+			var count = concept.PostTags.Select(pt => pt.PostId).Distinct().Count() + concept.ImageTags.Count;
 			<a asp-action="Details" asp-route-conceptId="@concept.Id">
-				@* タグ詳細ページへのリンク（タグ名・使用件数） *@
-				<div class="tag-item">				
-					@tagText
+				@* タグ詳細ページへのリンク（代表タグ名・同義語・使用件数） *@
+				<div class="tag-item">
+					<div class="tag-item-main">
+						<div class="tag-item-name">@tagText</div>
+						@if (displaySynonyms.Count > 0) {
+							<div class="tag-item-synonyms">
+								（
+								@string.Join(" , ", displaySynonyms)@(remainingSynonymCount > 0 ? $" (+{remainingSynonymCount})" : "")
+								）
+							</div>
+						}
+					</div>
 					<span>@count</span>
 				</div>
 			</a>

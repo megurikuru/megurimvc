@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // タグの概念（実体・カテゴリ）を表すクラス
 namespace Meguri.Models {
@@ -18,5 +19,15 @@ namespace Meguri.Models {
         public virtual ICollection<TagRelationship> ObjectRelationships { get; set; } = new List<TagRelationship>();
         public virtual ICollection<PostTag> PostTags { get; set; } = new List<PostTag>();
         public virtual ICollection<ImageTag> ImageTags { get; set; } = new List<ImageTag>();
+
+        // 代表タグ名（IsCanonical=true 優先）を取得
+        public string? GetPrimaryTagTextOrNull() {
+            return Tags?.FirstOrDefault(t => t.IsCanonical)?.TagText
+                ?? Tags?.FirstOrDefault()?.TagText;
+        }
+
+        public string GetPrimaryTagText(string? fallback = null) {
+            return GetPrimaryTagTextOrNull() ?? fallback ?? $"Concept#{Id}";
+        }
     }
 }

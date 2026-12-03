@@ -17,6 +17,7 @@ using Meguri.Services;
 namespace Meguri.Controllers {
     public class PostController : Controller {
         private const int MaxImagesPerPost = 16;
+        private const int MaxTagsPerPost = 10;
 
         private readonly ApplicationDbContext _context;
         private readonly ITagService _tagService;
@@ -50,6 +51,7 @@ namespace Meguri.Controllers {
                 .Include(p => p.User)
                 .Include(p => p.Fandom)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
                 .Include(p => p.Reactions)
                 .AsQueryable();
@@ -138,6 +140,7 @@ namespace Meguri.Controllers {
                 .Include(p => p.User)
                 .Include(p => p.Fandom)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.User)
                 .Include(p => p.Reactions).ThenInclude(r => r.User)
@@ -324,9 +327,14 @@ namespace Meguri.Controllers {
             }
 
             // タグの関連付け（最大10個）
-            var tagConcepts = await _tagService.GetOrCreateTagConceptsAsync(model.Tags, userId);
-            foreach (var tc in tagConcepts) {
-                post.PostTags.Add(new PostTag { TagConceptId = tc.Id });
+            var tags = await _tagService.GetOrCreateTagsAsync(model.Tags, userId);
+            var tagOrder = 0;
+            foreach (var tag in tags.GroupBy(t => t.Id).Select(g => g.First())) {
+                post.PostTags.Add(new PostTag {
+                    TagConceptId = tag.TagConceptId,
+                    TagId = tag.Id,
+                    DisplayOrder = tagOrder++
+                });
             }
 
             _context.Posts.Add(post);
@@ -342,6 +350,7 @@ namespace Meguri.Controllers {
 
             var post = await _context.Posts
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
                 .FirstOrDefaultAsync(p => p.Id == id);
 
@@ -364,7 +373,8 @@ namespace Meguri.Controllers {
                 IsPinned = post.IsPinned,
                 IsLocked = post.IsLocked,
                 Tags = post.PostTags
-                    .Select(pt => pt.TagConcept.Tags.FirstOrDefault()?.TagText)
+                    .OrderBy(pt => pt.DisplayOrder)
+                    .Select(pt => pt.Tag?.TagText ?? pt.TagConcept.GetPrimaryTagTextOrNull())
                     .Where(t => !string.IsNullOrEmpty(t))
                     .Select(t => t!)
                     .ToList(),
@@ -503,14 +513,96 @@ namespace Meguri.Controllers {
                 }
             }
 
-            // タグの更新（最大10個）
-            var tagConcepts = await _tagService.GetOrCreateTagConceptsAsync(model.Tags, userId);
-            post.PostTags.Clear();
-            foreach (var tc in tagConcepts) {
-                post.PostTags.Add(new PostTag { PostId = post.Id, TagConceptId = tc.Id });
+            // タグの更新（最大10個・TagId単位で差分更新）
+            var tags = (await _tagService.GetOrCreateTagsAsync(model.Tags, userId))
+                .GroupBy(t => t.Id)
+                .Select(g => g.First())
+                .ToList();
+            var desiredTagIds = tags.Select(t => t.Id).ToHashSet();
+
+            var toRemove = post.PostTags.Where(pt => !desiredTagIds.Contains(pt.TagId)).ToList();
+            foreach (var pt in toRemove) {
+                post.PostTags.Remove(pt);
+            }
+
+            var existingByTagId = post.PostTags.ToDictionary(pt => pt.TagId);
+            for (var i = 0; i < tags.Count; i++) {
+                var tag = tags[i];
+                if (existingByTagId.TryGetValue(tag.Id, out var existing)) {
+                    existing.TagConceptId = tag.TagConceptId;
+                    existing.DisplayOrder = i;
+                } else {
+                    post.PostTags.Add(new PostTag {
+                        PostId = post.Id,
+                        TagConceptId = tag.TagConceptId,
+                        TagId = tag.Id,
+                        DisplayOrder = i
+                    });
+                }
             }
 
             await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Details), new { id = post.Id });
+        }
+
+        // POST: /Post/AddTag
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddTag(long postId, string tagText) {
+            var post = await _context.Posts
+                .Include(p => p.PostTags)
+                .FirstOrDefaultAsync(p => p.Id == postId);
+
+            if (post == null) return NotFound();
+
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId)) return Challenge();
+
+            var isAuthorOrAdmin = post.UserId == currentUserId || User.IsInRole("Admin");
+
+            if (!isAuthorOrAdmin && (post.IsSexual || post.IsViolence)) {
+                var currentUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == currentUserId);
+                var isAdult = currentUser?.IsAdult() == true;
+                var showSexual = isAdult && currentUser!.ShowSexual;
+                var showViolence = isAdult && currentUser!.ShowViolence;
+                if ((post.IsSexual && !showSexual) || (post.IsViolence && !showViolence)) {
+                    return NotFound();
+                }
+            }
+
+            if (post.IsLocked && !isAuthorOrAdmin) {
+                TempData["PostTagError"] = _localizer["Post_TagError_Locked"].Value;
+                return RedirectToAction(nameof(Details), new { id = post.Id });
+            }
+
+            var trimmed = tagText?.Trim();
+            if (string.IsNullOrWhiteSpace(trimmed)) {
+                return RedirectToAction(nameof(Details), new { id = post.Id });
+            }
+
+            if (post.PostTags.Count >= MaxTagsPerPost) {
+                TempData["PostTagError"] = string.Format(_localizer["Post_TagError_MaxLimit"].Value, MaxTagsPerPost);
+                return RedirectToAction(nameof(Details), new { id = post.Id });
+            }
+
+            var tags = await _tagService.GetOrCreateTagsAsync(new[] { trimmed }, currentUserId);
+            var tag = tags.FirstOrDefault();
+            if (tag != null) {
+                if (post.PostTags.Any(pt => pt.TagId == tag.Id)) {
+                    TempData["PostTagError"] = _localizer["Post_TagError_AlreadyExists"].Value;
+                } else {
+                    var nextOrder = post.PostTags.Count > 0 ? post.PostTags.Max(pt => pt.DisplayOrder) + 1 : 0;
+                    post.PostTags.Add(new PostTag {
+                        PostId = post.Id,
+                        TagConceptId = tag.TagConceptId,
+                        TagId = tag.Id,
+                        DisplayOrder = nextOrder
+                    });
+                    await _context.SaveChangesAsync();
+                }
+            }
+
             return RedirectToAction(nameof(Details), new { id = post.Id });
         }
 

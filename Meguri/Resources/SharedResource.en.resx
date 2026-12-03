@@ -1119,6 +1119,27 @@
   <data name="Tag_SynonymPlaceholder" xml:space="preserve">
     <value>New synonym...</value>
   </data>
+  <data name="Tag_SynonymAlreadyExists" xml:space="preserve">
+    <value>This tag is already registered as a synonym.</value>
+  </data>
+  <data name="Tag_SynonymOwnedByOther" xml:space="preserve">
+    <value>Existing tags created by other users cannot be merged as synonyms.</value>
+  </data>
+  <data name="Tag_SetAsCanonical" xml:space="preserve">
+    <value>Set as primary</value>
+  </data>
+  <data name="Post_AddTagPlaceholder" xml:space="preserve">
+    <value>Add a tag...</value>
+  </data>
+  <data name="Post_TagError_Locked" xml:space="preserve">
+    <value>Tags cannot be added to a locked post.</value>
+  </data>
+  <data name="Post_TagError_MaxLimit" xml:space="preserve">
+    <value>You can add up to {0} tags.</value>
+  </data>
+  <data name="Post_TagError_AlreadyExists" xml:space="preserve">
+    <value>This tag is already attached to this post.</value>
+  </data>
   <data name="Tag_BroaderHelp" xml:space="preserve">
     <value>A broader concept that includes this tag (e.g. the broader term of "Domestic Car" is "Car")</value>
   </data>

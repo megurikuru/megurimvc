@@ -8,7 +8,7 @@ article {
 
 	/* 投稿の本文 */
 	p:not(.markdown-body *, .markdown-editor *) {
-		padding: 0.5rem 0.5rem 0 0.5rem;
+		padding: 0.5rem;
 	}
 
 	min-width: 0;

@@ -316,9 +316,9 @@ namespace Meguri.Data {
         }
 
         private static async Task SeedPostsAsync(ApplicationDbContext context, List<ApplicationUser> users, Random random, DateTime now, ImageContext images, Dictionary<int, int?> parentMap, HashSet<(int FandomId, string UserId)> joined) {
-            var tagConceptMap = await context.Set<Tag>()
+            var tagMap = await context.Set<Tag>()
                 .GroupBy(t => t.NormalizedText)
-                .ToDictionaryAsync(g => g.Key, g => g.First().TagConceptId, StringComparer.OrdinalIgnoreCase);
+                .ToDictionaryAsync(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 
             var imageIndex = 1;
             for (var i = 0; i < 100; i++) {
@@ -344,10 +344,11 @@ namespace Meguri.Data {
                 var selectedTags = content.Tags.OrderBy(_ => random.Next()).Take(tagCount).ToArray();
                 for (var tagOrder = 0; tagOrder < selectedTags.Length; tagOrder++) {
                     var normalized = selectedTags[tagOrder].ToLowerInvariant();
-                    if (tagConceptMap.TryGetValue(normalized, out var tagConceptId)) {
+                    if (tagMap.TryGetValue(normalized, out var tag)) {
                         context.Set<PostTag>().Add(new PostTag {
                             Post = post,
-                            TagConceptId = tagConceptId,
+                            TagConceptId = tag.TagConceptId,
+                            TagId = tag.Id,
                             DisplayOrder = tagOrder
                         });
                     }

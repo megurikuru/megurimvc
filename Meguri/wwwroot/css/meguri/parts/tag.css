@@ -54,6 +54,24 @@
 	border-radius: var(--radius-full);
 	background: var(--color-bg-title);
 	font-size: 0.85rem;
+	flex-shrink: 0;
+}
+
+.tag-item-main {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	gap: 0.125rem;
+}
+
+.tag-item-name {
+	overflow-wrap: anywhere;
+}
+
+.tag-item-synonyms {
+	font-size: 0.8rem;
+	color: var(--color-text-muted);
+	overflow-wrap: anywhere;
 }
 
 /* 選択済みタグバッジ一覧 */

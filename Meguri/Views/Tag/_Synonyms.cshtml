@@ -3,11 +3,17 @@
 <article>
 	<h2>@SharedLocalizer["Tag_SynonymTerms"]</h2>
 	<p class="description">@SharedLocalizer["Tag_SynonymHelp"]</p>
-	@* 登録済みの同義語一覧と削除フォーム *@
+	@* 登録済みの同義語一覧と操作フォーム *@
 	@foreach (var syn in Model.Synonyms) {
 		<div class="inline-actions">
 			<p>@syn.Text</p>
 			@if (Model.CanEdit) {
+				<form asp-action="SetCanonicalTag" method="post">
+					@Html.AntiForgeryToken()
+					<input type="hidden" name="tagId" value="@syn.TagId" />
+					<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
+					<button type="submit" class="btn-sm">@SharedLocalizer["Tag_SetAsCanonical"]</button>
+				</form>
 				<form asp-action="RemoveSynonym" method="post">
 					@Html.AntiForgeryToken()
 					<input type="hidden" name="tagId" value="@syn.TagId" />
@@ -21,6 +27,11 @@
 	@* 同義語の追加フォーム（編集権限がある場合のみ表示） *@
 	@if (Model.CanEdit) {
 		<div>
+			@if (TempData["SynonymError"] is string synonymError && !string.IsNullOrEmpty(synonymError)) {
+				<div role="alert">
+					<ul><li>@synonymError</li></ul>
+				</div>
+			}
 			<form asp-action="AddSynonym" method="post" class="input-group">
 				@Html.AntiForgeryToken()
 				<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />

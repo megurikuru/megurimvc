@@ -81,7 +81,7 @@ namespace Meguri.Data {
             });
 
             builder.Entity<PostTag>()
-                .HasIndex(dt => new { dt.PostId, dt.TagConceptId })
+                .HasIndex(dt => new { dt.PostId, dt.TagId })
                 .IsUnique();
 
             builder.Entity<PostTag>()
@@ -94,6 +94,12 @@ namespace Meguri.Data {
                 .HasOne(dt => dt.TagConcept)
                 .WithMany(tc => tc.PostTags)
                 .HasForeignKey(dt => dt.TagConceptId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<PostTag>()
+                .HasOne(dt => dt.Tag)
+                .WithMany()
+                .HasForeignKey(dt => dt.TagId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder.Entity<Tag>(entity => {

@@ -1119,6 +1119,27 @@
   <data name="Tag_SynonymPlaceholder" xml:space="preserve">
     <value>新しい同義語...</value>
   </data>
+  <data name="Tag_SynonymAlreadyExists" xml:space="preserve">
+    <value>このタグはすでに同義語として登録されています。</value>
+  </data>
+  <data name="Tag_SynonymOwnedByOther" xml:space="preserve">
+    <value>他のユーザーが作成した既存タグは同義語として統合できません。</value>
+  </data>
+  <data name="Tag_SetAsCanonical" xml:space="preserve">
+    <value>代表にする</value>
+  </data>
+  <data name="Post_AddTagPlaceholder" xml:space="preserve">
+    <value>タグを追加...</value>
+  </data>
+  <data name="Post_TagError_Locked" xml:space="preserve">
+    <value>ロックされている投稿にはタグを追加できません。</value>
+  </data>
+  <data name="Post_TagError_MaxLimit" xml:space="preserve">
+    <value>タグは最大{0}個まで追加できます。</value>
+  </data>
+  <data name="Post_TagError_AlreadyExists" xml:space="preserve">
+    <value>このタグはすでに投稿に追加されています。</value>
+  </data>
   <data name="Tag_BroaderHelp" xml:space="preserve">
     <value>このタグが含まれるより広い概念（例: 「国産車」の上位語は「車」）</value>
   </data>

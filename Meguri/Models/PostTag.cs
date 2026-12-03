@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Meguri.Models {
     [Table("PostTags")]
     [Index(nameof(TagConceptId))]
+    [Index(nameof(TagId))]
     public class PostTag {
         public long Id { get; set; }
 
@@ -13,6 +14,9 @@ namespace Meguri.Models {
 
         public long TagConceptId { get; set; }
         public TagConcept TagConcept { get; set; } = null!;
+
+        public long TagId { get; set; }
+        public Tag Tag { get; set; } = null!;
 
         public int DisplayOrder { get; set; }
     }

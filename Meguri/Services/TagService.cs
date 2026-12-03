@@ -8,6 +8,7 @@ using Meguri.Models;
 
 namespace Meguri.Services {
     public interface ITagService {
+        Task<List<Tag>> GetOrCreateTagsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja");
         Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja");
         Task<List<TagSearchDto>> SearchTagsAsync(string query, int maxResults = 10);
     }
@@ -25,7 +26,7 @@ namespace Meguri.Services {
             _context = context;
         }
 
-        public async Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja") {
+        public async Task<List<Tag>> GetOrCreateTagsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja") {
             var distinctTags = tagTexts
                 .Where(t => !string.IsNullOrWhiteSpace(t))
                 .Select(t => t.Trim())
@@ -33,7 +34,7 @@ namespace Meguri.Services {
                 .Take(10)
                 .ToList();
 
-            var result = new List<TagConcept>();
+            var result = new List<Tag>();
 
             foreach (var text in distinctTags) {
                 var normalized = text.ToLowerInvariant();
@@ -44,7 +45,7 @@ namespace Meguri.Services {
                     .FirstOrDefaultAsync(t => t.NormalizedText == normalized);
 
                 if (existingTag != null) {
-                    result.Add(existingTag.TagConcept);
+                    result.Add(existingTag);
                 } else {
                     // 新規シソーラス概念とタグを作成
                     var concept = new TagConcept {
@@ -57,6 +58,7 @@ namespace Meguri.Services {
 
                     var tag = new Tag {
                         TagConceptId = concept.Id,
+                        TagConcept = concept,
                         TagText = text,
                         NormalizedText = normalized,
                         LanguageCode = languageCode,
@@ -65,11 +67,20 @@ namespace Meguri.Services {
                     _context.Tags.Add(tag);
                     await _context.SaveChangesAsync();
 
-                    result.Add(concept);
+                    result.Add(tag);
                 }
             }
 
             return result;
+        }
+
+        public async Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja") {
+            var tags = await GetOrCreateTagsAsync(tagTexts, userId, languageCode);
+            return tags
+                .Select(t => t.TagConcept)
+                .GroupBy(tc => tc.Id)
+                .Select(g => g.First())
+                .ToList();
         }
 
         public async Task<List<TagSearchDto>> SearchTagsAsync(string query, int maxResults = 10) {

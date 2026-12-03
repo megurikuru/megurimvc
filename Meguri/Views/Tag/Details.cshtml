@@ -51,7 +51,7 @@
 				<p class="tag">
 					@foreach (var r in Model.Concept.SubjectRelationships.Where(r => r.Predicate == "broader")) {
 						// 上位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
-						var text = r.ObjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.ObjectConceptId}";
+						var text = r.ObjectConcept.GetPrimaryTagText();
 						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">@text</a>
 					}
 				</p>
@@ -65,7 +65,7 @@
 				<p>
 					@foreach (var r in Model.Concept.ObjectRelationships.Where(r => r.Predicate == "broader")) {
 						// 下位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
-						var text = r.SubjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.SubjectConceptId}";
+						var text = r.SubjectConcept.GetPrimaryTagText();
 						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>
 					}
 				</p>
@@ -78,12 +78,12 @@
 				<h2><img src="~/icons/link.svg" class="icon" />@SharedLocalizer["Tag_RelatedTerms"]</h2>
 				@* このタグがSubject側の関連概念 *@
 				@foreach (var r in Model.Concept.SubjectRelationships.Where(r => r.Predicate == "related")) {
-					var text = r.ObjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.ObjectConceptId}";
+					var text = r.ObjectConcept.GetPrimaryTagText();
 					<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">@text</a>
 				}
 				@* このタグがObject側の関連概念 *@
 				@foreach (var r in Model.Concept.ObjectRelationships.Where(r => r.Predicate == "related")) {
-					var text = r.SubjectConcept.Tags.FirstOrDefault()?.TagText ?? $"Concept#{r.SubjectConceptId}";
+					var text = r.SubjectConcept.GetPrimaryTagText();
 					<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>
 				}
 			</article>

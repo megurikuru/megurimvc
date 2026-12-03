@@ -1,4 +1,11 @@
 body[data-controller="Tag" i] {
+	article {
+		& > h1 + p,
+		& > h2 + p {
+			border-top: 1px solid var(--color-border);
+		}
+	}
+
 
 	.pagination {
 		border-top: 1px solid var(--color-border);
@@ -65,10 +72,6 @@ body[data-controller="Tag" i] {
 		article {
 			& > p:first-of-type {
 				border-top: 1px solid var(--color-border);
-			}
-
-			p:last-child {
-				margin-bottom: 0.5rem;
 			}
 
 			& > h2 {

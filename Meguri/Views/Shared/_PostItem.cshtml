@@ -85,8 +85,8 @@
 	@* タグ一覧（Post/Index で表示） *@
 	@if (Model.ShowTags && post.PostTags != null && post.PostTags.Any()) {
 		<div class="post-tags">
-			@foreach (var pt in post.PostTags) {
-				var tagText = pt.TagConcept?.Tags?.FirstOrDefault()?.TagText;
+			@foreach (var pt in post.PostTags.OrderBy(x => x.DisplayOrder)) {
+				var tagText = pt.Tag?.TagText ?? pt.TagConcept?.GetPrimaryTagTextOrNull();
 				if (!string.IsNullOrEmpty(tagText)) {
 					<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId">@tagText</a>
 				}

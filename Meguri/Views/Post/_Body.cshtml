@@ -75,21 +75,41 @@
 	@* 属性（インターネット公開、性的コンテンツ（R-18）、暴力表現・グロテスク等） *@
 	<partial name="_Attribute" model="Model.Post" />
 
-	@* タグ一覧 & あいまいさ回避 *@
-	@if (Model.Post.PostTags.Any()) {
+	@* タグ一覧 & あいまいさ回避 & タグ追加 *@
+	@{
+		var canAddTag = User.Identity?.IsAuthenticated == true && (!Model.Post.IsLocked || Model.IsAuthor);
+	}
+	@if (Model.Post.PostTags.Any() || canAddTag) {
 		<div class="tag-wrap">
-			<div class="tag-list">
-				@foreach (var pt in Model.Post.PostTags) {
-					var tagText = pt.TagConcept?.Tags?.FirstOrDefault()?.TagText ?? SharedLocalizer["Tag_Title"].Value;
-					<div class="tag-item">
-						<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId" class="icon-wrap">
-							<img src="~/icons/tag.svg" class="icon" />
-							@tagText
-						</a>
-						<a asp-controller="Tag" asp-action="Disambiguation" asp-route-id="@pt.TagConceptId">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
+			@if (Model.Post.PostTags.Any()) {
+				<div class="tag-list">
+					@foreach (var pt in Model.Post.PostTags.OrderBy(x => x.DisplayOrder)) {
+						var tagText = pt.Tag?.TagText ?? pt.TagConcept?.GetPrimaryTagTextOrNull() ?? SharedLocalizer["Tag_Title"].Value;
+						<div class="tag-item">
+							<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId" class="icon-wrap">
+								<img src="~/icons/tag.svg" class="icon" />
+								@tagText
+							</a>
+							<a asp-controller="Tag" asp-action="Disambiguation" asp-route-id="@pt.TagConceptId">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
+						</div>
+					}
+				</div>
+			}
+			@if (canAddTag) {
+				@if (TempData["PostTagError"] is string postTagError && !string.IsNullOrEmpty(postTagError)) {
+					<div role="alert">
+						<ul><li>@postTagError</li></ul>
 					</div>
 				}
-			</div>
+				@if (Model.Post.PostTags.Count < 10) {
+					<form asp-controller="Post" asp-action="AddTag" method="post" class="input-group">
+						@Html.AntiForgeryToken()
+						<input type="hidden" name="postId" value="@Model.Post.Id" />
+						<input type="text" class="form-control" name="tagText" placeholder="@SharedLocalizer["Post_AddTagPlaceholder"]" required />
+						<button type="submit">@SharedLocalizer["Common_Add"]</button>
+					</form>
+				}
+			}
 		</div>
 	}
 

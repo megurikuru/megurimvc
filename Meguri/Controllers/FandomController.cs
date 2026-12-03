@@ -60,6 +60,7 @@ namespace Meguri.Controllers {
             var postsQuery = basePostsQuery
                 .Include(p => p.User)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
                 .Include(p => p.Reactions);
 

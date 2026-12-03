@@ -682,11 +682,16 @@ namespace Meguri.Migrations
                     b.Property<long>("TagConceptId")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("TagId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TagConceptId");
 
-                    b.HasIndex("PostId", "TagConceptId")
+                    b.HasIndex("TagId");
+
+                    b.HasIndex("PostId", "TagId")
                         .IsUnique();
 
                     b.ToTable("PostTags", "public");
@@ -1272,7 +1277,15 @@ namespace Meguri.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Meguri.Models.Tag", "Tag")
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Post");
+
+                    b.Navigation("Tag");
 
                     b.Navigation("TagConcept");
                 });
