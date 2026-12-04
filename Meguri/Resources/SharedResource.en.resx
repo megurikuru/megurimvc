@@ -1051,7 +1051,7 @@
     <value>Post Comment</value>
   </data>
   <data name="Tag_Title" xml:space="preserve">
-    <value>Tags</value>
+    <value>Canonical tag</value>
   </data>
   <data name="Tag_Thesaurus" xml:space="preserve">
     <value>Thesaurus</value>
@@ -1340,7 +1340,7 @@
     <comment>界隈一覧</comment>
   </data>
   <data name="Nav_Tags" xml:space="preserve">
-    <value>Tags</value>
+    <value>Canonical tag</value>
   </data>
   <data name="Nav_Illustrations_LG" xml:space="preserve">
     <value>Illustrations</value>

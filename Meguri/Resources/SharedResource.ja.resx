@@ -1051,7 +1051,7 @@
     <value>コメントを送信</value>
   </data>
   <data name="Tag_Title" xml:space="preserve">
-    <value>タグ</value>
+    <value>代表タグ</value>
   </data>
   <data name="Tag_Thesaurus" xml:space="preserve">
     <value>シソーラス</value>
@@ -1340,7 +1340,7 @@
     <comment>界隈一覧</comment>
   </data>
   <data name="Nav_Tags" xml:space="preserve">
-    <value>タグ</value>
+    <value>代表タグ</value>
   </data>
   <data name="Nav_Illustrations_LG" xml:space="preserve">
     <value>イラスト界隈</value>
