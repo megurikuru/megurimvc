@@ -71,7 +71,7 @@ namespace Meguri.Controllers {
             }
 
             var posts = await postsQuery
-                .OrderByDescending(p => p.CreatedAt)
+                .OrderByDescending(p => p.UpdatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
                 .ToListAsync();
