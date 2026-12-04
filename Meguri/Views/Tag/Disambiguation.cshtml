@@ -29,18 +29,13 @@
 	</ul>
 </nav>
 
-@* 編集権限がない場合（作成者以外）の注意メッセージ *@
-@if (!Model.CanEdit) {
-	<article>
-		<p>@SharedLocalizer["Tag_OnlyOwnerCanEdit"]</p>
-	</article>
-}
-
-@* 曖昧さ回避・シソーラス設定の説明文 *@
 <article>
-	<p>
-		@string.Format(SharedLocalizer["Tag_DisambiguationIntroFormat"].Value, Model.PrimaryTagText)
-	</p>
+	@* 編集権限がない場合（作成者以外）の注意メッセージ *@
+	@if (!Model.CanEdit) {	
+		<p>@SharedLocalizer["Tag_OnlyOwnerCanEdit"]</p>
+	}
+	@* 曖昧さ回避・シソーラス設定の説明文 *@
+	<p>@string.Format(SharedLocalizer["Tag_DisambiguationIntroFormat"].Value, Model.PrimaryTagText)</p>
 </article>
 
 @* 同義語・別名・表記揺れ (Synonyms) セクション *@
