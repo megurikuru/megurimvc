@@ -47,15 +47,13 @@
 
 		@* 上位語（このタグがSubjectでPredicate=="broader"のObjectConcept） *@
 		@if (Model.Concept.SubjectRelationships.Any(r => r.Predicate == "broader")) {
-			var broaderRelationships = Model.Concept.SubjectRelationships.Where(r => r.Predicate == "broader").ToList();
 			<article class="broader">
 				<h2><img src="~/icons/arrow-up.svg" class="icon" />@SharedLocalizer["Tag_BroaderTerms"]</h2>
-				<p class="tag">
-					@for (var i = 0; i < broaderRelationships.Count; i++) {
-						var r = broaderRelationships[i];
+				<p class="tag tag-buttons">
+					@foreach (var r in Model.Concept.SubjectRelationships.Where(r => r.Predicate == "broader")) {
 						// 上位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
 						var text = r.ObjectConcept.GetPrimaryTagText();
-						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">@text</a>@if (i < broaderRelationships.Count - 1) {<text>, </text>}
+						<a class="button-like btn-sm" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">@text</a>
 					}
 				</p>
 			</article>
@@ -63,15 +61,13 @@
 
 		@* 下位語（このタグがObjectでPredicate=="broader"のSubjectConcept） *@
 		@if (Model.Concept.ObjectRelationships.Any(r => r.Predicate == "broader")) {
-			var narrowerRelationships = Model.Concept.ObjectRelationships.Where(r => r.Predicate == "broader").ToList();
-			<article>
+			<article class="broader">
 				<h2><img src="~/icons/arrow-down.svg" class="icon" />@SharedLocalizer["Tag_NarrowerTerms"]</h2>
-				<p>
-					@for (var i = 0; i < narrowerRelationships.Count; i++) {
-						var r = narrowerRelationships[i];
+				<p class="tag-buttons">
+					@foreach (var r in Model.Concept.ObjectRelationships.Where(r => r.Predicate == "broader")) {
 						// 下位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
 						var text = r.SubjectConcept.GetPrimaryTagText();
-						<a class="icon-wrap" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>@if (i < narrowerRelationships.Count - 1) {<text>, </text>}
+						<a class="button-like btn-sm" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>
 					}
 				</p>
 			</article>

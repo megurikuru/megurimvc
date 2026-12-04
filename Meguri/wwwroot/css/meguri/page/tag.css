@@ -17,6 +17,22 @@ body[data-controller="Tag" i] {
 	/* 詳細 */
 	&[data-action="Details" i] {
 
+		.tag-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			padding: 0.5rem 0.5rem 0 0.5rem;
+
+			& > .button-like {
+				background-color: var(--color-button-main);
+				text-decoration: none;
+
+				&:hover {
+					background-color: var(--color-button-main-hover);
+				}
+			}
+		}
+
 		.broader {
 			.tag:first-of-type {
 				border-top: 1px solid var(--color-border);
@@ -27,14 +43,14 @@ body[data-controller="Tag" i] {
 			}
 		}
 
-		&:has(.synonyms) {
-			#post-list {
-				margin-top: 0.5rem;
+		article.synonyms, article.broader {
+			p {
+				padding-bottom: 0.5rem;
 			}
+		}
 
-			article.broader {
-				margin-top: 0.5rem;
-			}
+		article > p:first-of-type {
+			border-top: 1px solid var(--color-border);
 		}
 
 		#post-list {
