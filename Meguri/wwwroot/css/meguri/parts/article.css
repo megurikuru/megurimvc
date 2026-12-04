@@ -1,17 +1,15 @@
 ﻿/* 投稿 */
 article {
-	/*margin-top: 0.5rem;*/
+	min-width: 0;
+
+	/* 投稿の本文 */
+	p:not(.markdown-body *, .markdown-editor *) {
+		padding: 0.5rem 0.5rem 0 0.5rem;
+	}
 
 	&:first-of-type {
 		margin-top: 0;
 	}
-
-	/* 投稿の本文 */
-	p:not(.markdown-body *, .markdown-editor *) {
-		padding: 0.5rem;
-	}
-
-	min-width: 0;
 
 	.article-header {
 		display: block;

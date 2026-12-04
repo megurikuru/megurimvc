@@ -1,7 +1,6 @@
 ﻿/* 画面幅が 768px 以上の場合（タブレット・デスクトップ向け） */
 @media (min-width: 768px) {
-
-	/* 全体レイアウト */
+	/*  ======================== レイアウト要素 ======================== */
 	body {
 		grid-template-columns: minmax(0, 1fr) calc(260px + 0.5rem);
 		align-items: start;
@@ -26,177 +25,42 @@
 		width: 100%;
 		min-width: 0;
 	}
-
-	/* 基本要素 */
+	/*  ======================== 基本要素 ======================== */
 	article {
 		margin-top: 0;
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
+		border-inline: 1px solid var(--color-border);
 	}
-
-	/* タグ画面 */
-	body[data-controller="Tag" i][data-action="Disambiguation" i] {
-		main > article:last-child {
-			padding-bottom: 0.5rem;
-			border-bottom: 1px solid var(--color-border);
-		}
-	}
-
-	body[data-controller="Account" i],
-	body[data-controller="Manage" i],
-	body[data-controller="Message" i],
-	body[data-controller="Post" i],
-	body[data-controller="Home" i]:not([data-action="Index" i]) {
-		article:last-of-type {
-			border-bottom: 1px solid var(--color-border);
-		}
-	}
-
-	body[data-controller="Post" i] {
-		.button-wrap:last-of-type {
-			padding-bottom: 0.5rem;
-		}
-	}
-
-	body[data-controller="Account" i] {
-		main {
-			& > h2 + p {
-				padding: 0.5rem;
-				border: 1px solid var(--color-border);
-			}
-		}
-	}
-
-	body[data-controller="Manage" i] {
-		main article ol li:last-child {
-			padding-bottom: 0.5rem;
-		}
-
-		&[data-action="ResetAuthenticatorWarning"] {
-			main h2 + form {
-				border: 1px solid var(--color-border);
-			}
-		}
-	}
-
-
-	body[data-controller="Post" i][data-action="Details" i] {
-		article:has(> .reaction-buttons:last-child) {
-			padding-bottom: 0;
-		}
-
-		#messageContainer {
-			p:last-child {
-				padding-bottom: 0.5rem;
-			}
-		}
-	}
-
+	/* プロフィール詳細・メッセージ詳細など、article外の本文・編集領域もPCでは左右枠線で囲む */
 	h1,
 	h2 {
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
+		border-inline: 1px solid var(--color-border);
 	}
-
+	/*  ======================== パーツ ======================== */
+	.profile-info,
+	.breadcrumb,
+	.fandom-meta,
+	main .nav-grid,
+	.finder-item-wrap {
+		border-inline: 1px solid var(--color-border);
+	}
 	/* すでに左右枠線を持つコンテナ内（article・.profile-info）およびMarkdown本文内の見出しは左右枠線を付けない */
 	article :is(h1, h2),
 	.profile-info :is(h1, h2),
 	.markdown-body :is(h1, h2) {
-		border-right: none;
-		border-left: none;
+		border-inline: none;
 	}
-
-	/* プロフィール詳細・メッセージ詳細など、article外の本文・編集領域もPCでは左右枠線で囲む */
-	.profile-info {
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
-	}
-
-	body[data-controller="Message" i][data-action="Details" i] {
-		main > div:first-child .message-disclosure {
-			border-right: 1px solid var(--color-border);
-			border-left: 1px solid var(--color-border);
-		}
-
-		.message-composer {
-			padding-bottom: 0.5rem;
-			border-right: 1px solid var(--color-border);
-			border-left: 1px solid var(--color-border);
-		}
-
-		#messageContainer {
-			margin-top: 0;
-			padding-bottom: 0.5rem;
-			border-bottom: 1px solid var(--color-border);
-			border-right: 1px solid var(--color-border);
-			border-left: 1px solid var(--color-border);
-		}
-
-		.pagination {
-			margin-top: 0;
-			border-top: none;
-		}
-	}
-
-	/* パーツ */
 
 	.in-develop {
 		font-size: 0.8rem;
 	}
 
-	.breadcrumb {
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
-	}
-
-	.fandom-meta {
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
-	}
-
-	main .nav-grid {
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
-	}
-
-	body[data-controller="Post" i] {
-		main .nav-grid {
-			border-right: none;
-			border-left: none;
-		}
-	}
-
-	.pagination {
+	.pagination,
+	.date-search {
 		padding: 0.5rem 0 0 0;
 	}
 
 	#search-box {
 		padding: 0;
-		border-top: none;
-	}
-
-	.date-search {
-		padding: 0.5rem 0 0 0;
-	}
-
-	body[data-controller="Tag" i] {
-		#search-box {
-			padding: 0.5rem 0;
-			border-top: 1px solid var(--color-border);
-		}
-	}
-
-	.tag-wrap {
-		margin-top: 0;
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
-	}
-
-	body[data-controller="Post" i] {
-		.tag-wrap {
-			border-right: none;
-			border-left: none;
-		}
 	}
 
 	.account {
@@ -219,16 +83,10 @@
 		}
 	}
 
-	.finder-item-wrap {
-		border-right: 1px solid var(--color-border);
-		border-left: 1px solid var(--color-border);
-	}
-
 	.btn-block {
 		width: auto;
 		min-width: 12rem;
-		margin-left: auto;
-		margin-right: auto;
+		margin-inline: auto;
 	}
 
 	.button-wrap {
@@ -251,7 +109,6 @@
 	.image-order-item .image-order-name {
 		max-width: 360px;
 	}
-
 	/*フッターで使用する。6文字目以降を省略する。PC幅のときは省略を解除する。*/
 	.truncate-text {
 		max-width: none;
@@ -259,85 +116,43 @@
 		text-overflow: clip;
 		white-space: normal;
 	}
-
-	body:has(> .nav-sub) {
-
-		& > #nav-main {
-			grid-column: 1 / -1;
-			grid-row: 2;
-			margin-top: 0.5rem;
-
-			& ul {
-				grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-			}
-		}
-
-		& > main {
-			grid-column: 1;
-			grid-row: 3;
-			margin-top: 0.5rem;
-
-			& h1 {
-				border-top: 1px solid var(--color-border);
-			}
-		}
-
-		& main:not(:has(#search-box)) > h1 {
-			border-top: 1px solid var(--color-border);
-		}
-
-		& > .nav-sub {
-			grid-column: 2;
-			grid-row: 3;
-			margin-top: 0.5rem;
-			margin-left: 0.5rem;
-			position: sticky;
-			top: 1rem;
-		}
-		/* 右端に右枠線を表示 */
-		#nav-main li {
-			border-left: 1px solid var(--color-border);
-			border-right: none;
-
-			&:last-child {
-				border-right: 1px solid var(--color-border);
-			}
-		}
+	/*  ======================== 画面別 ======================== */
+	/* ホーム画面以外および特定のホーム画面のフッター */
+	body:not([data-controller="Home" i]) footer,
+	body[data-controller="Home" i]:is([data-action="Privacy" i], [data-action="Terms" i], [data-action="Operator" i]) footer {
+		border-top: 1px solid var(--color-border);
 	}
-
+	/* 最後のarticleの下枠線 */
+	body:is( [data-controller="Home" i]:not([data-action="Index" i]), [data-controller="Account" i], [data-controller="Manage" i], [data-controller="Message" i], [data-controller="Post" i] ) article:last-of-type {
+		border-bottom: 1px solid var(--color-border);
+	}
+	/* ホーム画面 */
 	body[data-controller="Home" i] {
-
-		&[data-action="Privacy" i],
-		&[data-action="Terms" i],
-		&[data-action="Operator" i] {
-			footer {
-				border-top: 1px solid var(--color-border);
-			}
-		}
-
 		#user-list {
 			padding-bottom: 0.5rem;
-			border-right: 1px solid var(--color-border);
-			border-left: 1px solid var(--color-border);
+			border-inline: 1px solid var(--color-border);
 			border-bottom: 1px solid var(--color-border);
 		}
 	}
-
+	/* サイドバー配置（サブナビゲーションの有無で共通） */
+	body:not(:has(> .nav-sub)) > #nav-main,
+	body:has(> .nav-sub) > .nav-sub {
+		grid-column: 2;
+		margin-top: 0.5rem;
+		margin-left: 0.5rem;
+		position: sticky;
+		top: 1rem;
+	}
+	/* サブナビゲーションを持たない場合 */
 	body:not(:has(> .nav-sub)) {
 		& > #nav-main {
-			grid-column: 2;
 			grid-row: 2;
-			margin-top: 0.5rem;
-			margin-left: 0.5rem;
-			position: sticky;
-			top: 1rem;
 
 			& ul {
 				grid-template-columns: 1fr;
 
 				li {
-					border-left: 1px solid var(--color-border);
-					border-right: 1px solid var(--color-border);
+					border-inline: 1px solid var(--color-border);
 					border-bottom: none;
 				}
 
@@ -347,14 +162,94 @@
 			}
 		}
 	}
+	/* サブナビゲーションを持つ場合 */
+	body:has(> .nav-sub) {
+		& > #nav-main {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			margin-top: 0.5rem;
 
-	body:not([data-controller="Home" i]) {
-		footer {
+			& ul {
+				grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+			}
+			/* 右端に右枠線を表示 */
+			li {
+				border-left: 1px solid var(--color-border);
+				border-right: none;
+
+				&:last-child {
+					border-right: 1px solid var(--color-border);
+				}
+			}
+		}
+
+		& > main {
+			grid-column: 1;
+			grid-row: 3;
+			margin-top: 0.5rem;
+		}
+
+		& > main h1,
+		& main:not(:has(#search-box)) > h1 {
 			border-top: 1px solid var(--color-border);
 		}
-	}
 
-	body[data-controller="message" i] {
+		& > .nav-sub {
+			grid-row: 3;
+		}
+	}
+	/* タグ画面 */
+	body[data-controller="Tag" i] {
+		#search-box {
+			padding: 0.5rem 0;
+		}
+
+		& .tag-wrap {
+			margin-top: 0rem;
+			border-right: 1px solid var(--color-border);
+			border-left: 1px solid var(--color-border);
+		}
+
+		&[data-action="Disambiguation" i] {
+			main > article:last-child {
+				padding-bottom: 0.5rem;
+				border-bottom: 1px solid var(--color-border);
+			}
+
+			#search-box {
+				padding: 0.5rem 0;
+				border-top: 1px solid var(--color-border);
+			}
+
+			.tag-wrap {
+				margin-top: 0;
+				border-inline: 1px solid var(--color-border);
+			}
+		}
+	}
+	/* アカウント画面 */
+	body[data-controller="Account" i] {
+		main {
+			& > h2 + p {
+				padding: 0.5rem;
+				border: 1px solid var(--color-border);
+			}
+		}
+	}
+	/* 管理画面 */
+	body[data-controller="Manage" i] {
+		main article ol li:last-child {
+			padding-bottom: 0.5rem;
+		}
+
+		&[data-action="ResetAuthenticatorWarning"] {
+			main h2 + form {
+				border: 1px solid var(--color-border);
+			}
+		}
+	}
+	/* メッセージ画面 */
+	body[data-controller="Message" i] {
 		.date-search {
 			padding: 0.5rem 0;
 			border-top: 1px solid var(--color-border);
@@ -364,19 +259,76 @@
 			margin-top: 0;
 		}
 
-		.pagination {
+		.pagination,
+		&[data-action="Details" i] .pagination {
 			margin-top: 0;
 			border-top: none;
 		}
+		/* 一覧 */
+		&[data-action="Index" i] {
+			& article.no-message {
+				padding-bottom: 0.5rem;
+				border-bottom: 1px solid var(--color-border);
 
-		& [data-action="Create" i] {
-			main article {
+				& > h2 + p {
+					border-top: 1px solid var(--color-border);
+				}
+			}
+		}
+		/* 詳細 */
+		&[data-action="Details" i] {
+			main > div:first-child .message-disclosure,
+			.message-composer,
+			#messageContainer {
+				border-inline: 1px solid var(--color-border);
+			}
+
+			.message-composer,
+			#messageContainer {
+				padding-bottom: 0.5rem;
+			}
+
+			#messageContainer {
+				margin-top: 0;
+				border-bottom: 1px solid var(--color-border);
+			}
+		}
+
+		&[data-action="Create" i] {
+			main {
 				margin-top: 0.5rem;
+			}
+
+			main article {
 				padding-bottom: 0.5rem;
 			}
 		}
 	}
+	/* 投稿画面 */
+	body[data-controller="Post" i] {
+		/* 全体 */
+		.tag-wrap,
+		main .nav-grid {
+			border-inline: none;
+		}
 
+		.button-wrap:last-of-type {
+			padding-bottom: 0.5rem;
+		}
+		/* 詳細 */
+		[data-action="Details" i] {
+			article:has(> .reaction-buttons:last-child) {
+				padding-bottom: 0;
+			}
+
+			#messageContainer {
+				p:last-child {
+					padding-bottom: 0.5rem;
+				}
+			}
+		}
+	}
+	/* ファンダム画面 */
 	body[data-controller="Fandom" i][data-action="Details" i] {
 		.pagination {
 			border-top: none;

@@ -1,5 +1,4 @@
 /* Homeページ固有スタイル */
-
 body[data-controller="Home" i] {
 
 	main {
@@ -49,7 +48,12 @@ body[data-controller="Home" i] {
 			gap: 0.5rem;
 		}
 	}
-
+	/* ユーザーリストがある場合、投稿リストの上にボーダーを表示 */
+	&:has(#user-list) {
+		#user-list + h1 {
+			margin-top: 0.5rem;
+		}
+	}
 	.pagination {
 		margin-top: 0;
 	}

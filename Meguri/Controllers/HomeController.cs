@@ -106,7 +106,7 @@ namespace Meguri.Controllers {
                     .ThenInclude(pt => pt.TagConcept)
                         .ThenInclude(tc => tc.Tags)
                 .Include(p => p.Reactions)
-                .OrderByDescending(p => p.CreatedAt)
+                .OrderByDescending(p => p.UpdatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
                 .Select(p => new Post {
@@ -118,6 +118,7 @@ namespace Meguri.Controllers {
                     IsSexual = p.IsSexual,
                     IsViolence = p.IsViolence,
                     CreatedAt = p.CreatedAt,
+                    UpdatedAt = p.UpdatedAt,
                     User = p.User,
                     FandomId = p.FandomId,
                     Fandom = p.Fandom,

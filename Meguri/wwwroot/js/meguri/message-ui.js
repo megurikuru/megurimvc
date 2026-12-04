@@ -290,15 +290,19 @@ class RecipientSelector {
     }
 }
 
+function syncGroupTitleVisibility() {
+    const container = document.getElementById('groupTitleContainer');
+    if (container) {
+        container.hidden = !RecipientSelector.isGroupMode();
+    }
+}
+
 function handleChatTypeChange(e) {
     const target = e.target;
     if (!target) return;
 
     if (target.matches('input[name="IsGroup"]')) {
-        const container = document.getElementById('groupTitleContainer');
-        if (container) {
-            container.hidden = target.value !== 'true';
-        }
+        syncGroupTitleVisibility();
         RecipientSelector.enforceChatTypeLimit();
     }
 }
@@ -370,6 +374,7 @@ function handleMessageUiClick(e) {
 
 export function initMessageUi() {
     RecipientSelector.init();
+    syncGroupTitleVisibility();
 
     // メッセージ新規作成のチャット種別切り替え（ダイレクト / グループ）
     document.addEventListener('change', handleChatTypeChange);

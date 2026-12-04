@@ -122,9 +122,9 @@ input[type="radio"] {
 	display: flex; /* 自身：縦並びFlexコンテナ / 子：gapで余白を統一 */
 	flex-direction: column;
 	gap: 0.5rem;
-	margin-top: 0.5rem;
 	padding: 0.5rem 0.5rem 0 0.5rem;
 
+	&[hidden],
 	& [hidden] {
 		display: none;
 	}

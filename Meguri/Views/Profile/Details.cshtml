@@ -36,7 +36,7 @@
 	@if (Model.ExternalUrls.Any()) {
 		<ul class="profile-external-urls">
 			@foreach (var u in Model.ExternalUrls) {
-				<li><a href="@u" target="_blank" rel="noopener noreferrer nofollow">@u</a></li>
+				<li class="button-like"><a href="@u" target="_blank" rel="noopener noreferrer nofollow">@u</a></li>
 			}
 		</ul>
 	}

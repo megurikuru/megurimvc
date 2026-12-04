@@ -13,11 +13,6 @@ body[data-controller="Message" i] {
 		margin-top: 0;
 	}
 
-	article.no-message {
-		padding-bottom: 0.5rem;
-		border-bottom: 1px solid var(--color-border);
-	}
-
 	.article-header + p {
 		border-top: 1px solid var(--color-border);
 	}
