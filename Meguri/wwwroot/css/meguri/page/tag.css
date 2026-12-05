@@ -43,7 +43,7 @@ body[data-controller="Tag" i] {
 			}
 		}
 
-		article.synonyms, article.broader {
+		article.synonyms, article.broader, article.related {
 			p {
 				padding-bottom: 0.5rem;
 			}

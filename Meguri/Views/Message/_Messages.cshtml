@@ -116,27 +116,27 @@
 							}
 							<div class="message-actions">
 								@if (User.Identity?.IsAuthenticated == true) {
-									<button type="button" class="btn-sm" data-reply-label="@replyLabel" data-reply-preview="@Preview(msg)" data-reply-id="@msg.Id"><img src="~/icons/reply.svg" class="icon" alt="" />@SharedLocalizer["Message_ReplyBtn"]</button>
+									<button type="button" class="btn-sm" data-reply-label="@replyLabel" data-reply-preview="@Preview(msg)" data-reply-id="@msg.Id">@SharedLocalizer["Message_ReplyBtn"]</button>
 								}
 								@if (!msg.IsDeleted) {
-									@* 編集・削除は自分の投稿のみ表示し、リアクション追加とともにメニューへまとめる。 *@
-									<details class="chat-more-actions">
-										<summary aria-label="@SharedLocalizer["Message_MoreActions"]" title="@SharedLocalizer["Message_MoreActions"]">…</summary>
-										<div class="chat-actions-panel">
-											@if (isMine) {
-												<div class="inline-actions">
-													<a asp-action="Edit" asp-route-id="@msg.Id" class="button-like btn-sm">@SharedLocalizer["Common_Edit"]</a>
-													<form asp-action="Delete" asp-route-id="@msg.Id" method="post" data-confirm="@SharedLocalizer["Common_ConfirmDelete"]">
-														<button type="submit" class="btn-sm">@SharedLocalizer["Common_Delete"]</button>
-													</form>
-												</div>
-											}
-											<div>@SharedLocalizer["Message_ReactionBtn"]</div>
-											<partial name="_ReactionButtons" model='("Message", msg.Id, msg.Reactions.AsEnumerable())' />
-										</div>
-									</details>
+									<button type="button" class="btn-sm" data-toggle-message-actions="chat-actions-panel-@msg.Id" aria-expanded="false" aria-controls="chat-actions-panel-@msg.Id" aria-label="@SharedLocalizer["Message_MoreActions"]" title="@SharedLocalizer["Message_MoreActions"]">@SharedLocalizer["Message_MoreActions"]</button>
 								}
 							</div>
+							@if (!msg.IsDeleted) {
+								@* 編集・削除は自分の投稿のみ表示し、リアクション追加とともにメニューへまとめる。 *@
+								<div id="chat-actions-panel-@msg.Id" class="chat-actions-panel" hidden>
+									@if (isMine) {
+										<div class="inline-actions">
+											<a asp-action="Edit" asp-route-id="@msg.Id" class="button-like btn-sm">@SharedLocalizer["Common_Edit"]</a>
+											<form asp-action="Delete" asp-route-id="@msg.Id" method="post" data-confirm="@SharedLocalizer["Common_ConfirmDelete"]">
+												<button type="submit" class="btn-sm">@SharedLocalizer["Common_Delete"]</button>
+											</form>
+										</div>
+									}
+									<div>@SharedLocalizer["Message_ReactionBtn"]</div>
+									<partial name="_ReactionButtons" model='("Message", msg.Id, msg.Reactions.AsEnumerable())' />
+								</div>
+							}
 						</div>
 					</div>
 				}

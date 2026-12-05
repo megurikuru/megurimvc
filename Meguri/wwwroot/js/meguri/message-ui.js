@@ -352,6 +352,18 @@ function handleMessageUiClick(e) {
         return;
     }
 
+    const toggleActionsBtn = target.closest('[data-toggle-message-actions]');
+    if (toggleActionsBtn) {
+        const panelId = toggleActionsBtn.dataset.toggleMessageActions;
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (panel) {
+            const isOpening = panel.hidden;
+            panel.hidden = !isOpening;
+            toggleActionsBtn.setAttribute('aria-expanded', String(isOpening));
+        }
+        return;
+    }
+
     // メッセージ返信ボタン
     const replyMsgBtn = target.closest('[data-reply-id]');
     if (replyMsgBtn) {

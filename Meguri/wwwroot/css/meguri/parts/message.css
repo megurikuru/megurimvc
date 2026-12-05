@@ -3,8 +3,11 @@
 /* メッセージ一覧 */
 #messageContainer {
 	display: block;
-	margin-top: 0.5rem;
-	border-top: 1px solid var(--color-border);
+	
+	&[first-of-type] {
+		margin-top: 0.5rem;
+		border-top: 1px solid var(--color-border);
+	}
 
 	& > :not([hidden]) ~ :not([hidden]) {
 		margin-top: 0.5rem;
@@ -190,41 +193,6 @@
 	gap: 0.5rem;
 }
 
-.chat-more-actions {
-	min-width: 0;
-
-	& > summary {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-width: var(--control-height-sm);
-		min-height: var(--control-height-sm);
-		padding: 0 0.4rem;
-		cursor: pointer;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm);
-		list-style: none;
-	}
-
-	& > summary::-webkit-details-marker {
-		display: none;
-	}
-
-	&[open] {
-		display: block;
-		flex-basis: 100%;
-
-		& > :not([hidden]) ~ :not([hidden]) {
-			margin-top: 0.5rem;
-		}
-	}
-
-	&[open] > summary {
-		width: var(--control-height-sm);
-		margin-left: auto;
-	}
-}
-
 .chat-actions-panel {
 	display: block;
 	padding-top: 0.5rem;
@@ -249,12 +217,11 @@
 	border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 	background-color: var(--color-bg-base);
 	color: var(--color-text-muted);
-	font-size: 0.8rem;
+	font-size: 0.9rem;
 	text-decoration: none;
 
 	& .message-reply-target {
 		flex-shrink: 0;
-		font-weight: 600;
 	}
 }
 
@@ -304,8 +271,7 @@
 .message-reply-notice button.btn-sm {
 	min-height: var(--control-height-sm);
 	min-width: var(--control-height-sm);
-	padding: 0.15rem 0.5rem;
-	font-size: 0.8rem;
+	padding: 0.5rem;
 }
 
 #messageContainer [hidden],

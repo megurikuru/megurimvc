@@ -1747,7 +1747,7 @@ meguri - 『好き』がめぐるSNS</value>
     <value>日付で探す</value>
   </data>
   <data name="Message_MoreActions" xml:space="preserve">
-    <value>その他の操作</value>
+    <value>その他</value>
   </data>
   <data name="Message_ReplyToFormat" xml:space="preserve">
     <value>{0}さんへの返信</value>

@@ -1,0 +1,10 @@
+/* Commentコントローラー固有スタイル */
+body[data-controller="Comment" i] {
+	article > h1 + form {
+		border-top: 1px solid var(--color-border);
+	}
+
+	#nav-main {
+		margin-top: 0.5rem;
+	}
+}

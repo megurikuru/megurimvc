@@ -1,0 +1,44 @@
+@model Meguri.ViewModels.Comment.EditCommentViewModel
+@{
+	ViewData["Title"] = SharedLocalizer["Common_Edit"];
+	var cancelUrl = !string.IsNullOrEmpty(Model.ReturnUrl) && Url.IsLocalUrl(Model.ReturnUrl)
+		? Model.ReturnUrl
+		: Url.Action("Index", "Home");
+}
+
+<article>
+	<h1>@SharedLocalizer["Common_Edit"]</h1>
+	<form asp-controller="Comment" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+		<input type="hidden" asp-for="Id" />
+		<input type="hidden" asp-for="ReturnUrl" />
+		<div asp-validation-summary="ModelOnly"></div>
+
+		<div class="attribute-wrap">
+			<label asp-for="Text">@SharedLocalizer["Comment_Header"] <span>*</span></label>
+			@{
+				var editCommentMarkdownEditor = new MarkdownEditorViewModel {
+					InputId = "Text",
+					InputName = "Text",
+					Value = Model.Text,
+					Placeholder = SharedLocalizer["Comment_WritePlaceholder"].Value,
+					Rows = 5,
+					Required = true,
+					ToggleInputId = "UseMarkdown",
+					ToggleInputName = "UseMarkdown",
+					UseMarkdown = Model.UseMarkdown
+				};
+			}
+			<partial name="_MarkdownEditor" model="editCommentMarkdownEditor" />
+			<span asp-validation-for="Text"></span>
+		</div>
+
+		<div class="button-wrap">
+			<a href="@cancelUrl" class="button-like">@SharedLocalizer["Common_Cancel"]</a>
+			<button type="submit">@SharedLocalizer["Common_Save"]</button>
+		</div>
+	</form>
+</article>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

@@ -6,7 +6,7 @@
 	@* 登録済みの下位語一覧と削除フォーム *@
 	@foreach (var n in Model.NarrowerConcepts) {
 		<div class="inline-actions">
-			<a asp-action="Details" asp-route-conceptId="@n.ConceptId">@n.Text</a>
+			<a class="button-like" asp-action="Details" asp-route-conceptId="@n.ConceptId">@n.Text</a>
 			@if (Model.CanEdit) {
 				<form asp-action="RemoveRelationship" method="post">
 					@Html.AntiForgeryToken()

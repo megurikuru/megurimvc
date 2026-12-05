@@ -11,6 +11,7 @@ using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
 using Meguri.Services;
+using Meguri.ViewModels.Comment;
 
 namespace Meguri.Controllers {
     public class CommentController : Controller {
@@ -160,6 +161,57 @@ namespace Meguri.Controllers {
             return RedirectToAction("Index", "Home");
         }
 
+        // GET: /Comment/Edit/5
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Edit(long id, string? returnUrl) {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Challenge();
+
+            var comment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == id);
+            if (comment == null) return NotFound();
+            if (comment.UserId != userId) return Forbid();
+            if (comment.IsDeleted) return NotFound();
+
+            return View(new EditCommentViewModel {
+                Id = comment.Id,
+                ReturnUrl = ResolveReturnUrl(comment, returnUrl),
+                Text = comment.Text,
+                UseMarkdown = comment.UseMarkdown
+            });
+        }
+
+        // POST: /Comment/Edit/5
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(long id, EditCommentViewModel model) {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(userId)) return Challenge();
+            if (id != model.Id) return BadRequest();
+
+            var comment = await _context.Comments.FirstOrDefaultAsync(c => c.Id == id);
+            if (comment == null) return NotFound();
+            if (comment.UserId != userId) return Forbid();
+            if (comment.IsDeleted) return NotFound();
+
+            var resolvedReturnUrl = ResolveReturnUrl(comment, model.ReturnUrl);
+            if (!ModelState.IsValid) {
+                model.ReturnUrl = resolvedReturnUrl;
+                return View(model);
+            }
+
+            comment.Text = model.Text;
+            comment.UseMarkdown = model.UseMarkdown;
+            comment.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            var redirectUrl = resolvedReturnUrl.Contains('#')
+                ? resolvedReturnUrl
+                : $"{resolvedReturnUrl}#comment-{comment.Id}";
+            return Redirect(redirectUrl);
+        }
+
         // POST: /Comment/Delete/5
         [HttpPost]
         [Authorize]
@@ -179,6 +231,19 @@ namespace Meguri.Controllers {
                 return Redirect(returnUrl);
             }
             return RedirectToAction("Index", "Home");
+        }
+
+        private string ResolveReturnUrl(Comment comment, string? returnUrl) {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
+                return returnUrl;
+            }
+            if (comment.DocId.HasValue) {
+                return Url.Action("Details", "Post", new { id = comment.DocId.Value }) ?? "/";
+            }
+            if (comment.ImageId.HasValue) {
+                return Url.Action("Details", "Image", new { id = comment.ImageId.Value }) ?? "/";
+            }
+            return Url.Action("Index", "Home") ?? "/";
         }
     }
 }

@@ -237,10 +237,11 @@ input[type="radio"] {
 		-webkit-appearance: none;
 		appearance: none;
 		padding-right: 2.25rem;
+		line-height: normal;
 		background-image: url("/icons/calendar.svg");
 		background-repeat: no-repeat;
 		background-position: right 0.6rem center;
-		background-size: 1.1rem 1.1rem;
+		background-size: 1.25rem 1.25rem;
 
 		/* ブラウザ標準のアイコン（PCのカレンダーやAndroidの▼）を透明にして二重表示を防ぐ */
 		&::-webkit-calendar-picker-indicator {

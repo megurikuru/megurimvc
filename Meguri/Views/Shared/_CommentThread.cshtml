@@ -197,33 +197,35 @@
 										if (depth >= 3) {
 											<span>@SharedLocalizer["Comment_ReplyLimit"]</span>
 										} else {
-											<button type="button" class="btn-sm"
-													data-reply-comment-id="@comment.Id"
-													data-reply-label="@replyLabel"
-													data-reply-preview="@Preview(comment)">
-												<img src="~/icons/reply.svg" class="icon" alt="" />@SharedLocalizer["Message_ReplyBtn"]
+											<button type="button" class="btn-sm" data-reply-comment-id="@comment.Id" data-reply-label="@replyLabel" data-reply-preview="@Preview(comment)">
+												@SharedLocalizer["Message_ReplyBtn"]
 											</button>
 										}
 									}
 									@if (!comment.IsDeleted) {
-										<details class="chat-more-actions">
-											<summary aria-label="@SharedLocalizer["Message_MoreActions"]" title="@SharedLocalizer["Message_MoreActions"]">…</summary>
-											<div class="chat-actions-panel">
-												@if (isAuthor) {
-													<div class="inline-actions">
-														<form asp-controller="Comment" asp-action="Delete" asp-route-id="@comment.Id" method="post" data-confirm="@SharedLocalizer["Common_ConfirmDelete"]">
-															@Html.AntiForgeryToken()
-															<input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-															<button type="submit" class="btn-sm">@SharedLocalizer["Common_Delete"]</button>
-														</form>
-													</div>
-												}
-												<div>@SharedLocalizer["Message_ReactionBtn"]</div>
-												<partial name="_ReactionButtons" model='("Comment", comment.Id, comment.Reactions.AsEnumerable())' />
-											</div>
-										</details>
+										<button type="button" class="btn-sm" data-toggle-message-actions="comment-actions-panel-@comment.Id" aria-expanded="false" aria-controls="comment-actions-panel-@comment.Id" aria-label="@SharedLocalizer["Message_MoreActions"]" title="@SharedLocalizer["Message_MoreActions"]">@SharedLocalizer["Message_MoreActions"]</button>
 									}
 								</div>
+								@if (!comment.IsDeleted) {
+									<div id="comment-actions-panel-@comment.Id" class="chat-actions-panel" hidden>
+										@if (isMine || isAuthor) {
+											<div class="inline-actions">
+												@if (isMine) {
+													<a asp-controller="Comment" asp-action="Edit" asp-route-id="@comment.Id" asp-route-returnUrl="@Context.Request.Path" class="button-like btn-sm">@SharedLocalizer["Common_Edit"]</a>
+												}
+												@if (isAuthor) {
+													<form asp-controller="Comment" asp-action="Delete" asp-route-id="@comment.Id" method="post" data-confirm="@SharedLocalizer["Common_ConfirmDelete"]">
+														@Html.AntiForgeryToken()
+														<input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+														<button type="submit" class="btn-sm">@SharedLocalizer["Common_Delete"]</button>
+													</form>
+												}
+											</div>
+										}
+										<div>@SharedLocalizer["Message_ReactionBtn"]</div>
+										<partial name="_ReactionButtons" model='("Comment", comment.Id, comment.Reactions.AsEnumerable())' />
+									</div>
+								}
 							</div>
 						</div>
 					}

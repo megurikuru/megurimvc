@@ -9,7 +9,7 @@
 	@* 登録済みの上位語一覧と削除フォーム *@
 	@foreach (var b in Model.BroaderConcepts) {
 		<div class="inline-actions">
-			<a asp-action="Details" asp-route-conceptId="@b.ConceptId">@b.Text</a>
+			<a class="button-like" asp-action="Details" asp-route-conceptId="@b.ConceptId">@b.Text</a>
 			@if (Model.CanEdit) {
 				<form asp-action="RemoveRelationship" method="post">
 					@Html.AntiForgeryToken()
