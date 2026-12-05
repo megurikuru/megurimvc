@@ -77,7 +77,7 @@ export class TagManager {
 
         function renderTagBadge(tag, idx) {
             const badge = document.createElement('span');
-            badge.appendChild(document.createTextNode(`#${tag} `));
+            badge.appendChild(document.createTextNode(`${tag} `));
 
             function handleRemoveTagClick() {
                 TagManager.removeTag(tag);
