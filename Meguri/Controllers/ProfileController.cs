@@ -23,7 +23,7 @@ namespace Meguri.Controllers {
             if (string.IsNullOrEmpty(id)) return NotFound();
             const int pageSize = 10;
 
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserName == id && !u.IsWithdrawn);
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserName == id && !u.IsWithdrawn);
             if (user == null) return NotFound();
 
             var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -31,7 +31,7 @@ namespace Meguri.Controllers {
             var isOwner = isAuthenticated && viewerId == user.Id;
             if (!user.IsProfilePublic && !isAuthenticated) return NotFound();
 
-            var query = _context.Posts.Where(p => p.UserId == user.Id);
+            var query = _context.Posts.AsNoTracking().Where(p => p.UserId == user.Id);
             if (!isOwner) {
                 query = query.Where(p => p.IsPublic);
                 if (!isAuthenticated) {
@@ -52,6 +52,7 @@ namespace Meguri.Controllers {
             }
 
             var posts = await query
+                .AsSplitQuery()
                 .Include(p => p.User)
                 .Include(p => p.Fandom)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)

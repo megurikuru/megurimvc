@@ -12,6 +12,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Data.SqlClient;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Services;
 using Meguri.ViewModels.Home;
 using Meguri.ViewModels.Shared;
 
@@ -21,12 +22,18 @@ namespace Meguri.Controllers {
         private readonly IStringLocalizer<SharedResource> _sharedLocalizer;
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IFandomCacheService _fandomCacheService;
 
         // HomeController のコンストラクター（依存性の注入）
-        public HomeController(IStringLocalizer<SharedResource> sharedLocalizer, ApplicationDbContext context, UserManager<ApplicationUser> userManager) {
+        public HomeController(
+            IStringLocalizer<SharedResource> sharedLocalizer,
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IFandomCacheService fandomCacheService) {
             _sharedLocalizer = sharedLocalizer;
             _context = context;
             _userManager = userManager;
+            _fandomCacheService = fandomCacheService;
         }
 
         // トップページ（インデックス画面）の表示処理
@@ -44,8 +51,10 @@ namespace Meguri.Controllers {
             var showSexual = isAdult && currentUser!.ShowSexual;
             var showViolence = isAdult && currentUser!.ShowViolence;
 
-            // 1. ベースとなる SQL（テーブル名・カラム名をダブルクォーテーションで囲む）
-            var sql = @"
+            // 1. ベースとなるクエリ（検索キーワードがある場合のみ関連テーブルをJOIN）
+            IQueryable<Post> postQuery;
+            if (!string.IsNullOrWhiteSpace(search)) {
+                var sql = @"
                 SELECT DISTINCT p.*
                 FROM ""Posts"" p
                 LEFT JOIN ""PostTags"" pt ON p.""Id"" = pt.""PostId""
@@ -55,13 +64,7 @@ namespace Meguri.Controllers {
                 LEFT JOIN ""Images"" i ON pi.""ImageId"" = i.""Id""
                 LEFT JOIN ""ImageTags"" it ON i.""Id"" = it.""ImageId""
                 LEFT JOIN ""TagConcepts"" itc ON it.""TagConceptId"" = itc.""Id""
-                LEFT JOIN ""Tags"" itg ON itc.""Id"" = itg.""TagConceptId""";
-
-            var parameters = new List<object>();
-
-            // 検索キーワードがある場合のみ WHERE 句を追加
-            if (!string.IsNullOrWhiteSpace(search)) {
-                sql += @"
+                LEFT JOIN ""Tags"" itg ON itc.""Id"" = itg.""TagConceptId""
                 WHERE (
                     p.""Subject"" LIKE @search OR
                     p.""Body"" LIKE @search OR
@@ -72,10 +75,12 @@ namespace Meguri.Controllers {
                     itg.""TagText"" LIKE @search
                 )";
 
-                parameters.Add(new Npgsql.NpgsqlParameter("@search", $"%{search}%"));
+                postQuery = _context.Posts.FromSqlRaw(sql, new Npgsql.NpgsqlParameter("@search", $"%{search}%"));
+            } else {
+                postQuery = _context.Posts;
             }
-            // SQL から Posts のクエリを作成
-            var postQuery = _context.Posts.FromSqlRaw(sql, parameters.ToArray());
+
+            postQuery = postQuery.AsNoTracking();
 
             // 未ログイン時は外部公開かつ性的・暴力表現なしの投稿のみ、ログイン時は外部公開または参加界隈の投稿かつ表示設定に一致する投稿のみ
             if (isAuthenticated && currentUser != null) {
@@ -94,52 +99,27 @@ namespace Meguri.Controllers {
                 resolvedSkip = Math.Max(0, ((totalCount - 1) / pageSize) * pageSize);
             }
 
-            // 3. 関連データのインクルードとデータ取得（添付画像へのアクセス権限・年齢制限フィルタ適用）
+            // 3. 関連データのインクルードとデータ取得（ホーム画面で表示する関連のみ取得）
             var posts = await postQuery
+                .AsSplitQuery()
                 .Include(p => p.User)
                 .Include(p => p.Fandom)
                 .Include(p => p.PostImages)
                     .ThenInclude(pi => pi.Image)
-                .Include(p => p.PostTags)
-                    .ThenInclude(pt => pt.Tag)
-                .Include(p => p.PostTags)
-                    .ThenInclude(pt => pt.TagConcept)
-                        .ThenInclude(tc => tc.Tags)
-                .Include(p => p.Reactions)
                 .OrderByDescending(p => p.UpdatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
-                .Select(p => new Post {
-                    Id = p.Id,
-                    Subject = p.Subject,
-                    Body = p.Body,
-                    UseMarkdown = p.UseMarkdown,
-                    IsPublic = p.IsPublic,
-                    IsSexual = p.IsSexual,
-                    IsViolence = p.IsViolence,
-                    CreatedAt = p.CreatedAt,
-                    UpdatedAt = p.UpdatedAt,
-                    User = p.User,
-                    FandomId = p.FandomId,
-                    Fandom = p.Fandom,
-                    Reactions = p.Reactions,
-                    PostTags = p.PostTags,
-                    PostImages = p.PostImages.ToList()
-                })
                 .ToListAsync();
 
-            var topFandoms = await _context.Fandoms
-                .Include(f => f.ChildFandoms.OrderBy(c => c.Id))
-                .Where(f => f.ParentFandomId == null)
-                .OrderBy(f => f.Id)
-                .ToListAsync();
-            var fandoms = await _context.Fandoms.ToListAsync();
+            var fandoms = await _fandomCacheService.GetAllAsync();
+            var topFandoms = await _fandomCacheService.GetTopFandomsAsync();
 
             // ユーザー名検索（部分一致）。マイページの閲覧条件に合わせ、未ログイン時は公開マイページのみ
             var users = new List<ApplicationUser>();
             if (!string.IsNullOrWhiteSpace(search)) {
                 var keyword = search.Trim();
                 users = await _context.Users
+                    .AsNoTracking()
                     .Where(u => (isAuthenticated || u.IsProfilePublic) && !u.IsWithdrawn && u.UserName != null && EF.Functions.ILike(u.UserName, "%" + keyword + "%"))
                     .OrderBy(u => u.UserName)
                     .Take(20)

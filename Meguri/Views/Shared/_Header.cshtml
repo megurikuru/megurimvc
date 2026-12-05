@@ -1,8 +1,12 @@
-﻿@inject UserManager<ApplicationUser> UserManager
+﻿@using System.Security.Claims
+@inject Meguri.Services.IUserAvatarCacheService UserAvatarCacheService
 @{
-	ApplicationUser? currentUser = null;
+	long? activeAvatarImageId = null;
 	if (User.Identity?.IsAuthenticated == true) {
-		currentUser = await UserManager.GetUserAsync(User);
+		var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+		if (!string.IsNullOrEmpty(currentUserId)) {
+			activeAvatarImageId = await UserAvatarCacheService.GetAvatarImageIdAsync(currentUserId);
+		}
 	}
 }
 <header>
@@ -13,8 +17,8 @@
 	<span class="user-name">
 		@if (User.Identity?.IsAuthenticated == true) {
 			<a asp-area="" asp-controller="Profile" asp-action="Details" asp-route-id="@User.Identity.Name" title="@SharedLocalizer["Header_MyPageTitle"]">
-				@if (currentUser?.ActiveAvatarImageId != null) {
-					<img src="/Image/File/@currentUser.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
+				@if (activeAvatarImageId != null) {
+					<img src="/Image/File/@activeAvatarImageId" alt="" class="user-avatar-sm" />
 				}
 				@User.Identity.Name
 			</a>

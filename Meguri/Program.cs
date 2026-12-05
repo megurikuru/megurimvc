@@ -72,9 +72,11 @@ builder.Services.ConfigureApplicationCookie(options => {
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
-// 存在しないユーザーの認証Cookieを毎リクエストで無効化する(DB初期化後の古いCookie対策)
+// 存在しないユーザーの認証Cookie対策（DB全削除初期化時のみ毎リクエスト検証、通常時は30分間隔でパフォーマンス確保）
+var validateStampEveryRequest = builder.Environment.IsDevelopment()
+    && builder.Configuration.GetValue<bool>("DatabaseInitialization:DeleteAllData");
 builder.Services.Configure<SecurityStampValidatorOptions>(options => {
-    options.ValidationInterval = TimeSpan.Zero;
+    options.ValidationInterval = validateStampEveryRequest ? TimeSpan.Zero : TimeSpan.FromMinutes(30);
     options.OnRefreshingPrincipal = context => {
         if (context.CurrentPrincipal != null && context.NewPrincipal?.Identity is System.Security.Claims.ClaimsIdentity newIdentity) {
             foreach (var claim in context.CurrentPrincipal.Claims) {
@@ -87,6 +89,11 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options => {
         return Task.CompletedTask;
     };
 });
+
+// メモリキャッシュと軽量キャッシュサービス
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<IUserAvatarCacheService, UserAvatarCacheService>();
+builder.Services.AddScoped<IFandomCacheService, FandomCacheService>();
 
 // メール送信サービスの設定と登録
 var smtpServerConf = builder.Configuration.GetSection("SMTPServerConf");                                    // appsettings.jsonからSMTPサーバー設定を取得

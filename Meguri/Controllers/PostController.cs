@@ -24,6 +24,7 @@ namespace Meguri.Controllers {
         private readonly IR2StorageService _r2StorageService;
         private readonly IImageProcessingService _imageProcessingService;
         private readonly IMarkdownService _markdownService;
+        private readonly IFandomCacheService _fandomCacheService;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public PostController(
@@ -32,12 +33,14 @@ namespace Meguri.Controllers {
             IR2StorageService r2StorageService,
             IImageProcessingService imageProcessingService,
             IMarkdownService markdownService,
+            IFandomCacheService fandomCacheService,
             IStringLocalizer<SharedResource> localizer) {
             _context = context;
             _tagService = tagService;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _markdownService = markdownService;
+            _fandomCacheService = fandomCacheService;
             _localizer = localizer;
         }
 
@@ -48,6 +51,8 @@ namespace Meguri.Controllers {
             var isAuthenticated = User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(currentUserId);
 
             var query = _context.Posts
+                .AsNoTracking()
+                .AsSplitQuery()
                 .Include(p => p.User)
                 .Include(p => p.Fandom)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
@@ -94,7 +99,7 @@ namespace Meguri.Controllers {
                 .Take(pageSize)
                 .ToListAsync();
 
-            var fandoms = await _context.Fandoms.ToListAsync();
+            var fandoms = await _fandomCacheService.GetAllAsync();
             var canPostToCurrentFandom = !fandomId.HasValue || (fandomId.Value != 1 && currentUserId != null && await IsJoinedAsync(fandomId.Value, currentUserId));
 
             var routeValues = new Dictionary<string, string>();
@@ -137,17 +142,16 @@ namespace Meguri.Controllers {
             if (id == null) return NotFound();
 
             var post = await _context.Posts
+                .AsNoTracking()
+                .AsSplitQuery()
                 .Include(p => p.User)
                 .Include(p => p.Fandom)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
-                .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.User)
-                .Include(p => p.Reactions).ThenInclude(r => r.User)
+                .Include(p => p.Reactions)
                 .Include(p => p.Comments).ThenInclude(c => c.User)
                 .Include(p => p.Comments).ThenInclude(c => c.CommentImages)
-                .Include(p => p.Comments).ThenInclude(c => c.Replies).ThenInclude(r => r.User)
-                .Include(p => p.Comments).ThenInclude(c => c.Replies).ThenInclude(r => r.CommentImages)
                 .Include(p => p.Comments).ThenInclude(c => c.Reactions)
                 .FirstOrDefaultAsync(p => p.Id == id);
 
@@ -168,22 +172,14 @@ namespace Meguri.Controllers {
                 }
             }
 
-            // 多階層パンくず用：投稿先の界隈の祖先を最上位から順に取得する。
-            var ancestors = new List<Fandom>();
-            var parentId = post.Fandom?.ParentFandomId;
-            var visited = new HashSet<int> { post.FandomId };
-            while (parentId.HasValue && visited.Add(parentId.Value)) {
-                var ancestor = await _context.Fandoms
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(f => f.Id == parentId.Value);
-                if (ancestor == null) break;
-                ancestors.Insert(0, ancestor);
-                parentId = ancestor.ParentFandomId;
-            }
+            // 多階層パンくず用：キャッシュから投稿先の界隈の祖先を最上位から順に取得する。
+            var ancestors = await _fandomCacheService.GetAncestorsAsync(post.FandomId);
 
-            // 閲覧カウントアップ
+            // 閲覧カウントアップ（AsNoTrackingを維持しつつ対象行のみ直接更新）
+            await _context.Posts
+                .Where(p => p.Id == post.Id)
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
             post.ViewCount++;
-            await _context.SaveChangesAsync();
 
             var viewModel = new PostDetailsViewModel {
                 Post = post,

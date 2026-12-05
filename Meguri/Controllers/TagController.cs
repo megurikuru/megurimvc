@@ -81,6 +81,8 @@ namespace Meguri.Controllers {
             List<TagConcept> concepts;
             if (orderedConceptIds.Count > 0) {
                 var conceptMap = await _context.TagConcepts
+                    .AsNoTracking()
+                    .AsSplitQuery()
                     .Where(tc => orderedConceptIds.Contains(tc.Id))
                     .Include(tc => tc.Tags)
                     .Include(tc => tc.PostTags)
@@ -128,6 +130,8 @@ namespace Meguri.Controllers {
 
             var concept = await _context.TagConcepts
                 .FromSqlInterpolated($"SELECT * FROM \"TagConcepts\" WHERE \"Id\" = {conceptId}")
+                .AsNoTracking()
+                .AsSplitQuery()
                 .Include(tc => tc.Tags)
                 .Include(tc => tc.User)
                 .Include(tc => tc.SubjectRelationships).ThenInclude(sr => sr.ObjectConcept).ThenInclude(oc => oc.Tags)
@@ -196,6 +200,8 @@ namespace Meguri.Controllers {
                         INNER JOIN ""Posts"" p ON pt.""PostId"" = p.""Id""
                         ORDER BY p.""CreatedAt"" DESC
                         LIMIT {pageSize} OFFSET {resolvedPostSkip}")
+                    .AsNoTracking()
+                    .AsSplitQuery()
                     .Include(pt => pt.Post).ThenInclude(p => p.User)
                     .Include(pt => pt.Post).ThenInclude(p => p.Fandom)
                     .Include(pt => pt.Post).ThenInclude(p => p.PostImages).ThenInclude(pi => pi.Image)
@@ -218,6 +224,8 @@ namespace Meguri.Controllers {
                         INNER JOIN ""Posts"" p ON pt.""PostId"" = p.""Id""
                         ORDER BY p.""CreatedAt"" DESC
                         LIMIT {pageSize} OFFSET {resolvedPostSkip}")
+                    .AsNoTracking()
+                    .AsSplitQuery()
                     .Include(pt => pt.Post).ThenInclude(p => p.User)
                     .Include(pt => pt.Post).ThenInclude(p => p.Fandom)
                     .Include(pt => pt.Post).ThenInclude(p => p.PostImages).ThenInclude(pi => pi.Image)
@@ -243,6 +251,7 @@ namespace Meguri.Controllers {
                     WHERE it.""TagConceptId"" = {conceptId}
                     ORDER BY i.""CreatedAt"" DESC
                     LIMIT {pageSize} OFFSET {resolvedImageSkip}")
+                .AsNoTracking()
                 .Include(it => it.Image)
                 .ToListAsync();
 

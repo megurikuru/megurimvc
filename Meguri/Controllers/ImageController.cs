@@ -46,41 +46,47 @@ namespace Meguri.Controllers {
                 return (true, false);
             }
 
-            var currentUser = isAuthenticated ? await _userManager.GetUserAsync(User) : null;
+            var currentUser = isAuthenticated
+                ? await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId)
+                : null;
             var isAdult = currentUser?.IsAdult() == true;
             var showSexual = isAdult && currentUser!.ShowSexual;
             var showViolence = isAdult && currentUser!.ShowViolence;
 
-            bool PostVisible(Post p) =>
-                (p.IsPublic || isAuthenticated) &&
-                (!p.IsSexual || showSexual) &&
-                (!p.IsViolence || showViolence);
+            bool PostFlagsVisible(bool isPublic, bool isSexual, bool isViolence) =>
+                (isPublic || isAuthenticated) &&
+                (!isSexual || showSexual) &&
+                (!isViolence || showViolence);
 
             var posts = await _context.PostImages
+                .AsNoTracking()
                 .Where(pi => pi.ImageId == image.Id)
-                .Select(pi => pi.Post)
+                .Select(pi => new { pi.Post.IsPublic, pi.Post.IsSexual, pi.Post.IsViolence })
                 .ToListAsync();
-            if (posts.Any(PostVisible)) {
+            if (posts.Any(p => PostFlagsVisible(p.IsPublic, p.IsSexual, p.IsViolence))) {
                 return (true, posts.Any(p => p.IsPublic && !p.IsSexual && !p.IsViolence));
             }
 
             var commentPosts = await _context.CommentImages
+                .AsNoTracking()
                 .Where(ci => ci.ImageId == image.Id && ci.Comment.Post != null)
-                .Select(ci => ci.Comment.Post!)
+                .Select(ci => new { ci.Comment.Post!.IsPublic, ci.Comment.Post.IsSexual, ci.Comment.Post.IsViolence })
                 .ToListAsync();
-            if (commentPosts.Any(PostVisible)) {
+            if (commentPosts.Any(p => PostFlagsVisible(p.IsPublic, p.IsSexual, p.IsViolence))) {
                 return (true, false);
             }
 
             if (isAuthenticated) {
                 var inMessage = await _context.MessageImages
+                    .AsNoTracking()
                     .AnyAsync(mi => mi.ImageId == image.Id &&
                         mi.Message.Conversation.Members.Any(m => m.UserId == userId));
                 if (inMessage) return (true, false);
             }
 
-            var isProfileImage = await _context.Users.AnyAsync(u =>
-                u.ActiveAvatarImageId == image.Id || u.HeaderImageId == image.Id);
+            var isProfileImage = await _context.Users
+                .AsNoTracking()
+                .AnyAsync(u => u.ActiveAvatarImageId == image.Id || u.HeaderImageId == image.Id);
             if (isProfileImage) return (true, true);
 
             // 画像所有者が自身の投稿・コメント・メッセージ・プロフィール自己紹介文（Markdown）に
@@ -281,7 +287,9 @@ namespace Meguri.Controllers {
 
         // GET: /Image/File/5
         public async Task<IActionResult> File(long id) {
-            var image = await _context.Images.FindAsync(id);
+            var image = await _context.Images
+                .AsNoTracking()
+                .FirstOrDefaultAsync(i => i.Id == id);
             if (image == null || string.IsNullOrEmpty(image.StorageKey)) {
                 return NotFound();
             }
@@ -294,12 +302,22 @@ namespace Meguri.Controllers {
                 return Forbid();
             }
 
+            var etag = $"\"{image.Id}-{image.FileSize}-{image.UpdatedAt.Ticks}\"";
+            Response.Headers["ETag"] = etag;
+            Response.Headers["Cache-Control"] = cacheable ? "public, max-age=86400" : "private, max-age=300";
+            if (!cacheable) {
+                Response.Headers["Vary"] = "Cookie";
+            }
+
+            var ifNoneMatch = Request.Headers["If-None-Match"].ToString();
+            if (!string.IsNullOrEmpty(ifNoneMatch) && string.Equals(ifNoneMatch.Trim(), etag, StringComparison.Ordinal)) {
+                return StatusCode(StatusCodes.Status304NotModified);
+            }
+
             var fileResult = await _r2StorageService.GetFileAsync(image.StorageKey);
             if (fileResult == null) {
                 return NotFound();
             }
-
-            Response.Headers["Cache-Control"] = cacheable ? "public, max-age=86400" : "private, no-cache";
 
             return File(fileResult.Value.Stream, fileResult.Value.ContentType);
         }

@@ -17,7 +17,7 @@
 		<span>@displayTitle</span>
 		<div class="finder-thumbs">
 			@foreach (var pi in images) {
-				<img src="/Image/File/@pi.ImageId" alt="@pi.Image?.Name" class="thumb" />
+				<img src="/Image/File/@pi.ImageId" alt="@pi.Image?.Name" class="thumb" loading="lazy" decoding="async" />
 			}
 		</div>
 	} else {

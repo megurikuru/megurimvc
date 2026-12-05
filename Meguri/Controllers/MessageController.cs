@@ -73,23 +73,45 @@ namespace Meguri.Controllers {
             }
 
             var conversations = await baseQuery
-                .Include(c => c.Members).ThenInclude(m => m.User)
-                .Include(c => c.Messages).ThenInclude(m => m.Sender)
+                .AsNoTracking()
                 .OrderByDescending(c => c.UpdatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
+                .Select(c => new {
+                    c.Id,
+                    c.Title,
+                    c.IsGroup,
+                    c.CreatedAt,
+                    Members = c.Members.Select(m => new {
+                        m.UserId,
+                        UserName = m.User != null ? m.User.UserName : null,
+                        IsWithdrawn = m.User != null && m.User.IsWithdrawn,
+                        ActiveAvatarImageId = m.User != null ? m.User.ActiveAvatarImageId : null
+                    }).ToList(),
+                    LastMessage = c.Messages
+                        .OrderByDescending(m => m.CreatedAt)
+                        .Select(m => new {
+                            m.IsDeleted,
+                            m.UseMarkdown,
+                            m.Body,
+                            m.CreatedAt
+                        })
+                        .FirstOrDefault()
+                })
                 .ToListAsync();
 
             var vmList = new List<ConversationItemViewModel>();
             foreach (var conv in conversations) {
-                var lastMsg = conv.Messages.OrderByDescending(m => m.CreatedAt).FirstOrDefault();
+                var lastMsg = conv.LastMessage;
                 string title = conv.Title;
                 long? avatarImageId = null;
                 if (!conv.IsGroup || string.IsNullOrEmpty(title)) {
                     var otherMember = conv.Members.FirstOrDefault(m => m.UserId != currentUserId);
-                    title = otherMember?.User == null ? _localizer["Message_Direct"].Value : otherMember.User.UserName + (otherMember.User.IsWithdrawn ? _localizer["Message_WithdrawnUserSuffix"].Value : "");
+                    title = otherMember?.UserName == null
+                        ? _localizer["Message_Direct"].Value
+                        : otherMember.UserName + (otherMember.IsWithdrawn ? _localizer["Message_WithdrawnUserSuffix"].Value : "");
                     if (!conv.IsGroup) {
-                        avatarImageId = otherMember?.User?.ActiveAvatarImageId;
+                        avatarImageId = otherMember?.ActiveAvatarImageId;
                     }
                 }
 
@@ -106,11 +128,12 @@ namespace Meguri.Controllers {
                     AvatarImageId = avatarImageId,
                     LastMessageText = lastMessageText,
                     LastMessageTime = lastMsg?.CreatedAt ?? conv.CreatedAt,
-                    MemberNames = conv.Members.Select(m => m.User?.UserName ?? _localizer["Common_UnknownUser"].Value).ToList()
+                    MemberNames = conv.Members.Select(m => m.UserName ?? _localizer["Common_UnknownUser"].Value).ToList()
                 });
             }
 
             var availableUsers = await _userManager.Users
+                .AsNoTracking()
                 .Where(u => u.Id != currentUserId)
                 .Take(50)
                 .ToListAsync();
@@ -145,6 +168,7 @@ namespace Meguri.Controllers {
             if (!isMember) return Forbid();
 
             var conversation = await _context.Conversations
+                .AsNoTracking()
                 .Include(c => c.Members).ThenInclude(m => m.User)
                 .FirstOrDefaultAsync(c => c.Id == id);
 
@@ -204,10 +228,12 @@ namespace Meguri.Controllers {
             var pageMessageIds = headers.Where(h => pageRootIds.Contains(FindRoot(h.Id))).Select(h => h.Id).ToList();
 
             var messages = await _context.Messages
+                .AsNoTracking()
+                .AsSplitQuery()
                 .Where(m => pageMessageIds.Contains(m.Id))
                 .Include(m => m.Sender)
                 .Include(m => m.MessageImages).ThenInclude(mi => mi.Image)
-                .Include(m => m.Reactions).ThenInclude(r => r.User)
+                .Include(m => m.Reactions)
                 .OrderBy(m => m.CreatedAt)
                 .ToListAsync();
 

@@ -71,11 +71,11 @@
 			@foreach (var pi in post.PostImages.OrderBy(x => x.DisplayOrder).Take(Model.MaxImages)) {
 				@if (Model.LinkImagesToFile) {
 					<a href="/Image/File/@pi.ImageId" target="_blank">
-						<img src="/Image/File/@pi.ImageId" class="post-thumb-img" alt="@pi.Image?.Name" />
+						<img src="/Image/File/@pi.ImageId" class="post-thumb-img" alt="@pi.Image?.Name" loading="lazy" decoding="async" />
 					</a>
 				} else {
 					<a asp-controller="Post" asp-action="Details" asp-route-id="@post.Id">
-						<img src="/Image/File/@pi.ImageId" class="post-thumb-img" alt="@pi.Image?.Name" />
+						<img src="/Image/File/@pi.ImageId" class="post-thumb-img" alt="@pi.Image?.Name" loading="lazy" decoding="async" />
 					</a>
 				}
 			}
@@ -128,13 +128,13 @@
 						@SharedLocalizer["Common_WithdrawnUser"].Value
 					} else if (!post.User.IsProfilePublic && User.Identity?.IsAuthenticated != true) {
 						@if (post.User.ActiveAvatarImageId.HasValue) {
-							<img src="/Image/File/@post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
+							<img src="/Image/File/@post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" loading="lazy" decoding="async" />
 						}
 						@post.User.UserName
 					} else {
 						<a asp-controller="Profile" asp-action="Details" asp-route-id="@post.User.UserName">
 							@if (post.User.ActiveAvatarImageId.HasValue) {
-								<img src="/Image/File/@post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
+								<img src="/Image/File/@post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" loading="lazy" decoding="async" />
 							}
 							@post.User.UserName
 						</a>

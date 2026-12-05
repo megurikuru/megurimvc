@@ -635,6 +635,12 @@ namespace Meguri.Migrations
 
                     b.HasIndex("FandomId", "LastCommentedAt");
 
+                    b.HasIndex("FandomId", "UpdatedAt");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("IsPublic", "IsSexual", "IsViolence", "UpdatedAt");
+
                     b.ToTable("Posts", "public");
                 });
 

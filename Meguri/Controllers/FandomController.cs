@@ -9,16 +9,22 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Services;
 using Meguri.ViewModels.Fandom;
 using Meguri.ViewModels.Shared;
 
 namespace Meguri.Controllers {
     public class FandomController : Controller {
         private readonly ApplicationDbContext _context;
+        private readonly IFandomCacheService _fandomCacheService;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
-        public FandomController(ApplicationDbContext context, IStringLocalizer<SharedResource> localizer) {
+        public FandomController(
+            ApplicationDbContext context,
+            IFandomCacheService fandomCacheService,
+            IStringLocalizer<SharedResource> localizer) {
             _context = context;
+            _fandomCacheService = fandomCacheService;
             _localizer = localizer;
         }
 
@@ -29,16 +35,18 @@ namespace Meguri.Controllers {
             const int pageSize = 10;
 
             var fandom = await _context.Fandoms
+                .AsNoTracking()
+                .AsSplitQuery()
                 .Include(f => f.ParentFandom)
-                .Include(f => f.ChildFandoms).ThenInclude(c => c.Posts)
-                .Include(f => f.FandomUsers).ThenInclude(fu => fu.User)
+                .Include(f => f.ChildFandoms)
+                .Include(f => f.FandomUsers)
                 .FirstOrDefaultAsync(f => f.Id == id);
 
             if (fandom == null) return NotFound();
 
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var isAuthenticated = User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(userId);
-            var isJoined = isAuthenticated && await _context.FandomUsers.AnyAsync(fu => fu.FandomId == fandom.Id && fu.UserId == userId);
+            var isJoined = isAuthenticated && fandom.FandomUsers.Any(fu => fu.UserId == userId);
 
             bool showSexual = false;
             bool showViolence = false;
@@ -50,6 +58,7 @@ namespace Meguri.Controllers {
             }
 
             var basePostsQuery = _context.Posts
+                .AsNoTracking()
                 .Where(p => p.FandomId == fandom.Id);
             if (!isAuthenticated) {
                 basePostsQuery = basePostsQuery.Where(p => p.IsPublic && !p.IsSexual && !p.IsViolence);
@@ -57,40 +66,25 @@ namespace Meguri.Controllers {
                 basePostsQuery = basePostsQuery.Where(p => (!p.IsSexual || showSexual) && (!p.IsViolence || showViolence));
             }
 
-            var postsQuery = basePostsQuery
-                .Include(p => p.User)
-                .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
-                .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
-                .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
-                .Include(p => p.Reactions);
-
-            var totalCount = await postsQuery.CountAsync();
+            var totalCount = await basePostsQuery.CountAsync();
             var resolvedSkip = skip.HasValue && skip.Value > 0 ? skip.Value : 0;
             if (resolvedSkip >= totalCount) {
                 resolvedSkip = Math.Max(0, totalCount - pageSize);
             }
 
-            var posts = await postsQuery
+            var posts = await basePostsQuery
+                .AsSplitQuery()
+                .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .OrderByDescending(p => p.UpdatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
                 .ToListAsync();
 
-            // 多階層パンくず用：最上位から直近の親までの祖先リストを取得
-            var ancestors = new List<Fandom>();
-            var current = fandom.ParentFandom;
-            var visited = new HashSet<int> { fandom.Id };
-
-            while (current != null && visited.Add(current.Id)) {
-                ancestors.Insert(0, current);
-                if (current.ParentFandomId == null) break;
-                current = await _context.Fandoms
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(f => f.Id == current.ParentFandomId.Value);
-            }
+            // 多階層パンくず用：キャッシュから最上位から直近の親までの祖先リストを取得
+            var ancestors = await _fandomCacheService.GetAncestorsAsync(fandom.Id);
 
             int descendantPostsCount;
-            var countablePosts = _context.Posts.AsQueryable();
+            var countablePosts = _context.Posts.AsNoTracking();
             if (!isAuthenticated) {
                 countablePosts = countablePosts.Where(p => p.IsPublic && !p.IsSexual && !p.IsViolence);
             } else {
@@ -99,19 +93,7 @@ namespace Meguri.Controllers {
             if (fandom.Id == 1) {
                 descendantPostsCount = await countablePosts.CountAsync();
             } else {
-                var fandomParents = await _context.Fandoms
-                    .AsNoTracking()
-                    .Select(f => new { f.Id, f.ParentFandomId })
-                    .ToListAsync();
-                var targetIds = new HashSet<int> { fandom.Id };
-                var queue = new Queue<int>();
-                queue.Enqueue(fandom.Id);
-                while (queue.Count > 0) {
-                    var parentId = queue.Dequeue();
-                    foreach (var child in fandomParents.Where(f => f.ParentFandomId == parentId)) {
-                        if (targetIds.Add(child.Id)) queue.Enqueue(child.Id);
-                    }
-                }
+                var targetIds = await _fandomCacheService.GetDescendantIdsIncludingSelfAsync(fandom.Id);
                 descendantPostsCount = await countablePosts.CountAsync(p => targetIds.Contains(p.FandomId));
             }
 
@@ -251,6 +233,7 @@ namespace Meguri.Controllers {
                 };
                 _context.Fandoms.Add(fandom);
                 await _context.SaveChangesAsync();
+                _fandomCacheService.Invalidate();
 
                 // 作成者を自動参加
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

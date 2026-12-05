@@ -47,7 +47,7 @@ namespace Meguri.Data {
             var now = DateTime.UtcNow;
 
             foreach (var entry in ChangeTracker.Entries()) {
-                if (entry.Entity == null) {
+                if (entry.Entity == null || entry.State is not (EntityState.Added or EntityState.Modified)) {
                     continue;
                 }
 
@@ -78,6 +78,11 @@ namespace Meguri.Data {
                     .WithMany(u => u.Posts)
                     .HasForeignKey(d => d.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(p => p.UpdatedAt);
+                entity.HasIndex(p => new { p.FandomId, p.UpdatedAt });
+                entity.HasIndex(p => new { p.IsPublic, p.IsSexual, p.IsViolence, p.UpdatedAt });
+                entity.HasIndex(p => new { p.UserId, p.CreatedAt });
             });
 
             builder.Entity<PostTag>()
@@ -240,6 +245,10 @@ namespace Meguri.Data {
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
+            builder.Entity<Conversation>(entity => {
+                entity.HasIndex(c => c.UpdatedAt);
+            });
+
             builder.Entity<Message>(entity => {
                 entity.HasOne(m => m.Conversation)
                     .WithMany(c => c.Messages)
@@ -250,6 +259,8 @@ namespace Meguri.Data {
                     .WithMany(u => u.SentMessages)
                     .HasForeignKey(m => m.SenderId)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(m => new { m.ConversationId, m.CreatedAt });
             });
 
             builder.Entity<MessageImage>(entity => {

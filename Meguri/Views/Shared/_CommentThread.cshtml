@@ -142,7 +142,7 @@
 										<div class="message-sender">
 											<span>>>@comment.Number</span>
 											@if (comment.User?.ActiveAvatarImageId != null) {
-												<img src="/Image/File/@comment.User.ActiveAvatarImageId" class="user-avatar-sm" alt="" />
+												<img src="/Image/File/@comment.User.ActiveAvatarImageId" class="user-avatar-sm" alt="" loading="lazy" decoding="async" />
 											} else {
 												<img src="~/icons/user.svg" class="icon" alt="" />
 											}
@@ -186,7 +186,7 @@
 										<div class="message-images">
 											@foreach (var ci in comment.CommentImages.OrderBy(x => x.DisplayOrder)) {
 												<a href="/Image/File/@ci.ImageId" target="_blank">
-													<img src="/Image/File/@ci.ImageId" class="message-image" alt="@SharedLocalizer["Message_AttachmentAlt"]" loading="lazy" />
+													<img src="/Image/File/@ci.ImageId" class="message-image" alt="@SharedLocalizer["Message_AttachmentAlt"]" loading="lazy" decoding="async" />
 												</a>
 											}
 										</div>
