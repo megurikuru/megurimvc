@@ -318,6 +318,7 @@
 
 		.button-wrap:last-of-type {
 			padding-bottom: 0.5rem;
+			border-bottom: none;
 		}
 		/* 詳細 */
 		[data-action="Details" i] {
