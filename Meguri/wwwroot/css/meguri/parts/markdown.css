@@ -420,7 +420,8 @@
 
 /* --- GitHub互換 Markdown 本文表示 (.markdown-body) --- */
 article .post-body.markdown-body {
-	padding: 0.5rem 0.5rem 0 0.5rem;
+	padding: 0.5rem;
+	border-top: 1px solid var(--color-border);
 }
 
 .profile-bio.markdown-body {
