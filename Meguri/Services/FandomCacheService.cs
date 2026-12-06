@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Meguri.Data;
 using Meguri.Models;
@@ -10,6 +11,8 @@ using Microsoft.Extensions.Caching.Memory;
 namespace Meguri.Services {
     public class FandomCacheService : IFandomCacheService {
         private const string CacheKey = "FandomTreeCache:v1";
+        private static readonly SemaphoreSlim _snapshotLock = new(1, 1);
+        private static long _cacheVersion;
 
         private readonly ApplicationDbContext _context;
         private readonly IMemoryCache _cache;
@@ -31,41 +34,54 @@ namespace Meguri.Services {
                 return snapshot;
             }
 
-            var all = await _context.Fandoms
-                .AsNoTracking()
-                .OrderBy(f => f.Id)
-                .ToListAsync();
+            await _snapshotLock.WaitAsync();
+            try {
+                if (_cache.TryGetValue(CacheKey, out snapshot) && snapshot != null) {
+                    return snapshot;
+                }
 
-            var byId = all.ToDictionary(f => f.Id);
-            var childrenByParent = all
-                .Where(f => f.ParentFandomId.HasValue)
-                .GroupBy(f => f.ParentFandomId!.Value)
-                .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Id).ToList());
+                var versionBeforeQuery = Interlocked.Read(ref _cacheVersion);
 
-            foreach (var f in all) {
-                f.ChildFandoms = childrenByParent.TryGetValue(f.Id, out var children)
-                    ? children
-                    : new List<Fandom>();
+                var all = await _context.Fandoms
+                    .AsNoTracking()
+                    .OrderBy(f => f.Id)
+                    .ToListAsync();
+
+                var byId = all.ToDictionary(f => f.Id);
+                var childrenByParent = all
+                    .Where(f => f.ParentFandomId.HasValue)
+                    .GroupBy(f => f.ParentFandomId!.Value)
+                    .ToDictionary(g => g.Key, g => g.OrderBy(c => c.Id).ToList());
+
+                foreach (var f in all) {
+                    f.ChildFandoms = childrenByParent.TryGetValue(f.Id, out var children)
+                        ? children
+                        : new List<Fandom>();
+                }
+
+                var top = all
+                    .Where(f => f.ParentFandomId == null)
+                    .OrderBy(f => f.Id)
+                    .ToList();
+
+                snapshot = new FandomTreeSnapshot {
+                    All = all,
+                    Top = top,
+                    ById = byId,
+                    ChildrenByParent = childrenByParent
+                };
+
+                if (Interlocked.Read(ref _cacheVersion) == versionBeforeQuery) {
+                    _cache.Set(CacheKey, snapshot, new MemoryCacheEntryOptions {
+                        SlidingExpiration = TimeSpan.FromMinutes(15),
+                        AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1)
+                    });
+                }
+
+                return snapshot;
+            } finally {
+                _snapshotLock.Release();
             }
-
-            var top = all
-                .Where(f => f.ParentFandomId == null)
-                .OrderBy(f => f.Id)
-                .ToList();
-
-            snapshot = new FandomTreeSnapshot {
-                All = all,
-                Top = top,
-                ById = byId,
-                ChildrenByParent = childrenByParent
-            };
-
-            _cache.Set(CacheKey, snapshot, new MemoryCacheEntryOptions {
-                SlidingExpiration = TimeSpan.FromMinutes(15),
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1)
-            });
-
-            return snapshot;
         }
 
         public async Task<List<Fandom>> GetAllAsync() {
@@ -119,6 +135,7 @@ namespace Meguri.Services {
         }
 
         public void Invalidate() {
+            Interlocked.Increment(ref _cacheVersion);
             _cache.Remove(CacheKey);
         }
     }

@@ -304,7 +304,7 @@ namespace Meguri.Controllers {
 
             var etag = $"\"{image.Id}-{image.FileSize}-{image.UpdatedAt.Ticks}\"";
             Response.Headers["ETag"] = etag;
-            Response.Headers["Cache-Control"] = cacheable ? "public, max-age=86400" : "private, max-age=300";
+            Response.Headers["Cache-Control"] = cacheable ? "public, no-cache" : "private, no-cache";
             if (!cacheable) {
                 Response.Headers["Vary"] = "Cookie";
             }
