@@ -57,6 +57,7 @@
 		@foreach (var post in Model.Posts) {
 			<partial name="_PostItem" model="new PostItemViewModel {
 				Post = post,
+				MaxImages = 16,
 				ShowStats = false,
 				DateOnly = true
 			}" />
