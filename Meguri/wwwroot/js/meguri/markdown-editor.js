@@ -218,7 +218,7 @@ function setupEditor(rootEl) {
         }
     }
 
-    function switchTab(targetTab) {
+    function switchTab(targetTab, shouldFocus = true) {
         const isPreview = targetTab === 'preview';
         tabButtons.forEach((btn) => {
             const active = btn.dataset.mdTab === targetTab;
@@ -232,7 +232,7 @@ function setupEditor(rootEl) {
         }
         if (isPreview) {
             renderPreview();
-        } else {
+        } else if (shouldFocus) {
             textarea.focus();
         }
     }
@@ -534,7 +534,7 @@ function setupEditor(rootEl) {
         }
         if (!enabled) {
             closeImagePicker();
-            switchTab('write');
+            switchTab('write', false);
         }
     }
 

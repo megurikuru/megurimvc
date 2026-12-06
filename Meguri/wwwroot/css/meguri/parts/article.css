@@ -1,6 +1,10 @@
 ﻿/* 投稿 */
 article {
 	min-width: 0;
+
+	&[data-href] {
+		cursor: pointer;
+	}
 	/* 投稿の本文 */
 	p:not(.markdown-body *, .markdown-editor *) {
 		padding: 0.5rem 0.5rem 0 0.5rem;

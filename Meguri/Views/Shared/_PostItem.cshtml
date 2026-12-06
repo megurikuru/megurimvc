@@ -41,7 +41,7 @@
 		: post.Subject;
 }
 
-<article>
+<article data-href="@Url.Action("Details", "Post", new { id = post.Id })">
 	@* 投稿タイトル（詳細画面への個別リンク） *@
 	<a asp-controller="Post" asp-action="Details" asp-route-id="@post.Id">
 		<h1>

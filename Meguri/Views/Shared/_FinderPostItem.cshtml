@@ -1,4 +1,5 @@
 @model Meguri.Models.Post
+@inject Meguri.Services.IMarkdownService MarkdownService
 @{
 	// 投稿データと表示用タイトル（未入力時は「無題」にフォールバック）
 	if (User.Identity?.IsAuthenticated != true && (!Model.IsPublic || Model.IsSexual || Model.IsViolence)) {
@@ -7,22 +8,53 @@
 	var displayTitle = string.IsNullOrWhiteSpace(Model.Subject)
 		? SharedLocalizer["Post_Untitled"].Value
 		: Model.Subject;
+	var hasBody = !string.IsNullOrWhiteSpace(Model.Body);
+	var renderedMarkdownHtml = (Model.UseMarkdown && hasBody)
+		? MarkdownService.ToSafeHtml(Model.Body)
+		: null;
+	var hasMarkdownBody = !string.IsNullOrWhiteSpace(renderedMarkdownHtml);
 	var images = Model.PostImages?.OrderBy(x => x.DisplayOrder).ToList();
+	var hasImages = images != null && images.Any();
 }
 
-<a asp-controller="Post" asp-action="Details" asp-route-id="@Model.Id" class="finder-item-wrap">
-	@* 添付画像がある場合は画像アイコン＋サムネイル一覧を横スクロール表示 *@
-	@if (images != null && images.Any()) {
-		<img src="~/icons/image.svg" class="icon" />
-		<span>@displayTitle</span>
-		<div class="finder-thumbs">
-			@foreach (var pi in images) {
-				<img src="/Image/File/@pi.ImageId" alt="@pi.Image?.Name" class="thumb" loading="lazy" decoding="async" />
-			}
+@if (hasMarkdownBody) {
+	<div class="finder-item-wrap" data-href="@Url.Action("Details", "Post", new { id = Model.Id })">
+		@if (hasImages) {
+			<img src="~/icons/image.svg" class="icon" />
+		} else {
+			<img src="~/icons/file-text.svg" class="icon" />
+		}
+		<a asp-controller="Post" asp-action="Details" asp-route-id="@Model.Id" class="finder-post-title">@displayTitle</a>
+		<div class="markdown-body finder-post-body-markdown">
+			@Html.Raw(renderedMarkdownHtml)
 		</div>
-	} else {
-		@* 添付画像がない場合はテキストアイコンのみ表示 *@
-		<img src="~/icons/file-text.svg" class="icon" />
-		<span>@displayTitle</span>
-	}
-</a>
+		@* 添付画像がある場合はサムネイル一覧を横スクロール表示（画像クリック時は image-viewer.js でビューワー表示） *@
+		@if (hasImages) {
+			<div class="finder-thumbs">
+				@foreach (var pi in images!) {
+					<img src="/Image/File/@pi.ImageId" alt="@pi.Image?.Name" class="thumb" loading="lazy" decoding="async" />
+				}
+			</div>
+		}
+	</div>
+} else {
+	<a asp-controller="Post" asp-action="Details" asp-route-id="@Model.Id" class="finder-item-wrap">
+		@if (hasImages) {
+			<img src="~/icons/image.svg" class="icon" />
+		} else {
+			<img src="~/icons/file-text.svg" class="icon" />
+		}
+		<span class="finder-post-title">@displayTitle</span>
+		@if (hasBody && !Model.UseMarkdown) {
+			<p class="finder-post-body">@Model.Body</p>
+		}
+		@* 添付画像がある場合はサムネイル一覧を横スクロール表示（画像クリック時は image-viewer.js で preventDefault してビューワー表示） *@
+		@if (hasImages) {
+			<div class="finder-thumbs">
+				@foreach (var pi in images!) {
+					<img src="/Image/File/@pi.ImageId" alt="@pi.Image?.Name" class="thumb" loading="lazy" decoding="async" />
+				}
+			</div>
+		}
+	</a>
+}

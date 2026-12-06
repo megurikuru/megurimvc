@@ -90,6 +90,24 @@ function handleCommonUiClick(e) {
         if (dismissBtn.parentElement) {
             dismissBtn.parentElement.remove();
         }
+        return;
+    }
+
+    // data-href を持つ要素のクリック遷移（Markdown本文プレビュー等）
+    const clickableEl = target.closest('[data-href]');
+    if (clickableEl) {
+        if (e.defaultPrevented) return;
+        if (target.closest('a, button, input, summary, label, .finder-thumbs img')) return;
+        if (window.getSelection()?.toString()) return;
+
+        const href = clickableEl.getAttribute('data-href');
+        if (!href) return;
+
+        if (e.ctrlKey || e.metaKey) {
+            window.open(href, '_blank', 'noopener');
+        } else {
+            window.location.href = href;
+        }
     }
 }
 
