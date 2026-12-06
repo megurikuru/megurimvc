@@ -63,6 +63,12 @@ article {
 		}
 	}
 
+	&:not(:has(p)) {
+		.post-images {
+			border-top: 1px solid var(--color-border);
+		}
+	}
+
 	.post-images {
 		display: block flex; /* 自身：ブロック要素 / 子：Flexbox（横スクロール）で配置 */
 		flex-wrap: nowrap;
