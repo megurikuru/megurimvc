@@ -90,11 +90,6 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options => {
     };
 });
 
-// メモリキャッシュと軽量キャッシュサービス
-builder.Services.AddMemoryCache();
-builder.Services.AddScoped<IUserAvatarCacheService, UserAvatarCacheService>();
-builder.Services.AddScoped<IFandomCacheService, FandomCacheService>();
-
 // メール送信サービスの設定と登録
 var smtpServerConf = builder.Configuration.GetSection("SMTPServerConf");                                    // appsettings.jsonからSMTPサーバー設定を取得
 builder.Services.AddTransient<IAppEmailSender, EmailSender>();                                              // アプリケーション拡張メール送信サービスをDIコンテナに登録

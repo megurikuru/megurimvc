@@ -24,7 +24,6 @@ namespace Meguri.Controllers {
         private readonly IR2StorageService _r2StorageService;
         private readonly IImageProcessingService _imageProcessingService;
         private readonly IMarkdownService _markdownService;
-        private readonly IFandomCacheService _fandomCacheService;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public PostController(
@@ -33,14 +32,12 @@ namespace Meguri.Controllers {
             IR2StorageService r2StorageService,
             IImageProcessingService imageProcessingService,
             IMarkdownService markdownService,
-            IFandomCacheService fandomCacheService,
             IStringLocalizer<SharedResource> localizer) {
             _context = context;
             _tagService = tagService;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _markdownService = markdownService;
-            _fandomCacheService = fandomCacheService;
             _localizer = localizer;
         }
 
@@ -99,7 +96,10 @@ namespace Meguri.Controllers {
                 .Take(pageSize)
                 .ToListAsync();
 
-            var fandoms = await _fandomCacheService.GetAllAsync();
+            var fandoms = await _context.Fandoms
+                .AsNoTracking()
+                .OrderBy(f => f.Id)
+                .ToListAsync();
             var canPostToCurrentFandom = !fandomId.HasValue || (fandomId.Value != 1 && currentUserId != null && await IsJoinedAsync(fandomId.Value, currentUserId));
 
             var routeValues = new Dictionary<string, string>();
@@ -172,8 +172,18 @@ namespace Meguri.Controllers {
                 }
             }
 
-            // 多階層パンくず用：キャッシュから投稿先の界隈の祖先を最上位から順に取得する。
-            var ancestors = await _fandomCacheService.GetAncestorsAsync(post.FandomId);
+            // 多階層パンくず用：投稿先の界隈の祖先を最上位から順に取得する。
+            var ancestors = new List<Fandom>();
+            var parentId = post.Fandom?.ParentFandomId;
+            var visited = new HashSet<int> { post.FandomId };
+            while (parentId.HasValue && visited.Add(parentId.Value)) {
+                var ancestor = await _context.Fandoms
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(f => f.Id == parentId.Value);
+                if (ancestor == null) break;
+                ancestors.Insert(0, ancestor);
+                parentId = ancestor.ParentFandomId;
+            }
 
             // 閲覧カウントアップ（AsNoTrackingを維持しつつ対象行のみ直接更新）
             await _context.Posts

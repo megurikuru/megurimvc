@@ -12,7 +12,6 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Data.SqlClient;
 using Meguri.Data;
 using Meguri.Models;
-using Meguri.Services;
 using Meguri.ViewModels.Home;
 using Meguri.ViewModels.Shared;
 
@@ -22,18 +21,15 @@ namespace Meguri.Controllers {
         private readonly IStringLocalizer<SharedResource> _sharedLocalizer;
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly IFandomCacheService _fandomCacheService;
 
         // HomeController のコンストラクター（依存性の注入）
         public HomeController(
             IStringLocalizer<SharedResource> sharedLocalizer,
             ApplicationDbContext context,
-            UserManager<ApplicationUser> userManager,
-            IFandomCacheService fandomCacheService) {
+            UserManager<ApplicationUser> userManager) {
             _sharedLocalizer = sharedLocalizer;
             _context = context;
             _userManager = userManager;
-            _fandomCacheService = fandomCacheService;
         }
 
         // トップページ（インデックス画面）の表示処理
@@ -111,8 +107,16 @@ namespace Meguri.Controllers {
                 .Take(pageSize)
                 .ToListAsync();
 
-            var fandoms = await _fandomCacheService.GetAllAsync();
-            var topFandoms = await _fandomCacheService.GetTopFandomsAsync();
+            var topFandoms = await _context.Fandoms
+                .AsNoTracking()
+                .Include(f => f.ChildFandoms.OrderBy(c => c.Id))
+                .Where(f => f.ParentFandomId == null)
+                .OrderBy(f => f.Id)
+                .ToListAsync();
+            var fandoms = await _context.Fandoms
+                .AsNoTracking()
+                .OrderBy(f => f.Id)
+                .ToListAsync();
 
             // ユーザー名検索（部分一致）。マイページの閲覧条件に合わせ、未ログイン時は公開マイページのみ
             var users = new List<ApplicationUser>();

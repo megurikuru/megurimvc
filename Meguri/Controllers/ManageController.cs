@@ -33,7 +33,6 @@ namespace Meguri.Controllers {
         private readonly ApplicationDbContext _context;
         private readonly IR2StorageService _r2StorageService;
         private readonly IImageProcessingService _imageProcessingService;
-        private readonly IUserAvatarCacheService _userAvatarCacheService;
 
         private const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
         private const string RecoveryCodesKey = nameof(RecoveryCodesKey);
@@ -47,10 +46,8 @@ namespace Meguri.Controllers {
           IStringLocalizer<SharedResource> localizer,
           ApplicationDbContext context,
           IR2StorageService r2StorageService,
-          IImageProcessingService imageProcessingService,
-          IUserAvatarCacheService userAvatarCacheService) {
+          IImageProcessingService imageProcessingService) {
             _imageProcessingService = imageProcessingService;
-            _userAvatarCacheService = userAvatarCacheService;
             _context = context;
             _r2StorageService = r2StorageService;
             _userManager = userManager;
@@ -324,7 +321,6 @@ namespace Meguri.Controllers {
                 if (!updateResult.Succeeded) {
                     throw new ApplicationException($"Unexpected error occurred updating profile for user with ID '{user.Id}'.");
                 }
-                _userAvatarCacheService.Invalidate(user.Id);
             }
 
             StatusMessage = isChanged ? _localizer["Manage_Profile_Updated"] : _localizer["Manage_Profile_NoChanges"];
@@ -847,7 +843,6 @@ namespace Meguri.Controllers {
             user.LockoutEnd = DateTimeOffset.MaxValue;
 
             var result = await _userManager.UpdateAsync(user);
-            _userAvatarCacheService.Invalidate(user.Id);
             if (!result.Succeeded) {
                 AddErrors(result);
                 return View(model);

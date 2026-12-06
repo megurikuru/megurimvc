@@ -9,22 +9,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
-using Meguri.Services;
 using Meguri.ViewModels.Fandom;
 using Meguri.ViewModels.Shared;
 
 namespace Meguri.Controllers {
     public class FandomController : Controller {
         private readonly ApplicationDbContext _context;
-        private readonly IFandomCacheService _fandomCacheService;
         private readonly IStringLocalizer<SharedResource> _localizer;
 
         public FandomController(
             ApplicationDbContext context,
-            IFandomCacheService fandomCacheService,
             IStringLocalizer<SharedResource> localizer) {
             _context = context;
-            _fandomCacheService = fandomCacheService;
             _localizer = localizer;
         }
 
@@ -80,8 +76,17 @@ namespace Meguri.Controllers {
                 .Take(pageSize)
                 .ToListAsync();
 
-            // 多階層パンくず用：キャッシュから最上位から直近の親までの祖先リストを取得
-            var ancestors = await _fandomCacheService.GetAncestorsAsync(fandom.Id);
+            // 多階層パンくず用：最上位から直近の親までの祖先リストを取得
+            var ancestors = new List<Fandom>();
+            var current = fandom.ParentFandom;
+            var visited = new HashSet<int> { fandom.Id };
+            while (current != null && visited.Add(current.Id)) {
+                ancestors.Insert(0, current);
+                if (current.ParentFandomId == null) break;
+                current = await _context.Fandoms
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(f => f.Id == current.ParentFandomId.Value);
+            }
 
             int descendantPostsCount;
             var countablePosts = _context.Posts.AsNoTracking();
@@ -93,7 +98,19 @@ namespace Meguri.Controllers {
             if (fandom.Id == 1) {
                 descendantPostsCount = await countablePosts.CountAsync();
             } else {
-                var targetIds = await _fandomCacheService.GetDescendantIdsIncludingSelfAsync(fandom.Id);
+                var fandomParents = await _context.Fandoms
+                    .AsNoTracking()
+                    .Select(f => new { f.Id, f.ParentFandomId })
+                    .ToListAsync();
+                var targetIds = new HashSet<int> { fandom.Id };
+                var queue = new Queue<int>();
+                queue.Enqueue(fandom.Id);
+                while (queue.Count > 0) {
+                    var parentId = queue.Dequeue();
+                    foreach (var child in fandomParents.Where(f => f.ParentFandomId == parentId)) {
+                        if (targetIds.Add(child.Id)) queue.Enqueue(child.Id);
+                    }
+                }
                 descendantPostsCount = await countablePosts.CountAsync(p => targetIds.Contains(p.FandomId));
             }
 
@@ -233,7 +250,6 @@ namespace Meguri.Controllers {
                 };
                 _context.Fandoms.Add(fandom);
                 await _context.SaveChangesAsync();
-                _fandomCacheService.Invalidate();
 
                 // 作成者を自動参加
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
