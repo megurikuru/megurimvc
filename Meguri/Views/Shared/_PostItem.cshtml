@@ -54,7 +54,7 @@
 		@if (post.UseMarkdown) {
 			var renderedHtml = MarkdownService.ToSafeHtml(post.Body);
 			if (!string.IsNullOrWhiteSpace(renderedHtml)) {
-				<div class="markdown-body post-body">
+				<div class="markdown-body post-body post-body-preview">
 					@Html.Raw(renderedHtml)
 				</div>
 			}

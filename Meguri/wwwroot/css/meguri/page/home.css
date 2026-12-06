@@ -21,12 +21,6 @@ body[data-controller="Home" i] {
 		margin-top: 0.5rem;
 	}
 
-	#post-list {
-		& > article h1 {
-			border-bottom: 1px solid var(--color-border);
-		}
-	}
-
 	article {
 		margin-top: 0;
 	}

@@ -424,8 +424,12 @@ article .post-body.markdown-body {
 	border-top: 1px solid var(--color-border);
 }
 
+article .post-body-preview.markdown-body {
+	max-height: 15rem;
+	overflow: hidden;
+}
+
 .profile-bio.markdown-body {
-	padding: 0.5rem 0.5rem 0 0.5rem;
 	white-space: normal;
 }
 

@@ -17,7 +17,7 @@ body[data-controller="Profile" i][data-action="Details" i] {
 
 	#post-list {
 
-		article p {
+		article p:not(.markdown-body *, .markdown-editor *) {
 			border-top: 1px solid var(--color-border);
 		}
 	}

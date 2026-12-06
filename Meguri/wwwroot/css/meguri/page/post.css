@@ -11,7 +11,7 @@ body[data-controller="Post" i] {
 	}
 
 	main {
-		& > nav + article h1 + p {
+		& > nav + article > h1 + p {
 			border-top: 1px solid var(--color-border);
 		}
 

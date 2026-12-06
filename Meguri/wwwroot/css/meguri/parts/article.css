@@ -1,10 +1,13 @@
 ﻿/* 投稿 */
 article {
 	min-width: 0;
-
 	/* 投稿の本文 */
 	p:not(.markdown-body *, .markdown-editor *) {
 		padding: 0.5rem 0.5rem 0 0.5rem;
+	}
+
+	& > a > p {
+		border-top: 1px solid var(--color-border);
 	}
 
 	&:first-of-type {
@@ -31,7 +34,6 @@ article {
 		&:last-child {
 			padding-bottom: 0.5rem;
 		}
-
 		/* アイコン */
 		& img.icon {
 			height: 1rem;
@@ -46,7 +48,7 @@ article {
 		padding: 0.5rem 0.5rem 0 0.5rem;
 	}
 
-	small {
+	small:not(.markdown-body *, .markdown-editor *) {
 		display: block;
 		padding: 0.5rem 0.5rem 0 0.5rem;
 		font-size: 0.9rem;

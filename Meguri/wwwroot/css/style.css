@@ -1,2 +1,4 @@
-﻿@import "destyle.css";
+﻿@layer destyle, base, layout, parts, page, pc, markdown;
+
+@import "destyle.css" layer(destyle);
 @import "meguri.css";

@@ -1,5 +1,8 @@
-﻿@import "meguri/base.css";
-@import "meguri/layout.css";
-@import "meguri/parts.css";
-@import "meguri/page.css";
-@import "meguri/pc.css";
+﻿@layer base, layout, parts, page, pc, markdown;
+
+@import "meguri/base.css" layer(base);
+@import "meguri/layout.css" layer(layout);
+@import "meguri/parts.css" layer(parts);
+@import "meguri/page.css" layer(page);
+@import "meguri/pc.css" layer(pc);
+@import "meguri/parts/markdown.css" layer(markdown);
