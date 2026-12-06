@@ -15,7 +15,7 @@
 				@if (Model.ShowRemoveButton) {
 					<input asp-for="@login.LoginProvider" name="LoginProvider" type="hidden" />
 					<input asp-for="@login.ProviderKey" name="ProviderKey" type="hidden" />
-					<button type="submit" class="btn-sm" title="@string.Format(SharedLocalizer["Manage_ExternalLogins_RemoveButtonTitle"].Value, login.LoginProvider)">@SharedLocalizer["Manage_ExternalLogins_Remove"]</button>
+					<button type="submit" class="btn-sm" aria-label="@SharedLocalizer["Manage_ExternalLogins_Remove"]" title="@string.Format(SharedLocalizer["Manage_ExternalLogins_RemoveButtonTitle"].Value, login.LoginProvider)"><img src="~/icons/trash.svg" class="icon" alt="" aria-hidden="true" /></button>
 				}
 			</div>
 		</form>

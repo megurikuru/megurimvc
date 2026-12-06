@@ -13,6 +13,7 @@ namespace Meguri.Services;
 
 public interface IAppEmailSender : IEmailSender<ApplicationUser> {
     Task SendAlreadyRegisteredNoticeAsync(string email, string loginLink, string forgotPasswordLink);
+    Task SendEmailChangeConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink);
 }
 
 // .NET 標準の IEmailSender<TUser> インターフェースを実装
@@ -51,6 +52,11 @@ public class EmailSender : IAppEmailSender {
     public async Task SendAlreadyRegisteredNoticeAsync(string email, string loginLink, string forgotPasswordLink) {
         var textMessage = string.Format(_localizer["Email_AlreadyRegistered_Body"].Value, loginLink, forgotPasswordLink);
         await Execute(_localizer["Email_AlreadyRegistered_Subject"].Value, textMessage, email);
+    }
+
+    public async Task SendEmailChangeConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) {
+        var textMessage = string.Format(_localizer["Email_ChangeEmail_Body"].Value, confirmationLink);
+        await Execute(_localizer["Email_ChangeEmail_Subject"].Value, textMessage, email);
     }
 
     public async Task Execute(string subject, string message, string toEmail) {

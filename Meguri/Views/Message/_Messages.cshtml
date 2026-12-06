@@ -129,7 +129,7 @@
 										<div class="inline-actions">
 											<a asp-action="Edit" asp-route-id="@msg.Id" class="button-like btn-sm">@SharedLocalizer["Common_Edit"]</a>
 											<form asp-action="Delete" asp-route-id="@msg.Id" method="post" data-confirm="@SharedLocalizer["Common_ConfirmDelete"]">
-												<button type="submit" class="btn-sm">@SharedLocalizer["Common_Delete"]</button>
+												<button type="submit" class="btn-sm" aria-label="@SharedLocalizer["Common_Delete"]" title="@SharedLocalizer["Common_Delete"]"><img src="~/icons/trash.svg" class="icon" alt="" aria-hidden="true" /></button>
 											</form>
 										</div>
 									}

@@ -26,7 +26,7 @@ namespace Meguri.Controllers {
     public class ManageController : Controller {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
-        private readonly IEmailSender<ApplicationUser> _emailSender;
+        private readonly IAppEmailSender _emailSender;
         private readonly ILogger _logger;
         private readonly UrlEncoder _urlEncoder;
         private readonly IStringLocalizer<SharedResource> _localizer;
@@ -40,7 +40,7 @@ namespace Meguri.Controllers {
         public ManageController(
           UserManager<ApplicationUser> userManager,
           SignInManager<ApplicationUser> signInManager,
-          IEmailSender<ApplicationUser> emailSender,
+          IAppEmailSender emailSender,
           ILogger<ManageController> logger,
           UrlEncoder urlEncoder,
           IStringLocalizer<SharedResource> localizer,
@@ -219,6 +219,20 @@ namespace Meguri.Controllers {
 
             model.AvatarImageId = user.ActiveAvatarImageId;
             model.HeaderImageId = user.HeaderImageId;
+            model.IsEmailConfirmed = user.EmailConfirmed;
+            model.DateOfBirth = user.DateOfBirth;
+
+            var newEmail = model.Email?.Trim();
+            bool isEmailChangeRequested = !string.IsNullOrEmpty(newEmail)
+                && !string.Equals(newEmail, user.Email, StringComparison.OrdinalIgnoreCase);
+            if (isEmailChangeRequested) {
+                var normalizedNewEmail = _userManager.NormalizeEmail(newEmail);
+                var emailInUse = await _userManager.Users
+                    .AnyAsync(u => u.Id != user.Id && u.NormalizedEmail == normalizedNewEmail);
+                if (emailInUse) {
+                    ModelState.AddModelError(nameof(model.Email), _localizer["Manage_Error_EmailAlreadyInUse"]);
+                }
+            }
 
             var urls = (model.ExternalUrls ?? new List<string?>())
                 .Select(u => u?.Trim())
@@ -252,15 +266,6 @@ namespace Meguri.Controllers {
                 var setUserNameResult = await _userManager.SetUserNameAsync(user, model.Username);
                 if (!setUserNameResult.Succeeded) {
                     throw new ApplicationException($"Unexpected error occurred setting username for user with ID '{user.Id}'.");
-                }
-            }
-
-            var email = user.Email;
-            if (model.Email != email) {
-                isChanged = true;
-                var setEmailResult = await _userManager.SetEmailAsync(user, model.Email);
-                if (!setEmailResult.Succeeded) {
-                    throw new ApplicationException($"Unexpected error occurred setting email for user with ID '{user.Id}'.");
                 }
             }
 
@@ -323,17 +328,25 @@ namespace Meguri.Controllers {
                 }
             }
 
-            StatusMessage = isChanged ? _localizer["Manage_Profile_Updated"] : _localizer["Manage_Profile_NoChanges"];
+            if (isEmailChangeRequested) {
+                var code = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail!);
+                var callbackUrl = Url.EmailChangeConfirmationLink(user.Id, newEmail!, code, Request.Scheme);
+                await _emailSender.SendEmailChangeConfirmationLinkAsync(user, newEmail!, callbackUrl);
+            }
+
+            if (isEmailChangeRequested && isChanged) {
+                StatusMessage = _localizer["Manage_Profile_UpdatedAndEmailChangeSent"];
+            } else if (isEmailChangeRequested) {
+                StatusMessage = _localizer["Manage_EmailChangeConfirmationSent"];
+            } else {
+                StatusMessage = isChanged ? _localizer["Manage_Profile_Updated"] : _localizer["Manage_Profile_NoChanges"];
+            }
             return RedirectToAction(nameof(Index));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SendVerificationEmail(IndexViewModel model) {
-            if (!ModelState.IsValid) {
-                return View(model);
-            }
-
+        public async Task<IActionResult> SendVerificationEmail() {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) {
                 return await SignOutAndRedirectToLoginAsync();

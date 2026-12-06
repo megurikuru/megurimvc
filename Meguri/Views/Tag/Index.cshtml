@@ -43,9 +43,10 @@
 			var remainingSynonymCount = orderedSynonyms.Count - displaySynonyms.Count;
 			// 紐づく投稿数（同一投稿の重複を除く）と画像数の合計カウント
 			var count = concept.PostTags.Select(pt => pt.PostId).Distinct().Count() + concept.ImageTags.Count;
-			<a asp-action="Details" asp-route-conceptId="@concept.Id">
-				@* タグ詳細ページへのリンク（代表タグ名・同義語・使用件数） *@
-				<div class="tag-item">
+			var canEdit = Model.EditableConceptIds.Contains(concept.Id);
+			<div class="tag-item">
+				@* タグ詳細ページへのリンク（代表タグ名・同義語） *@
+				<a asp-action="Details" asp-route-conceptId="@concept.Id" class="tag-item-link">
 					<div class="tag-item-main">
 						<div class="tag-item-name">@tagText</div>
 						@if (displaySynonyms.Count > 0) {
@@ -56,9 +57,14 @@
 							</div>
 						}
 					</div>
+				</a>
+				<div class="tag-item-meta">
+					@if (canEdit) {
+						<a asp-action="Disambiguation" asp-route-id="@concept.Id">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
+					}
 					<span>@count</span>
 				</div>
-			</a>
+			</div>
 		}
 	</div>
 	@* タグが1件も見つからなかった場合のメッセージ *@

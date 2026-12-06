@@ -239,6 +239,12 @@
 				border: 1px solid var(--color-border);
 			}
 		}
+
+		&[data-action="ConfirmEmailChange" i] {
+			& main > h1 + article > p {
+				padding-bottom: 0.5rem;
+			}
+		}
 	}
 	/* 管理画面 */
 	body[data-controller="Manage" i] {

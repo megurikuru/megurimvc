@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -16,6 +17,7 @@ using Meguri.Data;
 using Meguri.Services;
 using Microsoft.EntityFrameworkCore;
 using Meguri.ViewModels.Account;
+using Meguri.ViewModels.Shared;
 using Microsoft.Extensions.Localization;
 
 namespace Meguri.Controllers {
@@ -560,11 +562,43 @@ namespace Meguri.Controllers {
             }
             var result = await _userManager.ConfirmEmailAsync(user, code);
             if (!result.Succeeded || user.IsWithdrawn) {
-                return View("Error");
+                return ErrorView();
             }
             await _signInManager.SignInAsync(user, isPersistent: false);
             _logger.LogInformation("User confirmed email and signed in.");
             return RedirectToAction(nameof(HomeController.Index), "Home");
+        }
+
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> ConfirmEmailChange(string? userId, string? email, string? code, bool confirmed = false) {
+            if (confirmed) {
+                return View();
+            }
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(code)) {
+                return RedirectToAction(nameof(HomeController.Index), "Home");
+            }
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsWithdrawn) {
+                return ErrorView();
+            }
+            var normalizedEmail = _userManager.NormalizeEmail(email);
+            var emailInUse = await _userManager.Users
+                .AnyAsync(u => u.Id != user.Id && u.NormalizedEmail == normalizedEmail);
+            if (emailInUse) {
+                return ErrorView();
+            }
+            var result = await _userManager.ChangeEmailAsync(user, email, code);
+            if (!result.Succeeded) {
+                return ErrorView();
+            }
+            _logger.LogInformation("User with ID '{UserId}' confirmed email change.", user.Id);
+            if (User.Identity?.IsAuthenticated == true && _userManager.GetUserId(User) == user.Id) {
+                await _signInManager.RefreshSignInAsync(user);
+                TempData["StatusMessage"] = _localizer["Manage_EmailChanged"].Value;
+                return RedirectToAction(nameof(ManageController.Index), "Manage");
+            }
+            return RedirectToAction(nameof(ConfirmEmailChange), new { confirmed = true });
         }
 
         [HttpGet]
@@ -706,6 +740,10 @@ namespace Meguri.Controllers {
             } else {
                 return RedirectToAction(nameof(HomeController.Index), "Home");
             }
+        }
+
+        private IActionResult ErrorView() {
+            return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
         #endregion

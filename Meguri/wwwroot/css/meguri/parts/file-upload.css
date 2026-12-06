@@ -104,7 +104,7 @@ input[type="file"],
 		font-size: 0.75rem;
 	}
 
-	& img {
+	& img:not(.icon) {
 		width: 88px;
 		height: 88px;
 		object-fit: cover;
@@ -134,7 +134,7 @@ input[type="file"],
 .image-preview-avatar .image-preview-item {
 	width: 140px;
 
-	& img {
+	& img:not(.icon) {
 		width: 120px;
 		height: 120px;
 		object-fit: cover;
@@ -146,7 +146,7 @@ input[type="file"],
 .image-preview-wide .image-preview-item {
 	width: 100%;
 
-	& img {
+	& img:not(.icon) {
 		width: 100%;
 		height: auto;
 		max-height: 150px;

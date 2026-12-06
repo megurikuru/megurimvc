@@ -1412,6 +1412,19 @@ Thank you.
 
 meguri - Where Fandom Love Circulates</value>
   </data>
+  <data name="Email_ChangeEmail_Subject" xml:space="preserve">
+    <value>Confirm your email change</value>
+  </data>
+  <data name="Email_ChangeEmail_Body" xml:space="preserve">
+    <value>Please click the link below to confirm your new email address.
+
+{0}
+
+Clicking this link will complete your email address change.
+If you did not request this change, please ignore this email.
+
+meguri - Where Fandom Love Circulates</value>
+  </data>
   <data name="Email_ResetPassword_Subject" xml:space="preserve">
     <value>Reset your password</value>
   </data>
@@ -1526,6 +1539,24 @@ meguri - Where Fandom Love Circulates</value>
   </data>
   <data name="Manage_VerificationEmailSent" xml:space="preserve">
     <value>Verification email sent. Please check your email.</value>
+  </data>
+  <data name="Manage_EmailChangeConfirmationSent" xml:space="preserve">
+    <value>A confirmation email has been sent to your new email address. Please click the link in the email to complete the change.</value>
+  </data>
+  <data name="Manage_Profile_UpdatedAndEmailChangeSent" xml:space="preserve">
+    <value>Your profile has been updated and a confirmation email has been sent to your new email address. Please click the link in the email to complete the email change.</value>
+  </data>
+  <data name="Manage_EmailChanged" xml:space="preserve">
+    <value>Your email address has been changed.</value>
+  </data>
+  <data name="Manage_Error_EmailAlreadyInUse" xml:space="preserve">
+    <value>This email address is already in use.</value>
+  </data>
+  <data name="Account_ConfirmEmailChange_Title" xml:space="preserve">
+    <value>Confirm email change</value>
+  </data>
+  <data name="Account_ConfirmEmailChange_Thanks" xml:space="preserve">
+    <value>Your email address has been changed.</value>
   </data>
   <data name="Manage_PasswordChanged" xml:space="preserve">
     <value>Your password has been changed.</value>

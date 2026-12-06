@@ -14,6 +14,14 @@ namespace Microsoft.AspNetCore.Mvc {
                 protocol: scheme);
         }
 
+        public static string EmailChangeConfirmationLink(this IUrlHelper urlHelper, string userId, string email, string code, string scheme) {
+            return urlHelper.Action(
+                action: nameof(AccountController.ConfirmEmailChange),
+                controller: "Account",
+                values: new { userId, email, code },
+                protocol: scheme);
+        }
+
         public static string ResetPasswordCallbackLink(this IUrlHelper urlHelper, string userId, string code, string scheme) {
             return urlHelper.Action(
                 action: nameof(AccountController.ResetPassword),

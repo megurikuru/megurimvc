@@ -55,9 +55,9 @@
 							<div>
 								<button type="button" class="btn-sm" data-move-image="up" title="@SharedLocalizer["Common_MoveUp"]"><img src="~/icons/chevron-up.svg" class="icon" /></button>
 								<button type="button" class="btn-sm" data-move-image="down" title="@SharedLocalizer["Common_MoveDown"]"><img src="~/icons/chevron-down.svg" class="icon" /></button>
-								<label class="check-row" for="remove_@i">
-									<input type="checkbox" name="ExistingImages[@i].Remove" value="true" id="remove_@i" />
-									@SharedLocalizer["Common_Delete"]
+								<label class="check-row" for="remove_@i" title="@SharedLocalizer["Common_Delete"]">
+									<input type="checkbox" name="ExistingImages[@i].Remove" value="true" id="remove_@i" aria-label="@SharedLocalizer["Common_Delete"]" />
+									<img src="~/icons/trash.svg" class="icon" alt="" aria-hidden="true" />
 								</label>
 							</div>
 						</div>

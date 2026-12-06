@@ -98,6 +98,13 @@ namespace Meguri.Controllers {
                 concepts = new List<TagConcept>();
             }
 
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isAdmin = User.IsInRole("Admin");
+            var editableConceptIds = concepts
+                .Where(c => (!string.IsNullOrEmpty(currentUserId) && c.UserId == currentUserId) || isAdmin)
+                .Select(c => c.Id)
+                .ToHashSet();
+
             var routeValues = new Dictionary<string, string>();
             if (!string.IsNullOrWhiteSpace(q)) {
                 routeValues["q"] = q;
@@ -105,6 +112,7 @@ namespace Meguri.Controllers {
 
             var viewModel = new TagIndexViewModel {
                 Concepts = concepts,
+                EditableConceptIds = editableConceptIds,
                 SearchQuery = q,
                 Pagination = new PaginationViewModel {
                     Controller = "Tag",

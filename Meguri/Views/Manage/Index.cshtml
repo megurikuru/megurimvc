@@ -23,7 +23,7 @@
 			}
 		</div>
 		@if (!Model.IsEmailConfirmed) {
-			<button asp-action="SendVerificationEmail" class="btn-sm">@SharedLocalizer["Manage_Profile_SendVerificationEmail"]</button>
+			<button asp-action="SendVerificationEmail" class="btn-sm" formnovalidate>@SharedLocalizer["Manage_Profile_SendVerificationEmail"]</button>
 		}
 		<span asp-validation-for="Email"></span>
 	</div>

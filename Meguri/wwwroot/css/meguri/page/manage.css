@@ -19,12 +19,18 @@ body[data-controller="Manage" i] {
 		margin-top: 0.5rem;
 	}
 
-	&[data-action="Index" i]  {
+	&[data-action="Index" i] {
 		/* フォーム直下の直接の子要素コンテナ内の縦余白を適用 */
 		.account > div:not([hidden], .inline-actions, .option-row, .file-upload) {
 			display: flex;
 			flex-direction: column;
 			gap: 0.25rem;
+		}
+
+		article > h2 + .inline-actions {
+			margin: 0;
+			padding: 0.5rem 0.5rem 0 0.5rem;
+			border-top: 1px solid var(--color-border);
 		}
 	}
 

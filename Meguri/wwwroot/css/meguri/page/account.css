@@ -23,4 +23,10 @@ body[data-controller="Account" i] {
 			}
 		}
 	}
+
+	&[data-action="ConfirmEmailChange" i] {
+		main > h1 + article > p {
+			border-top: 1px solid var(--color-border);
+		}
+	}
 }

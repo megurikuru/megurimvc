@@ -274,7 +274,14 @@ class RecipientSelector {
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
             removeBtn.className = 'btn-sm';
-            removeBtn.textContent = removeLabel;
+            removeBtn.setAttribute('aria-label', removeLabel);
+            removeBtn.title = removeLabel;
+            const removeIcon = document.createElement('img');
+            removeIcon.src = '/icons/x.svg';
+            removeIcon.alt = '';
+            removeIcon.setAttribute('aria-hidden', 'true');
+            removeIcon.className = 'icon';
+            removeBtn.appendChild(removeIcon);
             removeBtn.dataset.removeRecipientId = user.id;
 
             row.appendChild(info);

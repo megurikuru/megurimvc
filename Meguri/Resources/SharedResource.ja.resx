@@ -1412,6 +1412,19 @@
 
 meguri - 『好き』がめぐるSNS</value>
   </data>
+  <data name="Email_ChangeEmail_Subject" xml:space="preserve">
+    <value>メールアドレス変更の確認</value>
+  </data>
+  <data name="Email_ChangeEmail_Body" xml:space="preserve">
+    <value>メールアドレス変更の確認のため、以下のリンクをクリックしてください。
+
+{0}
+
+このリンクをクリックすると、メールアドレスの変更が完了します。
+心当たりがない場合は、このメールを破棄してください。
+
+meguri - 『好き』がめぐるSNS</value>
+  </data>
   <data name="Email_ResetPassword_Subject" xml:space="preserve">
     <value>パスワードのリセット</value>
   </data>
@@ -1526,6 +1539,24 @@ meguri - 『好き』がめぐるSNS</value>
   </data>
   <data name="Manage_VerificationEmailSent" xml:space="preserve">
     <value>確認メールを送信しました。メールをご確認ください。</value>
+  </data>
+  <data name="Manage_EmailChangeConfirmationSent" xml:space="preserve">
+    <value>新しいメールアドレスに確認メールを送信しました。メール内のリンクをクリックして変更を完了してください。</value>
+  </data>
+  <data name="Manage_Profile_UpdatedAndEmailChangeSent" xml:space="preserve">
+    <value>プロフィールを更新し、新しいメールアドレスに確認メールを送信しました。メール内のリンクをクリックしてメールアドレス変更を完了してください。</value>
+  </data>
+  <data name="Manage_EmailChanged" xml:space="preserve">
+    <value>メールアドレスを変更しました。</value>
+  </data>
+  <data name="Manage_Error_EmailAlreadyInUse" xml:space="preserve">
+    <value>このメールアドレスは既に使用されています。</value>
+  </data>
+  <data name="Account_ConfirmEmailChange_Title" xml:space="preserve">
+    <value>メールアドレス変更の確認</value>
+  </data>
+  <data name="Account_ConfirmEmailChange_Thanks" xml:space="preserve">
+    <value>メールアドレスの変更が完了しました。</value>
   </data>
   <data name="Manage_PasswordChanged" xml:space="preserve">
     <value>パスワードを変更しました。</value>

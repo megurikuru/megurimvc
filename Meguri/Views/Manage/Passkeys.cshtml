@@ -19,7 +19,7 @@
 				<strong>@passkey.Name</strong>
 				<span>@passkey.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</span>
 				<input type="hidden" name="id" value="@passkey.Id" />
-				<button type="submit">@SharedLocalizer["Manage_Passkeys_Remove"]</button>
+				<button type="submit" class="btn-sm" aria-label="@SharedLocalizer["Manage_Passkeys_Remove"]" title="@SharedLocalizer["Manage_Passkeys_Remove"]"><img src="~/icons/trash.svg" class="icon" alt="" aria-hidden="true" /></button>
 			</form>
 		}
 	</div>

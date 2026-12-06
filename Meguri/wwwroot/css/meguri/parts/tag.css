@@ -64,6 +64,22 @@
 	gap: 0.125rem;
 }
 
+.tag-item-link {
+	flex: 1;
+	min-width: 0;
+}
+
+.tag-item-meta {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-shrink: 0;
+
+	& > span {
+		margin-left: 0;
+	}
+}
+
 .tag-item-name {
 	overflow-wrap: anywhere;
 }

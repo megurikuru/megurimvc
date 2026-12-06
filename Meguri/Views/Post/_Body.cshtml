@@ -12,8 +12,8 @@
 				<li>
 					<form asp-action="Delete" asp-route-id="@Model.Post.Id" method="post" data-confirm="@SharedLocalizer["Common_ConfirmDelete"]">
 						@Html.AntiForgeryToken()
-						<button type="submit">
-							@SharedLocalizer["Common_Delete"]
+						<button type="submit" aria-label="@SharedLocalizer["Common_Delete"]" title="@SharedLocalizer["Common_Delete"]">
+							<img src="~/icons/trash.svg" class="icon" alt="" aria-hidden="true" />
 						</button>
 					</form>
 				</li>

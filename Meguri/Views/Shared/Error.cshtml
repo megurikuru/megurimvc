@@ -6,7 +6,7 @@
 <h1 >@SharedLocalizer["Error_Heading"]</h1>
 <h2 >@SharedLocalizer["Error_SubHeading"]</h2>
 
-@if (Model.ShowRequestId) {
+@if (Model?.ShowRequestId == true) {
     <p>
         <strong>@SharedLocalizer["Error_RequestIdLabel"]</strong> <code>@Model.RequestId</code>
     </p>

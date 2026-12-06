@@ -5,6 +5,7 @@ using Meguri.ViewModels.Shared;
 namespace Meguri.ViewModels.Tag {
     public class TagIndexViewModel {
         public List<TagConcept> Concepts { get; set; } = new List<TagConcept>();
+        public HashSet<long> EditableConceptIds { get; set; } = new HashSet<long>();
         public string? SearchQuery { get; set; }
         public PaginationViewModel Pagination { get; set; } = new PaginationViewModel();
     }

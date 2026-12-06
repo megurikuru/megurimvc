@@ -355,9 +355,14 @@ export class ImageAttachmentManager {
             const removeBtn = document.createElement('button');
             removeBtn.type = 'button';
             removeBtn.className = 'image-preview-remove';
-            removeBtn.textContent = '削除';
             removeBtn.setAttribute('aria-label', removeLabel);
             removeBtn.title = removeLabel;
+            const removeIcon = document.createElement('img');
+            removeIcon.src = '/icons/x.svg';
+            removeIcon.alt = '';
+            removeIcon.setAttribute('aria-hidden', 'true');
+            removeIcon.className = 'icon';
+            removeBtn.appendChild(removeIcon);
             removeBtn.addEventListener('click', handleRemoveImageClick);
 
             item.append(img, nameSpan, removeBtn);
