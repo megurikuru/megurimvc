@@ -1,8 +1,16 @@
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.9.12120.119
 MinimumVisualStudioVersion = 15.0.26124.0
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meguri", "Meguri\Meguri.csproj", "{3D790A4D-E935-4FCB-B2C8-A4F69377D8C4}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ソリューション項目", "ソリューション項目", "{CDD0584B-53A0-4C64-876B-36304C47A078}"
+	ProjectSection(SolutionItems) = preProject
+		LICENSE = LICENSE
+		README.ja.md = README.ja.md
+		README.md = README.md
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

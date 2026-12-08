@@ -35,6 +35,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Remove="c109-meguri-book.md" />
+    <None Remove="README.ja.md" />
   </ItemGroup>
   <ItemGroup>
     <None Include="C:\Users\toshi\source\repos\megurimvc\Meguri\.editorconfig" />

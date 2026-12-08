@@ -34,6 +34,7 @@ C104で頒布した『基礎編』では、同人活動に優しいSNSをつく�
 創作物や趣味の語りが、プラットフォーム側の急な方針変更や画一的な規制に振り回されることなく、かといって見たくない人の目にも無理やり飛び込んでいかないようにする。イラストだけ、小説だけ、短文だけ、と媒体ごとに分断されず、同じ「好き」の話題をひとつの場所でゆるやかに共有できる。そして、数字の競争ではなく、人と人との穏やかなやり取りが中心にある——それが [meguri](https://meguri.fans/) の出発点でした。
 
 <!-- [スクショ配置：図1-1] 撮影対象: https://meguri.fans/ トップページ（PC幅 1280x800 またはスマホ幅 390x844） -->
+
 ![図1-1: 公開中のmeguriトップ画面。数字を煽らず、新着投稿や界隈を落ち着いて眺められる構成](images/fig1-1-home.png)
 
 ### 1.2 つくりながら見えてきた「場の輪郭」
@@ -310,11 +311,11 @@ meguriはまだ開発途中のサービスです。サイトのヘッダーに�
 
 - **Webサービス：meguri（めぐり）**
   - URL：[https://meguri.fans/](https://meguri.fans/)
-  - `<!-- [QRコード配置枠：https://meguri.fans/] -->`
+  - ![meguri QRコード：https://meguri.fans/](images/meguri-qrcode.png)
 
 - **ソースコード（GitHub）：megurikuru/megurimvc**
   - URL：[https://github.com/megurikuru/megurimvc](https://github.com/megurikuru/megurimvc)
-  - `<!-- [QRコード配置枠：https://github.com/megurikuru/megurimvc] -->`
+  - ![meguri GitHub QRコード：https://meguri.fans/](images/meguri-git-qrcode.png)
 
 - **運営者情報・お問い合わせ**
   - GitHub：[https://github.com/megurikuru](https://github.com/megurikuru) 
