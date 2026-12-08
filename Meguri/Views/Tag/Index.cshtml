@@ -26,21 +26,25 @@
 		@* タグ概念（TagConcept）一覧のループ表示 *@
 		@{
 			var searchQuery = Model.SearchQuery?.Trim();
+			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+			var isJapanese = string.Equals(currentLanguage, "ja", StringComparison.OrdinalIgnoreCase);
 			const int maxDisplaySynonyms = 3;
 		}
 		@foreach (var concept in Model.Concepts) {
-			// 代表タグ名の取得（IsCanonical=true 優先、存在しない場合はConcept IDでフォールバック）
+			// 代表タグ名の取得（現在カルチャ・IsCanonical=true 優先、存在しない場合はConcept IDでフォールバック）
 			var tagText = concept.GetPrimaryTagText();
-			// 代表タグ以外の同義語一覧（検索時はヒットした同義語を優先表示）
+			// 代表タグ以外の同義語一覧（現在言語の別名のみ。検索時は検索にヒットした他言語タグも含める）
 			var synonyms = concept.Tags
-				.Where(t => !string.Equals(t.TagText, tagText, StringComparison.Ordinal))
+				.Where(t => !string.Equals(t.TagText, tagText, StringComparison.Ordinal)
+					&& (string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase)
+						|| (!string.IsNullOrEmpty(searchQuery) && t.TagText.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))))
+				.OrderByDescending(t => !string.IsNullOrEmpty(searchQuery) && t.TagText.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))
+				.ThenByDescending(t => string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase))
 				.Select(t => t.TagText)
+				.Distinct(StringComparer.Ordinal)
 				.ToList();
-			var orderedSynonyms = !string.IsNullOrEmpty(searchQuery)
-				? synonyms.OrderByDescending(s => s.Contains(searchQuery, StringComparison.OrdinalIgnoreCase)).ToList()
-				: synonyms;
-			var displaySynonyms = orderedSynonyms.Take(maxDisplaySynonyms).ToList();
-			var remainingSynonymCount = orderedSynonyms.Count - displaySynonyms.Count;
+			var displaySynonyms = synonyms.Take(maxDisplaySynonyms).ToList();
+			var remainingSynonymCount = synonyms.Count - displaySynonyms.Count;
 			// 紐づく投稿数（同一投稿の重複を除く）と画像数の合計カウント
 			var count = concept.PostTags.Select(pt => pt.PostId).Distinct().Count() + concept.ImageTags.Count;
 			var canEdit = Model.EditableConceptIds.Contains(concept.Id);
@@ -51,9 +55,7 @@
 						<div class="tag-item-name">@tagText</div>
 						@if (displaySynonyms.Count > 0) {
 							<div class="tag-item-synonyms">
-								（
-								@string.Join(" , ", displaySynonyms)@(remainingSynonymCount > 0 ? $" (+{remainingSynonymCount})" : "")
-								）
+								@(isJapanese ? "（" : "(")@string.Join(", ", displaySynonyms)@(remainingSynonymCount > 0 ? $" (+{remainingSynonymCount})" : "")@(isJapanese ? "）" : ")")
 							</div>
 						}
 					</div>

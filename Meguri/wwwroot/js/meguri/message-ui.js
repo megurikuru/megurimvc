@@ -118,9 +118,9 @@ class RecipientSelector {
             return;
         }
 
-        const selectLabel = input.dataset.selectLabel || 'Select';
-        const selectedLabel = input.dataset.selectedLabel || 'Selected';
-        const noResultsLabel = input.dataset.noResultsLabel || 'No matching users found.';
+        const selectLabel = input.dataset.selectLabel;
+        const selectedLabel = input.dataset.selectedLabel;
+        const noResultsLabel = input.dataset.noResultsLabel;
 
         if (this.lastSearchResults.length === 0) {
             const emptyMsg = document.createElement('p');
@@ -238,9 +238,7 @@ class RecipientSelector {
             countSpan.textContent = `(${this.selectedUsers.length})`;
         }
 
-        const removeLabel = (input && input.dataset.removeLabel)
-            || (window.MeguriI18n && window.MeguriI18n.removeLabel)
-            || 'Remove';
+        const removeLabel = input && input.dataset.removeLabel;
         const noSelectedLabel = (input && input.dataset.noSelectedLabel) || '';
 
         if (this.selectedUsers.length === 0) {

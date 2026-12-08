@@ -1,8 +1,8 @@
 ﻿<footer>
 	<div class="footer-links">
-		<p><a class="truncate-text" asp-area="" asp-controller="Home" asp-action="Privacy">プライバシーポリシー</a></p>
-		<p><a asp-area="" asp-controller="Home" asp-action="Terms">利用規約</a></p>
-		<p><a asp-area="" asp-controller="Home" asp-action="Operator">運営者</a></p>
+		<p><a class="truncate-text" asp-area="" asp-controller="Home" asp-action="Privacy">@SharedLocalizer["Footer_Privacy"]</a></p>
+		<p><a asp-area="" asp-controller="Home" asp-action="Terms">@SharedLocalizer["Footer_Terms"]</a></p>
+		<p><a asp-area="" asp-controller="Home" asp-action="Operator">@SharedLocalizer["Footer_Operator"]</a></p>
 	</div>
 	<p>@SharedLocalizer["Footer_Copyright"]</p>
 </footer>

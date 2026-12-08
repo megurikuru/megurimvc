@@ -211,7 +211,7 @@ namespace Meguri.Controllers {
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Include(pt => pt.Post).ThenInclude(p => p.User)
-                    .Include(pt => pt.Post).ThenInclude(p => p.Fandom)
+                    .Include(pt => pt.Post).ThenInclude(p => p.Fandom).ThenInclude(f => f.Translations)
                     .Include(pt => pt.Post).ThenInclude(p => p.PostImages).ThenInclude(pi => pi.Image)
                     .Include(pt => pt.Post).ThenInclude(p => p.Reactions)
                     .ToListAsync();
@@ -235,7 +235,7 @@ namespace Meguri.Controllers {
                     .AsNoTracking()
                     .AsSplitQuery()
                     .Include(pt => pt.Post).ThenInclude(p => p.User)
-                    .Include(pt => pt.Post).ThenInclude(p => p.Fandom)
+                    .Include(pt => pt.Post).ThenInclude(p => p.Fandom).ThenInclude(f => f.Translations)
                     .Include(pt => pt.Post).ThenInclude(p => p.PostImages).ThenInclude(pi => pi.Image)
                     .Include(pt => pt.Post).ThenInclude(p => p.Reactions)
                     .ToListAsync();

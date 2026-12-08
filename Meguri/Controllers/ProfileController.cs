@@ -54,7 +54,7 @@ namespace Meguri.Controllers {
             var posts = await query
                 .AsSplitQuery()
                 .Include(p => p.User)
-                .Include(p => p.Fandom)
+                .Include(p => p.Fandom).ThenInclude(f => f.Translations)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)

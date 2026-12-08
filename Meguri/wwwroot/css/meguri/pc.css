@@ -204,6 +204,12 @@
 	}
 	/* タグ画面 */
 	body[data-controller="Tag" i] {
+
+		article p:last-of-type {
+			padding-bottom: 0.5rem;
+			border-bottom: 1px solid var(--color-border);
+		}
+
 		#search-box {
 			padding: 0.5rem 0;
 		}
@@ -234,6 +240,15 @@
 	/* アカウント画面 */
 	body[data-controller="Account" i] {
 		main {
+
+			& article p:first-of-type {
+				border-top: 1px solid var(--color-border);
+			}
+
+			& article p:last-of-type {
+				padding-bottom: 0.5rem;
+			}
+
 			& > h2 + p {
 				padding: 0.5rem;
 				border: 1px solid var(--color-border);
@@ -250,6 +265,15 @@
 	body[data-controller="Manage" i] {
 		main article ol li:last-child {
 			padding-bottom: 0.5rem;
+		}
+
+
+		h2 + .inline-actions {
+			margin: 0;
+			padding: 0.5rem 0.5rem 0 0.5rem;
+			border-top: 1px solid var(--color-border);
+			border-right: 1px solid var(--color-border);
+			border-left: 1px solid var(--color-border);
 		}
 
 		&[data-action="ResetAuthenticatorWarning"] {

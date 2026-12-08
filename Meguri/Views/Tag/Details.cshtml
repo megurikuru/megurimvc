@@ -32,9 +32,15 @@
 
 	@* シソーラス情報（上位語・下位語・関連語・同義語） *@
 	<div>
-		@* 同義語（代表タグ以外の別名タグ一覧） *@
-		@if (Model.Concept.Tags.Count > 1) {
-			var synonyms = Model.Concept.Tags.Where(t => t.TagText != Model.PrimaryTag).ToList();
+		@* 同義語（現在言語における代表タグ以外の別名タグ一覧） *@
+		@{
+			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+			var synonyms = Model.Concept.Tags
+				.Where(t => !string.Equals(t.TagText, Model.PrimaryTag, StringComparison.Ordinal)
+					&& string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase))
+				.ToList();
+		}
+		@if (synonyms.Count > 0) {
 			<article class="synonyms">
 				<h2>@SharedLocalizer["Tag_SynonymTerms"]</h2>
 				<p>

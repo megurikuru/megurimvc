@@ -1,15 +1,15 @@
 ﻿@model Meguri.ViewModels.Fandom.FandomDetailsViewModel
 @{
-	ViewData["Title"] = Model.Fandom.Name;
+	ViewData["Title"] = Model.Fandom.GetLocalizedName();
 	var breadcrumbs = new List<BreadcrumbItemViewModel>();
 	if (Model.Ancestors.Count > 0) {
 		foreach (var ancestor in Model.Ancestors) {
-			breadcrumbs.Add(new(ancestor.Name, Url.Action("Details", "Fandom", new { id = ancestor.Id })));
+			breadcrumbs.Add(new(ancestor.GetLocalizedName(), Url.Action("Details", "Fandom", new { id = ancestor.Id })));
 		}
 	} else if (Model.Fandom.ParentFandom != null) {
-		breadcrumbs.Add(new(Model.Fandom.ParentFandom.Name, Url.Action("Details", "Fandom", new { id = Model.Fandom.ParentFandom.Id })));
+		breadcrumbs.Add(new(Model.Fandom.ParentFandom.GetLocalizedName(), Url.Action("Details", "Fandom", new { id = Model.Fandom.ParentFandom.Id })));
 	}
-	breadcrumbs.Add(new(Model.Fandom.Name));
+	breadcrumbs.Add(new(Model.Fandom.GetLocalizedName()));
 }
 
 <div>

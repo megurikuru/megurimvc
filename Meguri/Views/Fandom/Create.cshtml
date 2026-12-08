@@ -24,7 +24,7 @@
 												<select asp-for="ParentFandomId" class="form-control">
 														<option value="">-- @SharedLocalizer["Fandom_NoParent"] --</option>
 														@foreach (var p in Model.ParentFandoms) {
-																<option value="@p.Id">@p.Name</option>
+																<option value="@p.Id">@p.GetLocalizedName()</option>
 														}
 												</select>
 												<div class="description">@SharedLocalizer["Fandom_ParentHelp"]</div>

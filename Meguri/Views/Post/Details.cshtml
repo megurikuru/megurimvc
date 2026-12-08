@@ -7,9 +7,9 @@
 	ViewData["Title"] = Model.DisplayTitle;
 	var breadcrumbs = new List<BreadcrumbItemViewModel>();
 	foreach (var ancestor in Model.Ancestors) {
-		breadcrumbs.Add(new(ancestor.Name, Url.Action("Details", "Fandom", new { id = ancestor.Id })));
+		breadcrumbs.Add(new(ancestor.GetLocalizedName(), Url.Action("Details", "Fandom", new { id = ancestor.Id })));
 	}
-	breadcrumbs.Add(new(Model.Post.Fandom?.Name ?? SharedLocalizer["Fandom_DefaultLabel"].Value, Url.Action("Details", "Fandom", new { id = Model.Post.FandomId })));
+	breadcrumbs.Add(new(Model.Post.Fandom != null ? Model.Post.Fandom.GetLocalizedName() : SharedLocalizer["Fandom_DefaultLabel"].Value, Url.Action("Details", "Fandom", new { id = Model.Post.FandomId })));
 	breadcrumbs.Add(new(Model.DisplayTitle));
 }
 

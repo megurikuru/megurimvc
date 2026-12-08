@@ -28,7 +28,7 @@ export class TagManager {
         tagText = (tagText || '').trim();
         if (!tagText) return;
         if (this.selectedTags.length >= this.maxTags) {
-            const fmt = (window.MeguriI18n && window.MeguriI18n.maxTagsAlertFormat) || 'Up to {0} tags.';
+            const fmt = window.MeguriI18n.maxTagsAlertFormat;
             alert(fmt.replace('{0}', this.maxTags));
             return;
         }
@@ -73,7 +73,7 @@ export class TagManager {
         container.innerHTML = '';
         hiddenInputsContainer.innerHTML = '';
 
-        const removeLabel = (window.MeguriI18n && window.MeguriI18n.removeLabel) || 'Remove';
+        const removeLabel = window.MeguriI18n.removeLabel;
 
         function renderTagBadge(tag, idx) {
             const badge = document.createElement('span');

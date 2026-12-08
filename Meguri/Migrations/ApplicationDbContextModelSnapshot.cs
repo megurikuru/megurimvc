@@ -382,6 +382,37 @@ namespace Meguri.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Meguri.Models.FandomTranslation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Culture")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("FandomId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Culture", "Name");
+
+                    b.HasIndex("FandomId", "Culture")
+                        .IsUnique();
+
+                    b.ToTable("FandomTranslations", "public");
+                });
+
             modelBuilder.Entity("Meguri.Models.FandomUser", b =>
                 {
                     b.Property<int>("FandomId")
@@ -1139,6 +1170,17 @@ namespace Meguri.Migrations
                     b.Navigation("ParentFandom");
                 });
 
+            modelBuilder.Entity("Meguri.Models.FandomTranslation", b =>
+                {
+                    b.HasOne("Meguri.Models.Fandom", "Fandom")
+                        .WithMany("Translations")
+                        .HasForeignKey("FandomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Fandom");
+                });
+
             modelBuilder.Entity("Meguri.Models.FandomUser", b =>
                 {
                     b.HasOne("Meguri.Models.Fandom", "Fandom")
@@ -1538,6 +1580,8 @@ namespace Meguri.Migrations
                     b.Navigation("FandomUsers");
 
                     b.Navigation("Posts");
+
+                    b.Navigation("Translations");
                 });
 
             modelBuilder.Entity("Meguri.Models.Image", b =>

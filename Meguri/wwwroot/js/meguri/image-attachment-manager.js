@@ -193,8 +193,7 @@ export class ImageAttachmentManager {
      * @returns {string} エラーメッセージ
      */
     formatMaxSizeError(file) {
-        const fmt = (window.MeguriI18n && window.MeguriI18n.maxImageSizeErrorFormat)
-            || '画像サイズが上限の5MBを超えています (現在: {0:F2}MB)。';
+        const fmt = window.MeguriI18n.maxImageSizeErrorFormat;
         const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
         const detail = fmt.replace(/\{0(?::[^}]*)?\}/g, sizeMb);
         return `${file.name}: ${detail}`;
@@ -253,7 +252,7 @@ export class ImageAttachmentManager {
      * 最大枚数制限を超過した際の警告アラートを表示します。
      */
     alertMaxImages() {
-        const fmt = (window.MeguriI18n && window.MeguriI18n.maxImagesAlertFormat) || '画像は最大{0}枚まで添付できます。';
+        const fmt = window.MeguriI18n.maxImagesAlertFormat;
         alert(fmt.replace('{0}', this.maxImages));
     }
 
@@ -318,7 +317,7 @@ export class ImageAttachmentManager {
             }
         }
 
-        const removeLabel = (window.MeguriI18n && window.MeguriI18n.removeLabel) || '削除';
+        const removeLabel = window.MeguriI18n.removeLabel;
 
         function renderPreviewItem(file, idx) {
             const url = URL.createObjectURL(file);

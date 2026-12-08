@@ -51,7 +51,7 @@ namespace Meguri.Controllers {
                 .AsNoTracking()
                 .AsSplitQuery()
                 .Include(p => p.User)
-                .Include(p => p.Fandom)
+                .Include(p => p.Fandom).ThenInclude(f => f.Translations)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
@@ -71,7 +71,10 @@ namespace Meguri.Controllers {
             Fandom? currentFandom = null;
             if (fandomId.HasValue) {
                 query = query.Where(p => p.FandomId == fandomId.Value);
-                currentFandom = await _context.Fandoms.FindAsync(fandomId.Value);
+                currentFandom = await _context.Fandoms
+                    .AsNoTracking()
+                    .Include(f => f.Translations)
+                    .FirstOrDefaultAsync(f => f.Id == fandomId.Value);
             }
 
             if (!string.IsNullOrEmpty(tag)) {
@@ -98,6 +101,7 @@ namespace Meguri.Controllers {
 
             var fandoms = await _context.Fandoms
                 .AsNoTracking()
+                .Include(f => f.Translations)
                 .OrderBy(f => f.Id)
                 .ToListAsync();
             var canPostToCurrentFandom = !fandomId.HasValue || (fandomId.Value != 1 && currentUserId != null && await IsJoinedAsync(fandomId.Value, currentUserId));
@@ -145,7 +149,7 @@ namespace Meguri.Controllers {
                 .AsNoTracking()
                 .AsSplitQuery()
                 .Include(p => p.User)
-                .Include(p => p.Fandom)
+                .Include(p => p.Fandom).ThenInclude(f => f.Translations)
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
@@ -179,6 +183,7 @@ namespace Meguri.Controllers {
             while (parentId.HasValue && visited.Add(parentId.Value)) {
                 var ancestor = await _context.Fandoms
                     .AsNoTracking()
+                    .Include(f => f.Translations)
                     .FirstOrDefaultAsync(f => f.Id == parentId.Value);
                 if (ancestor == null) break;
                 ancestors.Insert(0, ancestor);
@@ -228,6 +233,8 @@ namespace Meguri.Controllers {
 
         private async Task<List<Fandom>> GetJoinedFandomsAsync(string userId) {
             return await _context.Fandoms
+                .AsNoTracking()
+                .Include(f => f.Translations)
                 .Where(f => f.Id != 1 && _context.FandomUsers.Any(fu => fu.FandomId == f.Id && fu.UserId == userId))
                 .ToListAsync();
         }
@@ -395,7 +402,11 @@ namespace Meguri.Controllers {
                     .ToList()
             };
 
-            ViewBag.Fandoms = await _context.Fandoms.ToListAsync();
+            ViewBag.Fandoms = await _context.Fandoms
+                .AsNoTracking()
+                .Include(f => f.Translations)
+                .OrderBy(f => f.Id)
+                .ToListAsync();
             return View(vm);
         }
 
@@ -513,7 +524,11 @@ namespace Meguri.Controllers {
                         });
                     } catch (Exception ex) {
                         ModelState.AddModelError("NewImageFiles", $"{file.FileName}: {ex.Message}");
-                        ViewBag.Fandoms = await _context.Fandoms.ToListAsync();
+                        ViewBag.Fandoms = await _context.Fandoms
+                            .AsNoTracking()
+                            .Include(f => f.Translations)
+                            .OrderBy(f => f.Id)
+                            .ToListAsync();
                         return View(model);
                     }
                 }

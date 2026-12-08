@@ -75,9 +75,6 @@ input[type="radio"] {
 	cursor: pointer;
 }
 
-
-
-
 /* 補助ボタン等の横並びラッパー */
 .inline-actions {
 	display: flex;

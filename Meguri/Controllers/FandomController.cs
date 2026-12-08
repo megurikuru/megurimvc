@@ -33,8 +33,9 @@ namespace Meguri.Controllers {
             var fandom = await _context.Fandoms
                 .AsNoTracking()
                 .AsSplitQuery()
-                .Include(f => f.ParentFandom)
-                .Include(f => f.ChildFandoms)
+                .Include(f => f.Translations)
+                .Include(f => f.ParentFandom).ThenInclude(p => p!.Translations)
+                .Include(f => f.ChildFandoms).ThenInclude(c => c.Translations)
                 .Include(f => f.FandomUsers)
                 .FirstOrDefaultAsync(f => f.Id == id);
 
@@ -85,6 +86,7 @@ namespace Meguri.Controllers {
                 if (current.ParentFandomId == null) break;
                 current = await _context.Fandoms
                     .AsNoTracking()
+                    .Include(f => f.Translations)
                     .FirstOrDefaultAsync(f => f.Id == current.ParentFandomId.Value);
             }
 
@@ -224,7 +226,11 @@ namespace Meguri.Controllers {
         public async Task<IActionResult> Create(int? parentId) {
             var viewModel = new FandomCreateViewModel {
                 ParentFandomId = parentId,
-                ParentFandoms = await _context.Fandoms.ToListAsync()
+                ParentFandoms = await _context.Fandoms
+                    .AsNoTracking()
+                    .Include(f => f.Translations)
+                    .OrderBy(f => f.Id)
+                    .ToListAsync()
             };
             return View(viewModel);
         }

@@ -99,7 +99,7 @@ namespace Meguri.Controllers {
             var posts = await postQuery
                 .AsSplitQuery()
                 .Include(p => p.User)
-                .Include(p => p.Fandom)
+                .Include(p => p.Fandom).ThenInclude(f => f.Translations)
                 .Include(p => p.PostImages)
                     .ThenInclude(pi => pi.Image)
                 .OrderByDescending(p => p.UpdatedAt)
@@ -109,12 +109,15 @@ namespace Meguri.Controllers {
 
             var topFandoms = await _context.Fandoms
                 .AsNoTracking()
-                .Include(f => f.ChildFandoms.OrderBy(c => c.Id))
+                .AsSplitQuery()
+                .Include(f => f.Translations)
+                .Include(f => f.ChildFandoms.OrderBy(c => c.Id)).ThenInclude(c => c.Translations)
                 .Where(f => f.ParentFandomId == null)
                 .OrderBy(f => f.Id)
                 .ToListAsync();
             var fandoms = await _context.Fandoms
                 .AsNoTracking()
+                .Include(f => f.Translations)
                 .OrderBy(f => f.Id)
                 .ToListAsync();
 

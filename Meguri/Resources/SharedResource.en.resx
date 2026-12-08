@@ -2028,4 +2028,52 @@ If you did not request this, someone may have entered your email address by mist
   <data name="New_Password" xml:space="preserve">
     <value>New password</value>
   </data>
+  <data name="Header_DevelopmentNotice" xml:space="preserve">
+    <value>This service is still under development. Data may be deleted or the service may be suspended without notice.</value>
+  </data>
+  <data name="Footer_Privacy" xml:space="preserve"><value>Privacy Policy</value></data>
+  <data name="Footer_Terms" xml:space="preserve"><value>Terms of Service</value></data>
+  <data name="Footer_Operator" xml:space="preserve"><value>Operator</value></data>
+  <data name="Contact_PhoneLabel" xml:space="preserve"><value>Phone</value></data>
+  <data name="Terms_Title" xml:space="preserve"><value>Terms of Service</value></data>
+  <data name="Terms_Intro" xml:space="preserve"><value>These Terms of Service (the "Terms") define the conditions for using this service (meguri).</value></data>
+  <data name="Terms_Applicability_Title" xml:space="preserve"><value>Applicability</value></data>
+  <data name="Terms_Applicability_Body" xml:space="preserve"><value>These Terms apply to all relationships between users and the operator concerning use of this service.</value></data>
+  <data name="Terms_Prohibited_Title" xml:space="preserve"><value>Prohibited Conduct</value></data>
+  <data name="Terms_Prohibited_Body" xml:space="preserve"><value>Users must not engage in conduct that violates laws or public order and morals, infringes the rights of other users or third parties, or interferes with the operation of this service.</value></data>
+  <data name="Terms_ServiceChanges_Title" xml:space="preserve"><value>Changes or Suspension of the Service</value></data>
+  <data name="Terms_ServiceChanges_Body" xml:space="preserve"><value>This service is currently under development. The operator may change, suspend, or terminate its content or availability without prior notice. Data may also be deleted without prior notice for development or operational reasons.</value></data>
+  <data name="Terms_Disclaimer_Title" xml:space="preserve"><value>Disclaimer</value></data>
+  <data name="Terms_Disclaimer_Body" xml:space="preserve"><value>The operator assumes no liability for any damages incurred by users through use of this service.</value></data>
+  <data name="Terms_Changes_Title" xml:space="preserve"><value>Changes to the Terms</value></data>
+  <data name="Terms_Changes_Body" xml:space="preserve"><value>The operator may change these Terms without notifying users when deemed necessary.</value></data>
+  <data name="Privacy_Title" xml:space="preserve"><value>Privacy Policy</value></data>
+  <data name="Privacy_Intro" xml:space="preserve"><value>This service (meguri) establishes the following Privacy Policy regarding the handling of personal information.</value></data>
+  <data name="Privacy_Collected_Title" xml:space="preserve"><value>Information Collected</value></data>
+  <data name="Privacy_Collected_Body" xml:space="preserve"><value>When registering or contacting us, this service may request information such as a username, email address, and date of birth.</value></data>
+  <data name="Privacy_Purpose_Title" xml:space="preserve"><value>Purpose of Use</value></data>
+  <data name="Privacy_Purpose_Body" xml:space="preserve"><value>Collected information is used to provide, maintain, and improve this service, verify identity, prevent unauthorized use, and respond to inquiries.</value></data>
+  <data name="Privacy_Disclosure_Title" xml:space="preserve"><value>Disclosure to Third Parties</value></data>
+  <data name="Privacy_Disclosure_Body" xml:space="preserve"><value>Personal information will not be provided to third parties without the individual's consent, except as required by law.</value></data>
+  <data name="Privacy_Cookies_Title" xml:space="preserve"><value>Use of Cookies</value></data>
+  <data name="Privacy_Cookies_Body" xml:space="preserve"><value>This service uses cookies to maintain login status and save language settings.</value></data>
+  <data name="Privacy_Contact_Title" xml:space="preserve"><value>Contact</value></data>
+  <data name="Privacy_Contact_Body" xml:space="preserve"><value>For inquiries about this policy, please use the contact information listed in the Operator information.</value></data>
+  <data name="Operator_Title" xml:space="preserve"><value>Operator</value></data>
+  <data name="Operator_Individual" xml:space="preserve"><value>Operator (individual)</value></data>
+  <data name="Operator_Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Operator_ContactForm" xml:space="preserve"><value>Contact form (Google Forms)</value></data>
+  <data name="Markdown_Insert_Heading" xml:space="preserve"><value>Heading</value></data>
+  <data name="Markdown_Insert_Bold" xml:space="preserve"><value>Bold text</value></data>
+  <data name="Markdown_Insert_Italic" xml:space="preserve"><value>Italic text</value></data>
+  <data name="Markdown_Insert_Strikethrough" xml:space="preserve"><value>Strikethrough text</value></data>
+  <data name="Markdown_Insert_Quote" xml:space="preserve"><value>Quoted text</value></data>
+  <data name="Markdown_Insert_Code" xml:space="preserve"><value>code</value></data>
+  <data name="Markdown_Insert_Link" xml:space="preserve"><value>Link text</value></data>
+  <data name="Markdown_Insert_ListItem" xml:space="preserve"><value>List item</value></data>
+  <data name="Markdown_Insert_Task" xml:space="preserve"><value>Task</value></data>
+  <data name="Markdown_Insert_Table" xml:space="preserve"><value>| Column 1 | Column 2 |
+| --- | --- |
+| Content 1 | Content 2 |</value></data>
+  <data name="Markdown_Insert_ImageAlt" xml:space="preserve"><value>image</value></data>
 </root>

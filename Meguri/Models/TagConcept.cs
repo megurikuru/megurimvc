@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 // タグの概念（実体・カテゴリ）を表すクラス
@@ -20,14 +21,24 @@ namespace Meguri.Models {
         public virtual ICollection<PostTag> PostTags { get; set; } = new List<PostTag>();
         public virtual ICollection<ImageTag> ImageTags { get; set; } = new List<ImageTag>();
 
-        // 代表タグ名（IsCanonical=true 優先）を取得
-        public string? GetPrimaryTagTextOrNull() {
-            return Tags?.FirstOrDefault(t => t.IsCanonical)?.TagText
-                ?? Tags?.FirstOrDefault()?.TagText;
+        // 代表タグ名（現在のUIカルチャ・IsCanonical=true 優先）を取得
+        public string? GetPrimaryTagTextOrNull(string? culture = null) {
+            if (Tags == null || Tags.Count == 0) {
+                return null;
+            }
+
+            var targetLanguage = string.IsNullOrWhiteSpace(culture)
+                ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
+                : (culture.Contains('-') ? culture.Split('-')[0] : culture);
+
+            return Tags.FirstOrDefault(t => string.Equals(t.LanguageCode, targetLanguage, StringComparison.OrdinalIgnoreCase) && t.IsCanonical)?.TagText
+                ?? Tags.FirstOrDefault(t => string.Equals(t.LanguageCode, targetLanguage, StringComparison.OrdinalIgnoreCase))?.TagText
+                ?? Tags.FirstOrDefault(t => t.IsCanonical)?.TagText
+                ?? Tags.FirstOrDefault()?.TagText;
         }
 
-        public string GetPrimaryTagText(string? fallback = null) {
-            return GetPrimaryTagTextOrNull() ?? fallback ?? $"Concept#{Id}";
+        public string GetPrimaryTagText(string? fallback = null, string? culture = null) {
+            return GetPrimaryTagTextOrNull(culture) ?? fallback ?? $"Concept#{Id}";
         }
     }
 }

@@ -25,7 +25,7 @@
 				<select class="form-control" name="fandomId" data-auto-submit>
 					<option value="">@SharedLocalizer["Fandom_AllOption"]</option>
 					@foreach (var f in Model.Fandoms) {
-						<!option value="@f.Id" @(Model.CurrentFandom?.Id == f.Id ? "selected" : "")>@f.Name</!option>
+						<!option value="@f.Id" @(Model.CurrentFandom?.Id == f.Id ? "selected" : "")>@f.GetLocalizedName()</!option>
 					}
 				</select>
 			</div>

@@ -13,7 +13,7 @@
 	@foreach (var child in Model.ChildFandoms) {
 		<a asp-controller="Fandom" asp-action="Details" asp-route-id="@child.Id" class="finder-item-wrap">
 			<img src="~/icons/folder.svg" class="icon" />
-			<span>@child.Name</span>
+			<span>@child.GetLocalizedName()</span>
 		</a>
 	}
 	<!-- 投稿  -->

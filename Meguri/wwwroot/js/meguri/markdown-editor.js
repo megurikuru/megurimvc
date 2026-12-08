@@ -9,11 +9,11 @@ function getAntiForgeryToken(rootEl) {
     return tokenInput ? tokenInput.value : '';
 }
 
-function escapeMarkdownAlt(text) {
-    return (text || 'image')
+function escapeMarkdownAlt(text, fallbackText) {
+    return (text || fallbackText)
         .replace(/[\r\n]+/g, ' ')
         .replace(/([\[\]\\])/g, '\\$1')
-        .trim() || 'image';
+        .trim() || fallbackText;
 }
 
 function replaceSelection(textarea, replacement, selectStartOffset, selectEndOffset) {
@@ -66,25 +66,25 @@ function insertBlock(textarea, blockText, cursorOffset) {
     replaceSelection(textarea, text, offset, offset);
 }
 
-function applyToolbarAction(textarea, action) {
+function applyToolbarAction(textarea, action, insertText) {
     switch (action) {
         case 'heading':
-            prefixLines(textarea, () => '## ', '見出し');
+            prefixLines(textarea, () => '## ', insertText.heading);
             break;
         case 'bold':
-            wrapSelection(textarea, '**', '**', '太字');
+            wrapSelection(textarea, '**', '**', insertText.bold);
             break;
         case 'italic':
-            wrapSelection(textarea, '*', '*', '斜体');
+            wrapSelection(textarea, '*', '*', insertText.italic);
             break;
         case 'strikethrough':
-            wrapSelection(textarea, '~~', '~~', '取り消し線');
+            wrapSelection(textarea, '~~', '~~', insertText.strikethrough);
             break;
         case 'quote':
-            prefixLines(textarea, () => '> ', '引用テキスト');
+            prefixLines(textarea, () => '> ', insertText.quote);
             break;
         case 'code':
-            wrapSelection(textarea, '`', '`', 'code');
+            wrapSelection(textarea, '`', '`', insertText.code);
             break;
         case 'codeblock': {
             const start = textarea.selectionStart ?? 0;
@@ -101,7 +101,7 @@ function applyToolbarAction(textarea, action) {
         case 'link': {
             const start = textarea.selectionStart ?? 0;
             const end = textarea.selectionEnd ?? 0;
-            const selected = textarea.value.slice(start, end) || 'リンクテキスト';
+            const selected = textarea.value.slice(start, end) || insertText.link;
             const url = 'https://';
             const replacement = `[${selected}](${url})`;
             const urlStart = selected.length + 3;
@@ -109,20 +109,16 @@ function applyToolbarAction(textarea, action) {
             break;
         }
         case 'ul':
-            prefixLines(textarea, () => '- ', '項目');
+            prefixLines(textarea, () => '- ', insertText.listItem);
             break;
         case 'ol':
-            prefixLines(textarea, (idx) => `${idx + 1}. `, '項目');
+            prefixLines(textarea, (idx) => `${idx + 1}. `, insertText.listItem);
             break;
         case 'task':
-            prefixLines(textarea, () => '- [ ] ', 'タスク');
+            prefixLines(textarea, () => '- [ ] ', insertText.task);
             break;
         case 'table':
-            insertBlock(
-                textarea,
-                '| 列1 | 列2 |\n| --- | --- |\n| 内容1 | 内容2 |',
-                2
-            );
+            insertBlock(textarea, insertText.table, 2);
             break;
         default:
             break;
@@ -152,14 +148,26 @@ function setupEditor(rootEl) {
     const previewUrl = rootEl.dataset.previewUrl || '/Post/PreviewMarkdown';
     const myImagesUrl = rootEl.dataset.myImagesUrl || '/Image/MyImages';
     const uploadImageUrl = rootEl.dataset.uploadImageUrl || '/Image/Upload';
-    const msgPreviewEmpty = rootEl.dataset.msgPreviewEmpty || 'Nothing to preview.';
-    const msgPreviewLoading = rootEl.dataset.msgPreviewLoading || 'Loading preview...';
-    const msgPreviewError = rootEl.dataset.msgPreviewError || 'Failed to load preview.';
-    const msgImagesLoading = rootEl.dataset.msgImagesLoading || 'Loading images...';
-    const msgImagesEmpty = rootEl.dataset.msgImagesEmpty || 'No uploaded images.';
-    const msgImagesError = rootEl.dataset.msgImagesError || 'Failed to load images.';
-    const msgUploadLoading = rootEl.dataset.msgUploadLoading || 'Uploading...';
-    const msgUploadError = rootEl.dataset.msgUploadError || 'Failed to upload image.';
+    const msgPreviewEmpty = rootEl.dataset.msgPreviewEmpty;
+    const msgPreviewLoading = rootEl.dataset.msgPreviewLoading;
+    const msgPreviewError = rootEl.dataset.msgPreviewError;
+    const msgImagesLoading = rootEl.dataset.msgImagesLoading;
+    const msgImagesEmpty = rootEl.dataset.msgImagesEmpty;
+    const msgImagesError = rootEl.dataset.msgImagesError;
+    const msgUploadLoading = rootEl.dataset.msgUploadLoading;
+    const msgUploadError = rootEl.dataset.msgUploadError;
+    const insertText = {
+        heading: rootEl.dataset.insertHeading,
+        bold: rootEl.dataset.insertBold,
+        italic: rootEl.dataset.insertItalic,
+        strikethrough: rootEl.dataset.insertStrikethrough,
+        quote: rootEl.dataset.insertQuote,
+        code: rootEl.dataset.insertCode,
+        link: rootEl.dataset.insertLink,
+        listItem: rootEl.dataset.insertListItem,
+        task: rootEl.dataset.insertTask,
+        table: rootEl.dataset.insertTable
+    };
 
     let previewSeq = 0;
 
@@ -334,7 +342,7 @@ function setupEditor(rootEl) {
 
     function insertPickedImage(item) {
         if (!item || !item.url) return;
-        const alt = escapeMarkdownAlt(item.alt || item.name);
+        const alt = escapeMarkdownAlt(item.alt || item.name, rootEl.dataset.insertImageAlt);
         const markdown = `![${alt}](${item.url})`;
         closeImagePicker();
         textarea.setSelectionRange(savedSelection.start, savedSelection.end);
@@ -501,7 +509,7 @@ function setupEditor(rootEl) {
                 openImagePicker();
                 return;
             }
-            applyToolbarAction(textarea, action);
+            applyToolbarAction(textarea, action, insertText);
         });
     }
 
@@ -512,13 +520,13 @@ function setupEditor(rootEl) {
         const key = e.key.toLowerCase();
         if (key === 'b') {
             e.preventDefault();
-            applyToolbarAction(textarea, 'bold');
+            applyToolbarAction(textarea, 'bold', insertText);
         } else if (key === 'i') {
             e.preventDefault();
-            applyToolbarAction(textarea, 'italic');
+            applyToolbarAction(textarea, 'italic', insertText);
         } else if (key === 'k') {
             e.preventDefault();
-            applyToolbarAction(textarea, 'link');
+            applyToolbarAction(textarea, 'link', insertText);
         }
     });
 

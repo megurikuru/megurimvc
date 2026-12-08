@@ -86,7 +86,7 @@
 	@if (Model.ShowTags && post.PostTags != null && post.PostTags.Any()) {
 		<div class="post-tags">
 			@foreach (var pt in post.PostTags.OrderBy(x => x.DisplayOrder)) {
-				var tagText = pt.Tag?.TagText ?? pt.TagConcept?.GetPrimaryTagTextOrNull();
+				var tagText = pt.TagConcept?.GetPrimaryTagTextOrNull() ?? pt.Tag?.TagText;
 				if (!string.IsNullOrEmpty(tagText)) {
 					<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId">@tagText</a>
 				}
@@ -101,10 +101,10 @@
 			@if (Model.ShowFandom) {
 				@if (Model.LinkFandom) {
 					<a asp-controller="Fandom" asp-action="Details" asp-route-id="@post.FandomId">
-						@(post.Fandom?.Name ?? SharedLocalizer["Fandom_DefaultLabel"].Value)
+						@(post.Fandom != null ? post.Fandom.GetLocalizedName() : SharedLocalizer["Fandom_DefaultLabel"].Value)
 					</a>
 				} else {
-					@(post.Fandom?.Name ?? SharedLocalizer["Fandom_DefaultLabel"].Value)
+					@(post.Fandom != null ? post.Fandom.GetLocalizedName() : SharedLocalizer["Fandom_DefaultLabel"].Value)
 				}
 			}
 			@* 固定・R-18・R-18Gバッジ（Post/Index で表示） *@

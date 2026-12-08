@@ -30,5 +30,6 @@ namespace Meguri.Models {
         public ICollection<Post> Posts { get; set; } = new List<Post>();
         public ICollection<ApplicationUser> Users { get; set; } = new List<ApplicationUser>();
         public ICollection<FandomUser> FandomUsers { get; set; } = new List<FandomUser>();
+        public ICollection<FandomTranslation> Translations { get; set; } = new List<FandomTranslation>();
     }
 }

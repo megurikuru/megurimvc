@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
@@ -8,8 +9,8 @@ using Meguri.Models;
 
 namespace Meguri.Services {
     public interface ITagService {
-        Task<List<Tag>> GetOrCreateTagsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja");
-        Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja");
+        Task<List<Tag>> GetOrCreateTagsAsync(IEnumerable<string> tagTexts, string? userId, string? languageCode = null);
+        Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string? languageCode = null);
         Task<List<TagSearchDto>> SearchTagsAsync(string query, int maxResults = 10);
     }
 
@@ -26,7 +27,16 @@ namespace Meguri.Services {
             _context = context;
         }
 
-        public async Task<List<Tag>> GetOrCreateTagsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja") {
+        private static string ResolveLanguageCode(string? languageCode) {
+            if (!string.IsNullOrWhiteSpace(languageCode)) {
+                return languageCode.Contains('-') ? languageCode.Split('-')[0].ToLowerInvariant() : languageCode.ToLowerInvariant();
+            }
+            var current = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+            return string.IsNullOrWhiteSpace(current) || current == "iv" ? "ja" : current.ToLowerInvariant();
+        }
+
+        public async Task<List<Tag>> GetOrCreateTagsAsync(IEnumerable<string> tagTexts, string? userId, string? languageCode = null) {
+            var resolvedLanguageCode = ResolveLanguageCode(languageCode);
             var distinctTags = tagTexts
                 .Where(t => !string.IsNullOrWhiteSpace(t))
                 .Select(t => t.Trim())
@@ -61,7 +71,7 @@ namespace Meguri.Services {
                         TagConcept = concept,
                         TagText = text,
                         NormalizedText = normalized,
-                        LanguageCode = languageCode,
+                        LanguageCode = resolvedLanguageCode,
                         IsCanonical = true
                     };
                     _context.Tags.Add(tag);
@@ -74,7 +84,7 @@ namespace Meguri.Services {
             return result;
         }
 
-        public async Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string languageCode = "ja") {
+        public async Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string? languageCode = null) {
             var tags = await GetOrCreateTagsAsync(tagTexts, userId, languageCode);
             return tags
                 .Select(t => t.TagConcept)
@@ -88,20 +98,32 @@ namespace Meguri.Services {
                 return new List<TagSearchDto>();
             }
 
-            var normalized = query.Trim().ToLowerInvariant();
+            var trimmedQuery = query.Trim();
+            var normalized = trimmedQuery.ToLowerInvariant();
+            var currentLanguage = ResolveLanguageCode(null);
 
-            var tags = await _context.Tags
+            var matchedTags = await _context.Tags
+                .AsNoTracking()
                 .Include(t => t.TagConcept)
-                .Where(t => t.NormalizedText.Contains(normalized) || t.TagText.Contains(query.Trim()))
-                .Take(maxResults)
-                .Select(t => new TagSearchDto {
-                    ConceptId = t.TagConceptId,
-                    Text = t.TagText,
-                    Category = t.TagConcept.Category
-                })
+                    .ThenInclude(tc => tc.Tags)
+                .Where(t => t.NormalizedText.Contains(normalized) || t.TagText.Contains(trimmedQuery))
+                .OrderByDescending(t => t.LanguageCode == currentLanguage)
+                .ThenByDescending(t => t.IsCanonical)
+                .Take(maxResults * 3)
                 .ToListAsync();
 
-            return tags;
+            return matchedTags
+                .GroupBy(t => t.TagConceptId)
+                .Take(maxResults)
+                .Select(g => {
+                    var first = g.First();
+                    return new TagSearchDto {
+                        ConceptId = first.TagConceptId,
+                        Text = first.TagConcept.GetPrimaryTagText(first.TagText),
+                        Category = first.TagConcept.Category
+                    };
+                })
+                .ToList();
         }
     }
 }

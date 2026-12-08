@@ -16,6 +16,7 @@ namespace Meguri.Data {
 
         public DbSet<Post> Posts { get; set; } = null!;
         public DbSet<Fandom> Fandoms { get; set; } = null!;
+        public DbSet<FandomTranslation> FandomTranslations { get; set; } = null!;
         public DbSet<FandomUser> FandomUsers { get; set; } = null!;
         public DbSet<Image> Images { get; set; } = null!;
         public DbSet<Tag> Tags { get; set; } = null!;
@@ -197,6 +198,13 @@ namespace Meguri.Data {
                             j.HasKey(fu => new { fu.FandomId, fu.UserId });
                             j.ToTable("FandomUsers");
                         });
+            });
+
+            builder.Entity<FandomTranslation>(entity => {
+                entity.HasOne(ft => ft.Fandom)
+                    .WithMany(f => f.Translations)
+                    .HasForeignKey(ft => ft.FandomId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             builder.Entity<Comment>(entity => {

@@ -84,7 +84,7 @@
 			@if (Model.Post.PostTags.Any()) {
 				<div class="tag-list">
 					@foreach (var pt in Model.Post.PostTags.OrderBy(x => x.DisplayOrder)) {
-						var tagText = pt.Tag?.TagText ?? pt.TagConcept?.GetPrimaryTagTextOrNull() ?? SharedLocalizer["Tag_Title"].Value;
+						var tagText = pt.TagConcept?.GetPrimaryTagTextOrNull() ?? pt.Tag?.TagText ?? SharedLocalizer["Tag_Title"].Value;
 						<div class="tag-item">
 							<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId" class="icon-wrap">
 								<img src="~/icons/tag.svg" class="icon" />
