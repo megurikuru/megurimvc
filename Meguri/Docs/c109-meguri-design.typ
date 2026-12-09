@@ -11,9 +11,10 @@
 // B5判（JIS B5: 182mm x 257mm）設定
 #set page(
   paper: "jis-b5",
+  bleed: 3mm,
   margin: (
     top: 1.5cm,
-    bottom: 2cm,
+    bottom: 1.8cm,
     left: 1.5cm,
     right: 1.5cm,
   ),
@@ -21,29 +22,30 @@
   number-align: center,
    background: context {
     if counter(page).get().first() == 1 {
-      image("images/meguri-top.jpg", width: 100%, height: 100%, fit: "cover")
+      image("images/meguri-typst.jpg", width: 100%, height: 100%, fit: "cover")
     }
   }, 
 )
 
 // 日本語フォント・本文設定（環境に合わせてフォント名を変更してください）
 #set text(
-  font: "UD Digi Kyokasho N",
+  font: ("Noto Sans JP", "Noto Color Emoji"),
   size: 10pt,
   lang: "ja",
   region: "jp",
 )
 
 #set par(
-  leading: 0.8em,
-  spacing: 1.0em,
+  leading: 0.9em,
+  spacing: 1.8em,
   justify: true,
+  first-line-indent: 0pt,
 )
 
 // 見出しスタイル
 #set heading(numbering: none)
 #show heading: set text(
-  font: "UD Digi Kyokasho N",
+  font: ("Noto Sans JP", "Noto Color Emoji"),
 )
 #show heading.where(level: 1): it => {
   pagebreak(weak: true)
@@ -158,9 +160,7 @@ C104で頒布した『基礎編』では、同人活動に優しいSNSをつく�
 + #strong[短文投稿、動画投稿、イラスト投稿などの個別ジャンル対応ではなく、オールジャンル対応]
 + #strong[フォロワー数やいいねの数を競うことよりも、ユーザーの間の交流が主体の場]
 
-これらは、既存のSNS——主にX（旧Twitter）やPixivを使っていて、「こうだったらいいな」と感じていた部分から生まれた原則です。
-
-創作物や趣味の語りが、プラットフォーム側の急な方針変更や画一的な規制に振り回されることなく、かといって見たくない人の目にも無理やり飛び込んでいかないようにする。イラストだけ、小説だけ、短文だけ、と媒体ごとに分断されず、同じ「好き」の話題をひとつの場所でゆるやかに共有できる。そして、数字の競争ではなく、人と人との穏やかなやり取りが中心にある——それが #link("https://meguri.fans/")[meguri] の出発点でした。
+これらは、既存のSNS——主にX（旧Twitter）やPixivを使っていて、「こうだったらいいな」と感じていた部分から生まれた原則です。創作物や趣味の語りが、プラットフォーム側の急な方針変更や画一的な規制に振り回されることなく、かといって見たくない人の目にも無理やり飛び込んでいかないようにする。イラストだけ、小説だけ、短文だけ、と媒体ごとに分断されず、同じ「好き」の話題をひとつの場所でゆるやかに共有できる。そして、数字の競争ではなく、人と人との穏やかなやり取りが中心にある——それが #link("https://meguri.fans/")[meguri] の出発点でした。
 
 // [スクショ配置：　図1-1] 撮影対象: https://meguri.fans/ トップページ（PC幅 1280x800 またはスマホ幅 390x844）
 #figure(
@@ -252,7 +252,7 @@ chown -R www-data:www-data /var/www/meguri-fans
 
 systemctl start kestrel-meguri-fans.service
 ```
-
+#pagebreak()
 == 2.3 「動く土台」から「SNSとして使える場」への変化
 
 基礎編から現在までの間に、SNSとして実際に使ってもらうための機能がいくつも加わりました。細かなコードの実装はAIの力も借りながら進めていますが、#strong[「なぜその仕組みを選んだのか」] という設計の意図は私自身が決めたものです。ここでは、特に大きな変化のあった3つのポイントを紹介します。
@@ -345,7 +345,7 @@ SNSの空気感は、利用規約の文章で決まるものではありませ�
   [`Lol`], [😂], [笑える・www],
 )
 
-ここには「怒り」や「低評価（Bad）」のような強い否定的リアクションを置いていません。代わりに、`👀 見たよ` のような#strong[「感想を言葉にするほどではないけれど、ちゃんと読んだよ」]とそっと伝えられるリアクションを用意しています。書く人にとっても、読むだけの人にとっても、反応することの心理的なハードルを下げるための選択です。
+ここには「怒り」や「低評価（Bad）」のような強い否定的リアクションを置いていません。代わりに、「👀 （見たよ）」 のような#strong[「感想を言葉にするほどではないけれど、ちゃんと読んだよ」]とそっと伝えられるリアクションを用意しています。書く人にとっても、読むだけの人にとっても、反応することの心理的なハードルを下げるための選択です。
 
 また、トップページの新着投稿一覧では、リアクション数やコメント数といった数字を前面に出さないようにしています。「数字が大きい投稿ほど偉い」「バズっているものが正義」という空気をなるべく持ち込まないための工夫です。
 
@@ -492,6 +492,7 @@ meguriはまだ開発途中のサービスです。サイトのヘッダーに�
 	caption: [https://github.com/megurikuru/megurimvc],
   )
 
+#pagebreak()
 - #strong[運営者情報・お問い合わせ]
   - GitHub：　#link("https://github.com/megurikuru")[https://github.com/megurikuru]
   - X（旧Twitter）：　#link("https://twitter.com/megurikuru")[https://twitter.com/megurikuru]
@@ -504,16 +505,12 @@ meguriはまだ開発途中のサービスです。サイトのヘッダーに�
 + #strong[ログインなしで「界隈」や「タグ」を眺めてみる] \
   公開されている界隈の階層やタグ、新着投稿の空気感は、登録しなくてもそのままブラウザで見ることができます。
 + #strong[気になったら登録して、ふらっと触れてみる] \
-  興味のある界隈に「入って」みたり、投稿に `👀` や `❤️` をそっと押してみたりするだけでも大歓迎です。
+  興味のある界隈に「参加」してみたり、投稿に 👀 や ❤️ をそっと押してみたりするだけでも大歓迎です。
 + #strong[感想やアイデアを届けてみる] \
   「ここが使いやすかった」「こんな界隈があったら面白そう」「ここが気になった」といったフィードバックがありましたら、「運営」界隈での投稿をお待ちしています。
 
 あなたの「好き」が、誰かの「好き」とめぐりあう場所になりますように。
 
-#pagebreak()
-#set page(
-  numbering: none
-)
 #align(center + bottom,
   box(
     fill: white,
