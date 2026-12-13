@@ -59,7 +59,8 @@ namespace Meguri.Controllers {
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
                 .Include(p => p.Reactions)
-                .OrderByDescending(p => p.CreatedAt)
+                .OrderByDescending(p => p.IsPinned)
+                .ThenByDescending(p => p.CreatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
                 .ToListAsync();

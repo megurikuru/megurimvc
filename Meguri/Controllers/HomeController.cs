@@ -102,7 +102,7 @@ namespace Meguri.Controllers {
                 .Include(p => p.Fandom).ThenInclude(f => f.Translations)
                 .Include(p => p.PostImages)
                     .ThenInclude(pi => pi.Image)
-                .OrderByDescending(p => p.UpdatedAt)
+                .OrderByDescending(p => p.CreatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
                 .ToListAsync();

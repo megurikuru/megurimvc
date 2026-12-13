@@ -4,7 +4,7 @@
 	body {
 		grid-template-columns: minmax(0, 1fr) calc(260px + 0.5rem);
 		align-items: start;
-		max-width: 920px;
+		max-width: 980px;
 		margin: 0 auto;
 	}
 

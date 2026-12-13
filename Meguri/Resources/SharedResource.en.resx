@@ -1987,7 +1987,10 @@ If you did not request this, someone may have entered your email address by mist
     <value>Failed to load preview.</value>
   </data>
   <data name="Markdown_Hint" xml:space="preserve">
-    <value>Supports GitHub-flavored Markdown (headings, bold, strikethrough, tables, task lists, code blocks, etc.).</value>
+    <value>Supports GitHub-flavored Markdown (headings, bold, strikethrough, tables, task lists, code blocks, etc.). Select an image to enlarge it.</value>
+  </data>
+  <data name="Image_ViewerOpen" xml:space="preserve">
+    <value>Enlarge image</value>
   </data>
   <data name="Markdown_ImagePicker_Title" xml:space="preserve">
     <value>Insert image</value>

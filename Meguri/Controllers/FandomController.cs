@@ -72,7 +72,7 @@ namespace Meguri.Controllers {
             var posts = await basePostsQuery
                 .AsSplitQuery()
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
-                .OrderByDescending(p => p.UpdatedAt)
+                .OrderByDescending(p => p.CreatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
                 .ToListAsync();

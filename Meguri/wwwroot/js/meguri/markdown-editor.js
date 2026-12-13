@@ -2,6 +2,8 @@
  * GitHub互換 Markdown エディター（書式ツールバー・サーバープレビュー・自分の画像挿入ピッカー）
  */
 
+import { prepareMarkdownImages } from './image-viewer.js';
+
 function getAntiForgeryToken(rootEl) {
     const form = rootEl.closest('form');
     const tokenInput = form?.querySelector('input[name="__RequestVerificationToken"]')
@@ -209,6 +211,7 @@ function setupEditor(rootEl) {
 
             if (data && typeof data.html === 'string' && data.html.trim().length > 0) {
                 previewContainer.innerHTML = data.html;
+                prepareMarkdownImages(previewContainer);
             } else {
                 previewContainer.innerHTML = '';
                 const emptyP = document.createElement('p');

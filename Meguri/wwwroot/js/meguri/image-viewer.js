@@ -1,5 +1,5 @@
 /**
- * 投稿・メッセージ添付画像のオリジナルサイズ（最大画面サイズ）ビューアー
+ * 画像のオリジナルサイズ（最大画面サイズ）ビューアー
  */
 class ImageViewer {
     static overlayEl = null;
@@ -10,6 +10,7 @@ class ImageViewer {
     static counterEl = null;
     static images = [];
     static currentIndex = 0;
+    static returnFocusEl = null;
 
     static ensureDom() {
         if (this.overlayEl) return;
@@ -97,15 +98,17 @@ class ImageViewer {
         this.counterEl = counter;
     }
 
-    static open(images, startIndex = 0) {
+    static open(images, startIndex = 0, returnFocusEl = null) {
         if (!Array.isArray(images) || images.length === 0) return;
         this.ensureDom();
 
         this.images = images;
         this.currentIndex = Math.max(0, Math.min(startIndex, images.length - 1));
+        this.returnFocusEl = returnFocusEl;
         this.updateView();
 
         this.overlayEl.hidden = false;
+        if (returnFocusEl) this.closeBtn.focus();
     }
 
     static close() {
@@ -116,6 +119,8 @@ class ImageViewer {
         }
         this.images = [];
         this.currentIndex = 0;
+        if (this.returnFocusEl?.isConnected) this.returnFocusEl.focus();
+        this.returnFocusEl = null;
     }
 
     static isOpen() {
@@ -155,6 +160,17 @@ class ImageViewer {
     }
 }
 
+export function prepareMarkdownImages(container) {
+    container.querySelectorAll('.markdown-body img[src]').forEach((img) => {
+        if (!img.getAttribute('src').trim() || img.closest('a, button, summary, label')) return;
+
+        const label = window.MeguriI18n.openImageLabel;
+        img.setAttribute('role', 'button');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('aria-label', img.alt ? `${label}: ${img.alt}` : label);
+    });
+}
+
 function handleDocumentClick(e) {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
         return;
@@ -162,6 +178,16 @@ function handleDocumentClick(e) {
 
     const target = e.target;
     if (!target || typeof target.closest !== 'function') return;
+
+    const markdownImg = target.closest('.markdown-body img[role="button"]');
+    if (markdownImg) {
+        const body = markdownImg.closest('.markdown-body');
+        const imgs = Array.from(body.querySelectorAll('img[role="button"]'));
+        const images = imgs.map((img) => ({ src: img.getAttribute('src'), alt: img.alt || '' }));
+        e.preventDefault();
+        ImageViewer.open(images, imgs.indexOf(markdownImg), markdownImg);
+        return;
+    }
 
     const finderImg = target.closest('.finder-thumbs img');
     if (finderImg) {
@@ -207,7 +233,15 @@ function handleDocumentClick(e) {
 }
 
 function handleDocumentKeydown(e) {
-    if (!ImageViewer.isOpen()) return;
+    if (!ImageViewer.isOpen()) {
+        const target = e.target;
+        if (!e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey &&
+            (e.key === 'Enter' || e.key === ' ') && target.matches?.('.markdown-body img[role="button"]')) {
+            e.preventDefault();
+            target.click();
+        }
+        return;
+    }
 
     if (e.key === 'Escape') {
         e.preventDefault();
@@ -222,6 +256,7 @@ function handleDocumentKeydown(e) {
 }
 
 export function initImageViewer() {
+    prepareMarkdownImages(document);
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('keydown', handleDocumentKeydown);
 }

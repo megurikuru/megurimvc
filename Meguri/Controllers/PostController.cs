@@ -93,8 +93,7 @@ namespace Meguri.Controllers {
             }
 
             var posts = await query
-                .OrderByDescending(p => p.IsPinned)
-                .ThenByDescending(p => p.LastCommentedAt ?? p.CreatedAt)
+                .OrderByDescending(p => p.CreatedAt)
                 .Skip(resolvedSkip)
                 .Take(pageSize)
                 .ToListAsync();

@@ -1987,7 +1987,10 @@ meguri - 『好き』がめぐるSNS</value>
     <value>プレビューの読み込みに失敗しました。</value>
   </data>
   <data name="Markdown_Hint" xml:space="preserve">
-    <value>GitHub互換のMarkdown記法に対応しています（見出し、太字、取り消し線、テーブル、タスクリスト、コードブロック等）。</value>
+    <value>GitHub互換のMarkdown記法に対応しています（見出し、太字、取り消し線、テーブル、タスクリスト、コードブロック等）。画像を選択すると拡大表示できます。</value>
+  </data>
+  <data name="Image_ViewerOpen" xml:space="preserve">
+    <value>画像を拡大表示</value>
   </data>
   <data name="Markdown_ImagePicker_Title" xml:space="preserve">
     <value>画像を挿入</value>

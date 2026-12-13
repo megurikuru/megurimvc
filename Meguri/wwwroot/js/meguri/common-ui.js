@@ -98,6 +98,7 @@ function handleCommonUiClick(e) {
     if (clickableEl) {
         if (e.defaultPrevented) return;
         if (target.closest('a, button, input, summary, label, .finder-thumbs img')) return;
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && target.closest('.markdown-body img[role="button"]')) return;
         if (window.getSelection()?.toString()) return;
 
         const href = clickableEl.getAttribute('data-href');

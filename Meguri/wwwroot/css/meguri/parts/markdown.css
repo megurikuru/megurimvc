@@ -634,7 +634,7 @@ article .post-body-preview.markdown-body {
 		width: max-content;
 		max-width: 100%;
 		overflow-x: auto;
-		margin: 0 0 0.9rem 0;
+		margin: 0 auto 0.9rem auto;
 		border-collapse: collapse;
 	}
 
@@ -655,11 +655,20 @@ article .post-body-preview.markdown-body {
 
 	/* 画像 */
 	& img {
-		display: inline-block;
-		max-width: 100%;
+		display: block;
+		max-width: 50%;
 		height: auto;
-		margin: 0.25rem 0;
+		margin: 0.25rem auto;
 		border-radius: var(--radius-sm);
+	}
+
+	& img[role="button"] {
+		cursor: zoom-in;
+
+		&:focus-visible {
+			outline: 2px solid var(--color-link);
+			outline-offset: 2px;
+		}
 	}
 
 	/* キーボード表記・折りたたみ */
