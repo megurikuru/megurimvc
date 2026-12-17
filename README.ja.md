@@ -139,6 +139,7 @@ megurimvc/
 
 ## デプロイ・ドキュメント
 
+- **開発者・運用担当者向けガイド**: コード変更、ローカル検証、運用の手引きは[日本語版](Meguri/Docs/developer-guide.ja.md)と[英語版](Meguri/Docs/developer-guide.en.md)をご覧ください。
 - **デプロイ例**: Debian 上で Apache2 / Nginx 等のリバースプロキシ配下に Kestrel サービスとして配置する運用を想定しています。更新手順の例は [`Meguri/publish.sh`](Meguri/publish.sh) を参照してください。
 - **設計ドキュメント**: 開発背景や設計思想の詳細については [`Meguri/Docs/c109-meguri-design.md`](Meguri/Docs/c109-meguri-design.md) をご覧ください。
 - **環境構築ドキュメント**: AWS EC2 Debian 12での運用環境構築については [`Meguri/Docs/c104-meguri-setup.pdf`](Meguri/Docs/c104-meguri-setup.pdf) をご覧ください。

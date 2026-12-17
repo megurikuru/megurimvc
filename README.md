@@ -139,6 +139,7 @@ megurimvc/
 
 ## Deployment & Documentation
 
+- **Developer & Operator Guide**: The practical guide to code changes, local validation, and operations is available in [English](Meguri/Docs/developer-guide.en.md) and [Japanese](Meguri/Docs/developer-guide.ja.md).
 - **Deployment Example**: Designed to run as a Kestrel service behind a reverse proxy such as Apache2 or Nginx on Debian. See [`Meguri/publish.sh`](Meguri/publish.sh) for an example update workflow.
 - **Design Documentation**: For details on the development background and design philosophy, see [`Meguri/Docs/c109-meguri-design.md`](Meguri/Docs/c109-meguri-design.md) *(in Japanese)*.
 - **Environment Setup Documentation**: For setting up a production environment on AWS EC2 Debian 12, see [`Meguri/Docs/c104-meguri-setup.pdf`](Meguri/Docs/c104-meguri-setup.pdf) *(in Japanese)*.
