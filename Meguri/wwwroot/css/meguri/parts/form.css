@@ -210,6 +210,10 @@ input[type="radio"] {
 	color: var(--color-text-muted);
 }
 
+article .account .field-hint {
+	padding: 0;
+}
+
 .two-factor-code {
 	display: block; /* 自身：ブロック要素（横幅全域・改行） / 子：縦並びで余白を統一 */
 	margin-top: 0.5rem;

@@ -4,17 +4,14 @@
 @using Meguri.ViewModels.Account
 @using Meguri.ViewModels.Manage
 @using Meguri.Views.Manage
-@inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 @{
-	var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
 	var isPasskeyLogin = User.HasClaim(c => (c.Type == ClaimTypes.AuthenticationMethod || c.Type == "amr") && c.Value == "passkey");
 	if (!isPasskeyLogin) {
 		var currentUser = await UserManager.GetUserAsync(User);
 		if (currentUser != null
 			&& !await UserManager.HasPasswordAsync(currentUser)
-			&& (await UserManager.GetPasskeysAsync(currentUser)).Count > 0
-			&& (await UserManager.GetLoginsAsync(currentUser)).Count == 0) {
+			&& (await UserManager.GetPasskeysAsync(currentUser)).Count > 0) {
 			isPasskeyLogin = true;
 		}
 	}
@@ -30,9 +27,6 @@
 				<a asp-action="ChangePassword">@SharedLocalizer["Manage_Nav_Password"]</a>
 			}
 		</li>
-		@if (hasExternalLogins) {
-			<li><a asp-action="ExternalLogins">@SharedLocalizer["Manage_Nav_ExternalLogins"]</a></li>
-		}
 		<li><a asp-action="Passkeys">@SharedLocalizer["Manage_Nav_Passkeys"]</a></li>
 		<li>
 			@if (isPasskeyLogin) {

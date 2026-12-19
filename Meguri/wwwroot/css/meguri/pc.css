@@ -241,11 +241,11 @@
 	body[data-controller="Account" i] {
 		main {
 
-			& article p:first-of-type {
+			& article p:first-of-type:not(.field-hint) {
 				border-top: 1px solid var(--color-border);
 			}
 
-			& article p:last-of-type {
+			& article p:last-of-type:not(.field-hint) {
 				padding-bottom: 0.5rem;
 			}
 
@@ -267,7 +267,6 @@
 			padding-bottom: 0.5rem;
 		}
 
-
 		h2 + .inline-actions {
 			margin: 0;
 			padding: 0.5rem 0.5rem 0 0.5rem;
@@ -277,6 +276,12 @@
 		}
 
 		&[data-action="ResetAuthenticatorWarning"] {
+			main h2 + form {
+				border: 1px solid var(--color-border);
+			}
+		}
+
+		&[data-action="ChangePassword"] {
 			main h2 + form {
 				border: 1px solid var(--color-border);
 			}

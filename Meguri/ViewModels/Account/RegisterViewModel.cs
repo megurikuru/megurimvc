@@ -42,6 +42,10 @@ namespace Meguri.ViewModels.Account {
         public virtual IEnumerable<ValidationResult> Validate(ValidationContext validationContext) {
             var localizer = validationContext.GetService(typeof(IStringLocalizer<SharedResource>)) as IStringLocalizer<SharedResource>;
 
+            if (!UserNamePolicy.IsValid(UserName)) {
+                yield return new ValidationResult(localizer?["Validation_UserNamePolicy"] ?? "Validation_UserNamePolicy", new[] { nameof(UserName) });
+            }
+
             if (BirthYear.HasValue && BirthMonth.HasValue && BirthDay.HasValue) {
                 string invalidDateMessage = localizer?["Validation_InvalidDate"] ?? "Validation_InvalidDate";
 

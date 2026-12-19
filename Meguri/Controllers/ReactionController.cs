@@ -29,6 +29,10 @@ namespace Meguri.Controllers {
                 return Unauthorized();
             }
 
+            if (!Enum.IsDefined(typeof(ReactionType), reactionType)) {
+                return BadRequest(_localizer["Reaction_Error_InvalidReactionType"].Value);
+            }
+
             var type = (ReactionType)reactionType;
 
             var query = _context.Reactions.Where(r => r.Type == type);

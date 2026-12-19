@@ -117,6 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Validation_UserNamePolicy" xml:space="preserve"><value>半角英数字とアンダースコアを使った1〜15文字で入力してください。予約された名前は使用できません。</value></data>
   <data name="Nav_ToggleNavigation" xml:space="preserve">
     <value>ナビゲーションを切り替え</value>
   </data>
@@ -1596,6 +1597,9 @@ meguri - 『好き』がめぐるSNS</value>
   </data>
   <data name="Reaction_Error_InvalidTargetType" xml:space="preserve">
     <value>無効な対象種別です。</value>
+  </data>
+  <data name="Reaction_Error_InvalidReactionType" xml:space="preserve">
+    <value>無効なリアクション種別です。</value>
   </data>
   <data name="Validation_StringLengthMax" xml:space="preserve">
     <value>{0} は {1} 文字以下で入力してください。</value>

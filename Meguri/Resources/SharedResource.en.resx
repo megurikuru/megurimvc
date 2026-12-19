@@ -117,6 +117,7 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="Validation_UserNamePolicy" xml:space="preserve"><value>Use 1–15 ASCII letters, numbers, or underscores. Reserved names cannot be used.</value></data>
   <data name="Nav_ToggleNavigation" xml:space="preserve">
     <value>Toggle navigation</value>
   </data>
@@ -1596,6 +1597,9 @@ meguri - Where Fandom Love Circulates</value>
   </data>
   <data name="Reaction_Error_InvalidTargetType" xml:space="preserve">
     <value>Invalid target type.</value>
+  </data>
+  <data name="Reaction_Error_InvalidReactionType" xml:space="preserve">
+    <value>Invalid reaction type.</value>
   </data>
   <data name="Validation_StringLengthMax" xml:space="preserve">
     <value>The {0} must be at max {1} characters long.</value>

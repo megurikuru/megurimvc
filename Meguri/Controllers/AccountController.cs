@@ -476,6 +476,7 @@ namespace Meguri.Controllers {
             return RedirectToAction(nameof(HomeController.Index), "Home");
         }
 
+        [NonAction]
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -486,6 +487,7 @@ namespace Meguri.Controllers {
             return Challenge(properties, provider);
         }
 
+        [NonAction]
         [HttpGet]
         [AllowAnonymous]
         public async Task<IActionResult> ExternalLoginCallback(string returnUrl = null, string remoteError = null) {
@@ -521,6 +523,7 @@ namespace Meguri.Controllers {
             }
         }
 
+        [NonAction]
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]

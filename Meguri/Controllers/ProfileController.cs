@@ -7,29 +7,42 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Validation;
 using Meguri.ViewModels.Profile;
 using Meguri.ViewModels.Shared;
+using Microsoft.AspNetCore.Identity;
 
 namespace Meguri.Controllers {
     public class ProfileController : Controller {
         private readonly ApplicationDbContext _context;
+        private readonly ILookupNormalizer _normalizer;
 
-        public ProfileController(ApplicationDbContext context) {
+        public ProfileController(ApplicationDbContext context, ILookupNormalizer normalizer) {
             _context = context;
+            _normalizer = normalizer;
         }
 
-        // GET: /Profile/Details/{userName}
+        // GET: /Profile/{userName} or /Profile/Details/{userName}
         public async Task<IActionResult> Details(string? id, int? skip) {
             if (string.IsNullOrEmpty(id)) return NotFound();
             const int pageSize = 10;
 
-            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserName == id && !u.IsWithdrawn);
+            var normalizedName = _normalizer.NormalizeName(id);
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.NormalizedUserName == normalizedName && !u.IsWithdrawn);
             if (user == null) return NotFound();
 
             var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var isAuthenticated = User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(viewerId);
             var isOwner = isAuthenticated && viewerId == user.Id;
             if (!user.IsProfilePublic && !isAuthenticated) return NotFound();
+
+            if (UserNamePolicy.IsValid(user.UserName)) {
+                var canonicalPath = Url.RouteUrl("profile", new { id = user.UserName })
+                    ?? throw new InvalidOperationException("Could not generate the profile URL.");
+                if (!string.Equals(Request.PathBase + Request.Path, canonicalPath, StringComparison.Ordinal)) {
+                    return LocalRedirect(canonicalPath + Request.QueryString);
+                }
+            }
 
             var query = _context.Posts.AsNoTracking().Where(p => p.UserId == user.Id);
             if (!isOwner) {

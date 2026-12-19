@@ -35,7 +35,8 @@
 
 		<div>
 			<label asp-for="UserName">@SharedLocalizer["Account_Field_UserName"]</label>
-			<input asp-for="UserName" class="form-control" />
+			<input asp-for="UserName" class="form-control" maxlength="15" aria-describedby="usernameHint" />
+			<p id="usernameHint" class="field-hint">@SharedLocalizer["Validation_UserNamePolicy"]</p>
 			<span asp-validation-for="UserName"></span>
 		</div>
 		<div>

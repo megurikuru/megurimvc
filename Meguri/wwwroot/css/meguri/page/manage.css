@@ -46,7 +46,6 @@ body[data-controller="Manage" i] {
 		}
 	}
 
-
 	&[data-action="TwoFactorAuthentication"] {
 		main article h2 + .account {
 			border-top: 1px solid var(--color-border);

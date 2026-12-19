@@ -309,6 +309,12 @@ app.UseAuthorization();
 // {action=Index}: デフォルトアクションはIndex
 // {id?}: idパラメータは省略可能
 app.MapControllerRoute(
+    name: "profile",
+    pattern: "Profile/{id}",
+    defaults: new { controller = "Profile", action = "Details" },
+    constraints: new { id = new Meguri.Validation.ProfileUserNameRouteConstraint() });
+
+app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 

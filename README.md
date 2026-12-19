@@ -40,7 +40,9 @@ Built on .NET 10 / ASP.NET Core MVC, it is designed with a focus on simplicity�
   - File header validation and automatic WebP conversion/compression via `SkiaSharp` (targeting ~250 KB).
   - Binary storage on Cloudflare R2, served through the application (`/Image/File/{id}`) with zoning enforcement and cache control.
 - **Custom Authentication & Security**
-  - Authentication powered by ASP.NET Core Identity (passkeys recommended, 12–128 character passphrase-oriented password policy, and authenticator-app 2FA).
+  - Authentication powered by ASP.NET Core Identity (passkeys recommended, 12–128 character passphrase-oriented password policy, and authenticator-app 2FA). External login is disabled.
+  - Usernames contain 1–15 ASCII letters, digits, or underscores; profile route names are reserved. Profiles use `/Profile/{username}`; `/Profile/Details/{username}` remains supported. A username change does not preserve the old URL, which may point to another user if the name is reused.
+  - Before adding a `Profile` route, review the reserved names in `UserNamePolicy` and check its effect on existing usernames and URLs.
   - Bot protection with Cloudflare Turnstile, endpoint-specific rate limiting (general access, password login, passkey authentication), and account enumeration mitigation.
 - **Multilingual Support**
   - Japanese / English UI language switching via `.resx` resource files.

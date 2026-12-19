@@ -11,7 +11,8 @@
 	<div asp-validation-summary="All"></div>
 	<div>
 		<label asp-for="Username">@SharedLocalizer["Manage_Profile_Username"]</label>
-		<input asp-for="Username" class="form-control" />
+		<input asp-for="Username" class="form-control" aria-describedby="usernameHint" />
+		<p id="usernameHint" class="field-hint">@SharedLocalizer["Validation_UserNamePolicy"]</p>
 		<span asp-validation-for="Username"></span>
 	</div>
 	<div>

@@ -19,6 +19,7 @@ using Meguri.Data;
 using Meguri.Models;
 using Meguri.ViewModels.Manage;
 using Meguri.Services;
+using Meguri.Validation;
 
 namespace Meguri.Controllers {
     [Authorize]
@@ -137,8 +138,7 @@ namespace Meguri.Controllers {
             }
             var passkeys = await _userManager.GetPasskeysAsync(user);
             var hasPassword = await _userManager.HasPasswordAsync(user);
-            var logins = await _userManager.GetLoginsAsync(user);
-            if (!hasPassword && passkeys.Count <= 1 && logins.Count == 0) {
+            if (!hasPassword && passkeys.Count <= 1) {
                 StatusMessage = _localizer["Manage_Passkeys_CannotRemoveLastAuthMethod"].Value;
                 return RedirectToAction(nameof(Passkeys));
             }
@@ -222,6 +222,10 @@ namespace Meguri.Controllers {
             model.IsEmailConfirmed = user.EmailConfirmed;
             model.DateOfBirth = user.DateOfBirth;
 
+            if (model.Username != user.UserName && !UserNamePolicy.IsValid(model.Username)) {
+                ModelState.AddModelError(nameof(model.Username), _localizer["Validation_UserNamePolicy"]);
+            }
+
             var newEmail = model.Email?.Trim();
             bool isEmailChangeRequested = !string.IsNullOrEmpty(newEmail)
                 && !string.Equals(newEmail, user.Email, StringComparison.OrdinalIgnoreCase);
@@ -265,7 +269,12 @@ namespace Meguri.Controllers {
                 isChanged = true;
                 var setUserNameResult = await _userManager.SetUserNameAsync(user, model.Username);
                 if (!setUserNameResult.Succeeded) {
-                    throw new ApplicationException($"Unexpected error occurred setting username for user with ID '{user.Id}'.");
+                    foreach (var error in setUserNameResult.Errors) {
+                        ModelState.AddModelError(nameof(model.Username), error.Description);
+                    }
+                    model.ExternalUrls ??= new List<string?>();
+                    while (model.ExternalUrls.Count < 5) model.ExternalUrls.Add(null);
+                    return View(model);
                 }
             }
 
@@ -460,6 +469,7 @@ namespace Meguri.Controllers {
             return RedirectToAction(nameof(SetPassword));
         }
 
+        [NonAction]
         [HttpGet]
         public async Task<IActionResult> ExternalLogins() {
             var user = await _userManager.GetUserAsync(User);
@@ -477,6 +487,7 @@ namespace Meguri.Controllers {
             return View(model);
         }
 
+        [NonAction]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> LinkLogin(string provider) {
@@ -489,6 +500,7 @@ namespace Meguri.Controllers {
             return new ChallengeResult(provider, properties);
         }
 
+        [NonAction]
         [HttpGet]
         public async Task<IActionResult> LinkLoginCallback() {
             var user = await _userManager.GetUserAsync(User);
@@ -513,6 +525,7 @@ namespace Meguri.Controllers {
             return RedirectToAction(nameof(ExternalLogins));
         }
 
+        [NonAction]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> RemoveLogin(RemoveLoginViewModel model) {
