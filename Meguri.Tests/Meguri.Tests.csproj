@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Meguri\Meguri.csproj" />
+    <ProjectReference Include="..\Meguri.SitemapGenerator\Meguri.SitemapGenerator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

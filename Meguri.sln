@@ -14,6 +14,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ソリューション項目
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meguri.Tests", "Meguri.Tests\Meguri.Tests.csproj", "{5D02ED2B-62D7-4335-8BD0-165C99122EBD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Meguri.SitemapGenerator", "Meguri.SitemapGenerator\Meguri.SitemapGenerator.csproj", "{3B66760B-17E6-1798-0313-029F38103B90}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -48,6 +50,18 @@ Global
 		{5D02ED2B-62D7-4335-8BD0-165C99122EBD}.Release|x64.Build.0 = Release|Any CPU
 		{5D02ED2B-62D7-4335-8BD0-165C99122EBD}.Release|x86.ActiveCfg = Release|Any CPU
 		{5D02ED2B-62D7-4335-8BD0-165C99122EBD}.Release|x86.Build.0 = Release|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Debug|x64.Build.0 = Debug|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Debug|x86.Build.0 = Debug|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Release|x64.ActiveCfg = Release|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Release|x64.Build.0 = Release|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Release|x86.ActiveCfg = Release|Any CPU
+		{3B66760B-17E6-1798-0313-029F38103B90}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

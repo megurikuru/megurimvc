@@ -167,7 +167,15 @@ Manage production connection strings and R2, SMTP, and Turnstile secrets using t
 
 [`Meguri/publish.sh`](../publish.sh) is an **environment-specific example** that stops a systemd service, runs `dotnet publish`, deletes and copies the existing deployment directory, and starts the service again. It contains fixed service names and absolute paths and deletes the deployment directory; do not run it in production as-is. Before using it, have the responsible staff verify the target environment, paths, service name, permissions, backups, and recovery procedure, and align it with the approved release process.
 
-The sitemap and robots.txt are served as static files. Generate the sitemap manually rather than on each request by running `bash Meguri/generate-sitemap.sh` in an environment with `psql`, `python3`, and `Meguri/appsettings.json`. The script reads database connection details from `ConnectionStrings:DefaultConnection`; the password is written only to a temporary permission-restricted pgpass file that is removed when generation finishes. Set `APPSETTINGS_FILE` to use another settings file. `SITE_BASE_URL` defaults to `https://meguri.fans`. The script atomically replaces `Meguri/wwwroot/sitemap.xml`; regenerate it after public content changes and include it in the publish output. Update the Sitemap URL in `Meguri/wwwroot/robots.txt` if the domain changes. Generation stops if the sitemap would exceed the 50,000 URL limit.
+The sitemap and robots.txt are served as static files. Rather than generating the sitemap per request, publish `Meguri.SitemapGenerator` as a standalone single-file CLI (`meguri-sitemap`) and run it manually or on a schedule. For Debian (`linux-x64`; use `-r linux-arm64` for ARM64, or `--self-contained false` if the .NET 10 runtime is already installed):
+
+```sh
+dotnet publish Meguri.SitemapGenerator -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o /usr/local/lib/meguri-sitemap
+ln -sf /usr/local/lib/meguri-sitemap/meguri-sitemap /usr/local/bin/meguri-sitemap
+meguri-sitemap --appsettings /var/www/meguri-fans/appsettings.json --output /var/www/meguri-fans/wwwroot/sitemap.xml --base-url https://meguri.fans
+```
+
+`meguri-sitemap` reads `ConnectionStrings:DefaultConnection` (supporting JSON comments), writes to a temporary file in the target directory, and atomically replaces `sitemap.xml`. Options can be passed via `--appsettings` / `--output` / `--base-url` or environment variables `APPSETTINGS_FILE` / `SITEMAP_OUTPUT` / `SITE_BASE_URL`. By default it looks for `appsettings.json` in the current directory or next to the executable, writes `<appsettings dir>/wwwroot/sitemap.xml`, and uses `https://meguri.fans`. Update the Sitemap URL in `Meguri/wwwroot/robots.txt` if the domain changes. Generation stops if the sitemap would exceed the 50,000 URL limit.
 
 Database schema changes are an operational task separate from copying application files. Review the migration and compatibility, confirm backups and recoverability, and agree on timing before applying it using the approved procedure for each environment. For backup and recovery steps not covered by the C104 document or script, follow the official infrastructure runbook.
 
