@@ -80,7 +80,8 @@ megurimvc/
     ├── Data/                   # DbContext, 初期データ投入 (DbInitializer, TestDataSeeder)
     ├── Migrations/             # EF Core マイグレーション
     ├── Views/                  # Razor ビュー・パーシャルビュー
-    ├── wwwroot/                # 静的ファイル（素の CSS / JS / SVG アイコン）
+    ├── wwwroot/                # 静的ファイル（CSS / JS / SVG / robots.txt / sitemap.xml）
+    ├── generate-sitemap.sh     # 公開URLから静的 sitemap.xml を生成
     ├── Docs/                   # 設計思想ドキュメント等（C104 / C109）
     ├── appsettings.json.sample # 設定ファイルのサンプル
     └── publish.sh              # 本番環境（systemd + Kestrel）向けデプロイスクリプト例
@@ -120,6 +121,8 @@ megurimvc/
    - `Identity`: パスワード要件・ロックアウト設定（サンプルに含まれています）
    - `R2Storage`: 画像アップロードを試す場合は Cloudflare R2 の認証情報を設定
    - `Turnstile:Enabled`: ローカル検証で不要な場合は `false`
+
+   公開中の投稿・プロフィールを反映したサイトマップは、`appsettings.json` の `ConnectionStrings:DefaultConnection` を使い、`bash Meguri/generate-sitemap.sh` で生成します。出力先は `Meguri/wwwroot/sitemap.xml` です。別の設定ファイルを使う場合は `APPSETTINGS_FILE`、サイトのURLを変更する場合は `SITE_BASE_URL` を指定してください。生成後にアプリを publish すると静的ファイルとして配信されます。
 
 3. **データベースマイグレーションの適用**
 

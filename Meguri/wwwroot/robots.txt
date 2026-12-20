@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /Account/
+Disallow: /Manage/
+Disallow: /Message/
+Disallow: /Post/Create
+Disallow: /Post/Edit
+Disallow: /Post/Delete
+Disallow: /Post/PreviewMarkdown
+
+Sitemap: https://meguri.fans/sitemap.xml
