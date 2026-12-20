@@ -167,15 +167,7 @@ Pull Request には目的、変更内容、DBマイグレーションの有無�
 
 [`Meguri/publish.sh`](../publish.sh) は systemd サービス停止、`dotnet publish`、既存配置先の削除とコピー、サービス再開を行う**環境依存の例**です。サービス名や絶対パスが固定され、配置先を削除するため、そのまま本番で実行しないでください。実行前に対象環境、パス、サービス名、権限、バックアップ、復旧手順を担当者が確認し、承認されたリリース手順に合わせます。
 
-サイトマップと robots.txt は静的ファイルとして配信します。サイトマップはリクエストごとに生成せず、`Meguri.SitemapGenerator` を単一ファイルの単独コマンド `meguri-sitemap` として公開し、手動または定期ジョブで生成します。Debian（`linux-x64` の場合）向けには次のように公開できます（ARM64 の場合は `-r linux-arm64`、.NET 10 ランタイム導入済み環境で軽量化する場合は `--self-contained false` に変更できます）。
-
-```sh
-dotnet publish Meguri.SitemapGenerator -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o /usr/local/lib/meguri-sitemap
-ln -sf /usr/local/lib/meguri-sitemap/meguri-sitemap /usr/local/bin/meguri-sitemap
-meguri-sitemap --appsettings /var/www/meguri-fans/appsettings.json --output /var/www/meguri-fans/wwwroot/sitemap.xml --base-url https://meguri.fans
-```
-
-`meguri-sitemap` は `ConnectionStrings:DefaultConnection`（コメント付き JSON 対応）を読み取り、同一ディレクトリ内の一時ファイルへ書き出してから原子的に `sitemap.xml` を置き換えます。引数（`--appsettings` / `--output` / `--base-url`）のほか、環境変数（`APPSETTINGS_FILE` / `SITEMAP_OUTPUT` / `SITE_BASE_URL`）でも指定でき、既定値はカレントディレクトリまたは実行ファイル隣の `appsettings.json`、その配下の `wwwroot/sitemap.xml`、`https://meguri.fans` です。ドメインを変える場合は `Meguri/wwwroot/robots.txt` の Sitemap URL も更新してください。1ファイルのURL上限 50,000 件を超える場合は生成を中止します。
+サイトマップと robots.txt は静的ファイルとして配信します。サイトマップ（`wwwroot/sitemap.xml`）はリクエストごとに生成せず、`appsettings.json` の `Sitemap:GenerateOnStartup` を `true`（既定値 `false`）に設定した場合に、Web アプリケーション起動時（`DbInitializer.InitializeAsync` の直後）に `Meguri/Services/SitemapGenerator.cs` が DB から公開投稿・公開プロフィールを取得し、同一ディレクトリ内の一時ファイル経由で原子的に置き換えます。ベースURLは `Site:BaseUrl`（未設定時は `https://meguri.fans`）を使用します。ドメインを変える場合は `Site:BaseUrl` と `Meguri/wwwroot/robots.txt` の Sitemap URL を更新してください。1ファイルのURL上限 50,000 件を超える場合や書き込み失敗時はエラーをログに記録し、アプリ起動自体は継続します。
 
 DBスキーマ変更はアプリのファイル配置とは別の運用作業です。マイグレーション内容と互換性を確認し、DBバックアップと復旧可能性、適用タイミングを確かめたうえで、環境ごとの承認済み手順で適用してください。C104 資料やスクリプトがカバーしていないバックアップ・復旧手順は、インフラの正式なランブックに従います。
 

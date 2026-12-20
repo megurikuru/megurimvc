@@ -1,41 +1,21 @@
+using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
-using Meguri.SitemapGenerator;
-using Meguri.Validation;
+using Meguri.Data;
+using Meguri.Models;
+using Meguri.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace Meguri.Tests {
     public class SitemapGeneratorTests {
-        [Fact]
-        public void ReadConnectionStringFromJson_HandlesCommentsTrailingCommasAndBom() {
-            var json = """
-                {
-                  // line comment
-                  /* block comment */
-                  "ConnectionStrings": {
-                    "DefaultConnection": "Server=db.example.test;Port=5432;Database=meguri;Username=app;Password=secret;",
-                  },
-                }
-                """;
-            var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(json)).ToArray();
-
-            var connectionString = SitemapCli.ReadConnectionStringFromJson(bytes);
-
-            Assert.Equal("Server=db.example.test;Port=5432;Database=meguri;Username=app;Password=secret;", connectionString);
-        }
-
-        [Fact]
-        public void ReadConnectionStringFromJson_ThrowsWhenMissing() {
-            var bytes = Encoding.UTF8.GetBytes("""{ "ConnectionStrings": {} }""");
-
-            Assert.Throws<SitemapCliException>(() => SitemapCli.ReadConnectionStringFromJson(bytes));
-        }
+        private static readonly XNamespace SitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
         [Theory]
         [InlineData("https://meguri.fans", "https://meguri.fans/")]
         [InlineData("https://meguri.fans/", "https://meguri.fans/")]
         [InlineData("http://localhost:5000", "http://localhost:5000/")]
         public void NormalizeBaseUri_AcceptsValidOrigins(string input, string expected) {
-            Assert.Equal(expected, SitemapCli.NormalizeBaseUri(input).AbsoluteUri);
+            Assert.Equal(expected, SitemapGenerator.NormalizeBaseUri(input).AbsoluteUri);
         }
 
         [Theory]
@@ -46,28 +26,7 @@ namespace Meguri.Tests {
         [InlineData("https://meguri.fans#frag")]
         [InlineData("not-a-url")]
         public void NormalizeBaseUri_RejectsInvalidOrigins(string input) {
-            Assert.Throws<SitemapCliException>(() => SitemapCli.NormalizeBaseUri(input));
-        }
-
-        [Theory]
-        [InlineData(null)]
-        [InlineData("")]
-        [InlineData("a")]
-        [InlineData("Alice_012")]
-        [InlineData("123456789012345")]
-        [InlineData("1234567890123456")]
-        [InlineData("details")]
-        [InlineData("DETAILS")]
-        [InlineData("index")]
-        [InlineData("edit")]
-        [InlineData("settings")]
-        [InlineData("search")]
-        [InlineData("follow")]
-        [InlineData("a-b")]
-        [InlineData("a.b")]
-        [InlineData("あ")]
-        public void IsValidProfileUserName_MatchesUserNamePolicy(string? name) {
-            Assert.Equal(UserNamePolicy.IsValid(name), SitemapCli.IsValidProfileUserName(name));
+            Assert.Throws<ArgumentException>(() => SitemapGenerator.NormalizeBaseUri(input));
         }
 
         [Fact]
@@ -78,11 +37,10 @@ namespace Meguri.Tests {
             };
             var profiles = new[] { "zeta", "Alice", "details", "invalid-name", "Alice" };
 
-            var (document, count) = SitemapCli.BuildSitemapXml(new Uri("https://example.test/"), posts, profiles);
+            var (document, count) = SitemapGenerator.BuildSitemapXml(new Uri("https://example.test/"), posts, profiles);
 
             Assert.Equal(5, count);
-            XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
-            var urls = document.Root!.Elements(ns + "url").ToList();
+            var urls = document.Root!.Elements(SitemapNamespace + "url").ToList();
             Assert.Equal(
                 [
                     "https://example.test/",
@@ -91,64 +49,61 @@ namespace Meguri.Tests {
                     "https://example.test/Profile/Alice",
                     "https://example.test/Profile/zeta"
                 ],
-                urls.Select(u => u.Element(ns + "loc")!.Value).ToArray());
-            Assert.Null(urls[0].Element(ns + "lastmod"));
-            Assert.Equal("2026-11-15", urls[1].Element(ns + "lastmod")!.Value);
-            Assert.Equal("2026-12-01", urls[2].Element(ns + "lastmod")!.Value);
-            Assert.Null(urls[3].Element(ns + "lastmod"));
+                urls.Select(u => u.Element(SitemapNamespace + "loc")!.Value).ToArray());
+            Assert.Null(urls[0].Element(SitemapNamespace + "lastmod"));
+            Assert.Equal("2026-11-15", urls[1].Element(SitemapNamespace + "lastmod")!.Value);
+            Assert.Equal("2026-12-01", urls[2].Element(SitemapNamespace + "lastmod")!.Value);
+            Assert.Null(urls[3].Element(SitemapNamespace + "lastmod"));
         }
 
         [Fact]
         public void BuildSitemapXml_RejectsExceedingMaxUrls() {
-            var posts = Enumerable.Range(1, SitemapCli.MaxUrls)
+            var posts = Enumerable.Range(1, SitemapGenerator.MaxUrls)
                 .Select(id => new SitemapPostEntry(id, new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc)));
 
-            Assert.Throws<SitemapCliException>(() =>
-                SitemapCli.BuildSitemapXml(new Uri("https://example.test/"), posts, []));
+            Assert.Throws<InvalidOperationException>(() =>
+                SitemapGenerator.BuildSitemapXml(new Uri("https://example.test/"), posts, []));
         }
 
         [Fact]
-        public void ParseArguments_SupportsFlagsAndEnvironmentFallbacks() {
-            var env = new Dictionary<string, string?> {
-                ["APPSETTINGS_FILE"] = "/etc/meguri/appsettings.json",
-                ["SITEMAP_OUTPUT"] = "/var/www/meguri/wwwroot/sitemap.xml",
-                ["SITE_BASE_URL"] = "https://env.example.test"
-            };
-
-            var fromEnv = SitemapCli.ParseArguments([], key => env.GetValueOrDefault(key));
-            Assert.EndsWith(Path.Combine("meguri", "appsettings.json"), fromEnv.AppSettingsPath);
-            Assert.EndsWith(Path.Combine("wwwroot", "sitemap.xml"), fromEnv.OutputPath);
-            Assert.Equal("https://env.example.test/", fromEnv.BaseUri.AbsoluteUri);
-
-            var fromArgs = SitemapCli.ParseArguments(
-                ["--appsettings=/tmp/a.json", "-o", "/tmp/out.xml", "--base-url", "https://cli.example.test"],
-                key => env.GetValueOrDefault(key));
-            Assert.EndsWith("a.json", fromArgs.AppSettingsPath);
-            Assert.EndsWith("out.xml", fromArgs.OutputPath);
-            Assert.Equal("https://cli.example.test/", fromArgs.BaseUri.AbsoluteUri);
-        }
-
-        [Fact]
-        public async Task WriteAtomicallyAsync_WritesUtf8WithoutBomAndReplacesExistingFile() {
+        public async Task GenerateAsync_WritesOnlyPublicUnrestrictedPostsAndValidPublicProfiles() {
             var tempDir = Path.Combine(Path.GetTempPath(), $"meguri-sitemap-test-{Guid.NewGuid():N}");
             try {
-                var outputPath = Path.Combine(tempDir, "nested", "sitemap.xml");
-                var (doc1, _) = SitemapCli.BuildSitemapXml(new Uri("https://example.test/"), [], []);
-                var (doc2, _) = SitemapCli.BuildSitemapXml(
-                    new Uri("https://example.test/"),
-                    [new SitemapPostEntry(1, new DateTime(2026, 12, 2, 0, 0, 0, DateTimeKind.Utc))],
-                    []);
+                await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
+                    .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+                db.Users.AddRange(
+                    new ApplicationUser { Id = "u1", UserName = "PublicUser", IsProfilePublic = true },
+                    new ApplicationUser { Id = "u2", UserName = "PrivateUser", IsProfilePublic = false },
+                    new ApplicationUser { Id = "u3", UserName = "Withdrawn", IsProfilePublic = true, IsWithdrawn = true },
+                    new ApplicationUser { Id = "u4", UserName = "details", IsProfilePublic = true },
+                    new ApplicationUser { Id = "u5", UserName = "bad-name", IsProfilePublic = true });
+                db.Posts.AddRange(
+                    new Post { Id = 1, UserId = "u1", IsPublic = true },
+                    new Post { Id = 2, UserId = "u1", IsPublic = false },
+                    new Post { Id = 3, UserId = "u1", IsPublic = true, IsSexual = true },
+                    new Post { Id = 4, UserId = "u1", IsPublic = true, IsViolence = true });
+                await db.SaveChangesAsync();
 
-                await SitemapCli.WriteAtomicallyAsync(outputPath, doc1);
-                await SitemapCli.WriteAtomicallyAsync(outputPath, doc2);
+                var outputPath = Path.Combine(tempDir, "wwwroot", "sitemap.xml");
+                var count = await SitemapGenerator.GenerateAsync(db, outputPath, "https://example.test");
 
+                Assert.Equal(3, count);
                 var bytes = await File.ReadAllBytesAsync(outputPath);
                 Assert.False(bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF);
                 var parsed = XDocument.Parse(Encoding.UTF8.GetString(bytes));
-                XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
-                Assert.Contains(
-                    parsed.Root!.Elements(ns + "url").Select(u => u.Element(ns + "loc")!.Value),
-                    loc => loc == "https://example.test/Post/Details/1");
+                var urls = parsed.Root!.Elements(SitemapNamespace + "url").ToList();
+                Assert.Equal(
+                    [
+                        "https://example.test/",
+                        "https://example.test/Post/Details/1",
+                        "https://example.test/Profile/PublicUser"
+                    ],
+                    urls.Select(u => u.Element(SitemapNamespace + "loc")!.Value).ToArray());
+
+                var savedUpdatedAt = db.Posts.Single(p => p.Id == 1).UpdatedAt;
+                Assert.Equal(
+                    savedUpdatedAt.ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                    urls[1].Element(SitemapNamespace + "lastmod")!.Value);
                 Assert.Single(Directory.GetFiles(Path.GetDirectoryName(outputPath)!));
             } finally {
                 if (Directory.Exists(tempDir)) {
@@ -158,15 +113,24 @@ namespace Meguri.Tests {
         }
 
         [Fact]
-        public async Task RunAsync_HelpExitsZeroAndPrintsUsage() {
-            using var stdout = new StringWriter();
-            using var stderr = new StringWriter();
+        public async Task GenerateAsync_DefaultsBaseUrlWhenOmitted() {
+            var tempDir = Path.Combine(Path.GetTempPath(), $"meguri-sitemap-test-{Guid.NewGuid():N}");
+            try {
+                await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
+                    .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+                var outputPath = Path.Combine(tempDir, "sitemap.xml");
 
-            var exitCode = await SitemapCli.RunAsync(["--help"], stdout, stderr);
+                var count = await SitemapGenerator.GenerateAsync(db, outputPath, baseUrl: null);
 
-            Assert.Equal(0, exitCode);
-            Assert.Contains("Usage: meguri-sitemap", stdout.ToString());
-            Assert.Empty(stderr.ToString());
+                Assert.Equal(1, count);
+                var parsed = XDocument.Load(outputPath);
+                var loc = parsed.Root!.Element(SitemapNamespace + "url")!.Element(SitemapNamespace + "loc")!.Value;
+                Assert.Equal("https://meguri.fans/", loc);
+            } finally {
+                if (Directory.Exists(tempDir)) {
+                    Directory.Delete(tempDir, recursive: true);
+                }
+            }
         }
     }
 }

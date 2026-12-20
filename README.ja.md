@@ -70,12 +70,11 @@
 ```text
 megurimvc/
 ├── Meguri.sln                  # ソリューションファイル
-├── Meguri.SitemapGenerator/    # 公開URLから静的 sitemap.xml を生成する CLI (meguri-sitemap)
 └── Meguri/
     ├── Controllers/            # 各機能・画面のコントローラー
     ├── Models/                 # エンティティモデル（User, Fandom, Post, Comment, TagConcept 等）
     ├── ViewModels/             # 画面入力・表示用 ViewModel
-    ├── Services/               # 画像処理, R2 連携, Markdown 変換, タグ処理, メール, Turnstile
+    ├── Services/               # 画像処理, R2 連携, Markdown 変換, タグ処理, メール, Turnstile, Sitemap 生成
     ├── Validation/             # パスワード関連のカスタムバリデーター
     ├── Resources/              # 日本語・英語リソースファイル (.resx)
     ├── Data/                   # DbContext, 初期データ投入 (DbInitializer, TestDataSeeder)
@@ -122,12 +121,7 @@ megurimvc/
    - `R2Storage`: 画像アップロードを試す場合は Cloudflare R2 の認証情報を設定
    - `Turnstile:Enabled`: ローカル検証で不要な場合は `false`
 
-   公開中の投稿・プロフィールを反映したサイトマップは、`Meguri.SitemapGenerator` を Debian 向け単独コマンド（`meguri-sitemap`）としてビルドし、`appsettings.json` の `ConnectionStrings:DefaultConnection` を使って生成します。出力先の既定値は `appsettings.json` と同じ階層の `wwwroot/sitemap.xml` です。
-
-   ```sh
-   dotnet publish Meguri.SitemapGenerator -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o ./publish-sitemap
-   ./publish-sitemap/meguri-sitemap --appsettings Meguri/appsettings.json --output Meguri/wwwroot/sitemap.xml --base-url https://meguri.fans
-   ```
+   公開中の投稿・プロフィールを反映した `wwwroot/sitemap.xml` は、`Sitemap:GenerateOnStartup` を `true`（既定値 `false`）に設定した場合に、Web アプリケーション起動時に `Meguri/Services/SitemapGenerator.cs` によって自動生成されます（ベースURLは `Site:BaseUrl`、未設定時は `https://meguri.fans`）。
 
 3. **データベースマイグレーションの適用**
 

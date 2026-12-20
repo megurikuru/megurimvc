@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Globalization;
 using System.Net;
@@ -330,6 +331,18 @@ using (var scope = app.Services.CreateScope()) {
         app.Configuration,
         scope.ServiceProvider.GetService<Meguri.Services.IR2StorageService>(),
         app.Environment.ContentRootPath);
+
+    if (app.Configuration.GetValue<bool>("Sitemap:GenerateOnStartup")) {
+        var sitemapLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SitemapGenerator");
+        try {
+            var webRootPath = app.Environment.WebRootPath ?? System.IO.Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+            var sitemapPath = System.IO.Path.Combine(webRootPath, "sitemap.xml");
+            var urlCount = await SitemapGenerator.GenerateAsync(dbContext, sitemapPath, app.Configuration["Site:BaseUrl"]);
+            sitemapLogger.LogInformation("Generated {SitemapPath} ({UrlCount} URLs).", sitemapPath, urlCount);
+        } catch (Exception ex) {
+            sitemapLogger.LogError(ex, "Failed to generate sitemap.xml on startup.");
+        }
+    }
 }
 
 // アプリケーションを起動し、HTTPリクエストの待ち受けを開始
