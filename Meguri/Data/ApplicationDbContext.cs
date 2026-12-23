@@ -33,6 +33,7 @@ namespace Meguri.Data {
         public DbSet<Message> Messages { get; set; } = null!;
         public DbSet<MessageImage> MessageImages { get; set; } = null!;
         public DbSet<Reaction> Reactions { get; set; } = null!;
+        public DbSet<BackupRequest> BackupRequests { get; set; } = null!;
 
         public override int SaveChanges() {
             ApplyAuditFields();
@@ -345,6 +346,20 @@ namespace Meguri.Data {
                     .OnDelete(DeleteBehavior.SetNull);
 
                 entity.HasIndex(u => u.IsProfilePublic);
+            });
+
+            builder.Entity<BackupRequest>(entity => {
+                entity.HasOne(b => b.User)
+                    .WithMany()
+                    .HasForeignKey(b => b.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(b => new { b.UserId, b.RequestedAt });
+                entity.HasIndex(b => new { b.Status, b.RequestedAt });
+                entity.HasIndex(b => b.UserId)
+                    .IsUnique()
+                    .HasFilter("\"Status\" IN (0, 1)")
+                    .HasDatabaseName("IX_BackupRequests_UserId_Active");
             });
 
             // Fandomマスターの初期シードデータ

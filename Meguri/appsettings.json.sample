@@ -140,6 +140,29 @@
       "127.0.0.1",
       ""
     ]
+  },
+  // ユーザー向けバックアップ設定
+  "Backup": {
+    // true の場合、ユーザー向けバックアップ機能とバックグラウンドワーカーを有効にします
+    "Enabled": true,
+    // 再リクエスト可能になるまでの待機日数
+    "CooldownDays": 7,
+    // 生成したZIPファイルのR2上での保存日数（R2のObject Lifecycle Rulesは+1日程度での削除を推奨）
+    "RetentionDays": 7,
+    // ダウンロード用署名付きURLの有効期限（分）
+    "PresignedUrlExpiryMinutes": 15,
+    // ZIPファイルの上限サイズ（バイト）。既定は 100MB（超過時は新しいデータを優先し古いものを除外）
+    "MaxArchiveSizeBytes": 104857600,
+    // バックグラウンドワーカーのポーリング間隔（秒）
+    "PollIntervalSeconds": 15,
+    // 失敗時の最大リトライ回数
+    "MaxRetryCount": 2,
+    // 1ジョブあたりのタイムアウト時間（分）
+    "JobTimeoutMinutes": 30
+    // 完了メールに記載する管理ページのベースURL（省略時は Site:BaseUrl または既定値を使用）
+    // ,"BaseUrl": "https://example.com"
+    // ZIP生成時に使う一時ディレクトリ（省略時はOSの既定の一時ディレクトリを使用）
+    // ,"TempDirectory": ""
   }
 }
 

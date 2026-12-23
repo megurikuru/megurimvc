@@ -63,4 +63,32 @@ body[data-controller="Manage" i] {
 			border-top: 1px solid var(--color-border);
 		}
 	}
+
+	&[data-action="Backup"] {
+		article {
+			padding: 0;
+			gap: 0;
+
+			& form {
+				padding: 0.5rem 0.5rem 0 0.5rem;
+			}
+
+			& form button {
+				margin: 0;
+			}
+		}
+
+		article.backup-file {
+			margin-top: 0.5rem;
+			border-top: 1px solid var(--color-border);
+
+			& dl {
+				padding: 0 0.5rem;
+			}
+		}
+
+		main h2 + article {
+			border-top: 1px solid var(--color-border);
+		}
+	}
 }

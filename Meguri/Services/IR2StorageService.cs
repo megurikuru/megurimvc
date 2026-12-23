@@ -26,6 +26,24 @@ namespace Meguri.Services {
         Task<(Stream Stream, string ContentType)?> GetFileAsync(string key, CancellationToken cancellationToken = default);
 
         /// <summary>
+        /// R2バケットのファイルをストリームへ直接コピーする（大容量ファイルでも全量をメモリに保持しない）
+        /// </summary>
+        /// <param name="key">ファイルキー</param>
+        /// <param name="destination">書き込み先ストリーム</param>
+        /// <param name="maxBytes">最大書き込みバイト数（超過時は中断し ExceededLimit=true を返す）</param>
+        /// <param name="cancellationToken">キャンセレーショントークン</param>
+        Task<(bool Found, long BytesWritten, bool ExceededLimit)> CopyFileToStreamAsync(string key, Stream destination, long? maxBytes = null, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// R2バケットのファイルを一時ダウンロードするための署名付きURLを発行する
+        /// </summary>
+        /// <param name="key">ファイルキー</param>
+        /// <param name="expiry">有効期間</param>
+        /// <param name="downloadFileName">Content-Disposition に設定するダウンロードファイル名</param>
+        /// <param name="cancellationToken">キャンセレーショントークン</param>
+        Task<string> GetPreSignedDownloadUrlAsync(string key, System.TimeSpan expiry, string? downloadFileName = null, CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// R2バケットからファイルを削除
         /// </summary>
         /// <param name="key">ファイルキー</param>

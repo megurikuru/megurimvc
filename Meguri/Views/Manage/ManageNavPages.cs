@@ -23,6 +23,8 @@ namespace Meguri.Views.Manage
 
         public static string Options => "Options";
 
+        public static string Backup => "Backup";
+
         public static string Withdraw => "Withdraw";
 
         public static string IndexNavClass(ViewContext viewContext) => PageNavClass(viewContext, Index);
@@ -34,6 +36,8 @@ namespace Meguri.Views.Manage
         public static string TwoFactorAuthenticationNavClass(ViewContext viewContext) => PageNavClass(viewContext, TwoFactorAuthentication);
 
         public static string OptionsNavClass(ViewContext viewContext) => PageNavClass(viewContext, Options);
+
+        public static string BackupNavClass(ViewContext viewContext) => PageNavClass(viewContext, Backup);
 
         public static string PageNavClass(ViewContext viewContext, string page)
         {

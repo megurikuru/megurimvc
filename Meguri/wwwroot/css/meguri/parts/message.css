@@ -4,8 +4,7 @@
 #messageContainer {
 	display: block;
 	
-	&[first-of-type] {
-		margin-top: 0.5rem;
+	& > p:first-of-type {
 		border-top: 1px solid var(--color-border);
 	}
 

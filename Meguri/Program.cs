@@ -105,6 +105,11 @@ var r2StorageConf = builder.Configuration.GetSection("R2Storage");
 builder.Services.Configure<R2StorageConf>(r2StorageConf);
 builder.Services.AddScoped<IR2StorageService, R2StorageService>();
 
+// ユーザーバックアップ設定・アーカイブ生成・バックグラウンドワーカー
+builder.Services.Configure<BackupConf>(builder.Configuration.GetSection("Backup"));
+builder.Services.AddScoped<IBackupArchiveBuilder, BackupArchiveBuilder>();
+builder.Services.AddHostedService<BackupWorkerService>();
+
 // 画像検証・変換・圧縮サービス
 builder.Services.AddScoped<IImageProcessingService, ImageProcessingService>();
 

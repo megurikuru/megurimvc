@@ -83,6 +83,53 @@ namespace Meguri.Services {
             }
         }
 
+        public async Task<(bool Found, long BytesWritten, bool ExceededLimit)> CopyFileToStreamAsync(string key, Stream destination, long? maxBytes = null, CancellationToken cancellationToken = default) {
+            try {
+                var request = new GetObjectRequest {
+                    BucketName = _options.BucketName,
+                    Key = key
+                };
+
+                using var response = await _s3Client.GetObjectAsync(request, cancellationToken);
+                var buffer = new byte[81920];
+                long totalWritten = 0;
+                int bytesRead;
+
+                while ((bytesRead = await response.ResponseStream.ReadAsync(buffer, cancellationToken)) > 0) {
+                    if (maxBytes.HasValue && totalWritten + bytesRead > maxBytes.Value) {
+                        return (true, totalWritten, true);
+                    }
+                    await destination.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
+                    totalWritten += bytesRead;
+                }
+
+                return (true, totalWritten, false);
+            } catch (AmazonS3Exception ex) when (ex.StatusCode == HttpStatusCode.NotFound) {
+                _logger.LogWarning("File not found in R2: {Key}", key);
+                return (false, 0, false);
+            } catch (Exception ex) {
+                _logger.LogError(ex, "Failed to stream file {Key} from R2 bucket {Bucket}", key, _options.BucketName);
+                throw;
+            }
+        }
+
+        public Task<string> GetPreSignedDownloadUrlAsync(string key, TimeSpan expiry, string? downloadFileName = null, CancellationToken cancellationToken = default) {
+            var request = new GetPreSignedUrlRequest {
+                BucketName = _options.BucketName,
+                Key = key,
+                Verb = HttpVerb.GET,
+                Expires = DateTime.UtcNow.Add(expiry)
+            };
+
+            if (!string.IsNullOrWhiteSpace(downloadFileName)) {
+                var safeFileName = Path.GetFileName(downloadFileName).Replace("\"", string.Empty);
+                request.ResponseHeaderOverrides.ContentDisposition = $"attachment; filename=\"{safeFileName}\"";
+            }
+
+            var url = _s3Client.GetPreSignedURL(request);
+            return Task.FromResult(url);
+        }
+
         public async Task<bool> DeleteFileAsync(string key, CancellationToken cancellationToken = default) {
             try {
                 var request = new DeleteObjectRequest {

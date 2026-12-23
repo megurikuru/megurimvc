@@ -2083,4 +2083,49 @@ If you did not request this, someone may have entered your email address by mist
 | --- | --- |
 | Content 1 | Content 2 |</value></data>
   <data name="Markdown_Insert_ImageAlt" xml:space="preserve"><value>image</value></data>
+  <data name="Manage_Nav_Backup" xml:space="preserve"><value>Backup</value></data>
+  <data name="Manage_Backup_Title" xml:space="preserve"><value>Data Backup</value></data>
+  <data name="Manage_Backup_Description" xml:space="preserve"><value>Download your profile, joined fandoms, posts, comments, joined conversations (full DM threads), reactions, and images as a single ZIP file. Maximum archive size is {0} MB (newer items are prioritized and older items are excluded if exceeded). Requests are limited to once every {1} days, and files are kept for {2} days.</value></data>
+  <data name="Manage_Backup_PrivacyNotice" xml:space="preserve"><value>Note: Backups of conversations you joined include messages and attached images from other participants. Please handle the downloaded file responsibly.</value></data>
+  <data name="Manage_Backup_Disabled" xml:space="preserve"><value>Data backup is currently disabled.</value></data>
+  <data name="Manage_Backup_EmailNotConfirmed" xml:space="preserve"><value>Please confirm your email address before requesting a backup.</value></data>
+  <data name="Manage_Backup_InProgress" xml:space="preserve"><value>Your backup is currently being prepared. We will notify you by email when it is ready.</value></data>
+  <data name="Manage_Backup_CooldownNotice" xml:space="preserve"><value>Next backup available at:</value></data>
+  <data name="Manage_Backup_RequestButton" xml:space="preserve"><value>Request Backup</value></data>
+  <data name="Manage_Backup_Requested" xml:space="preserve"><value>Your backup request has been accepted. We will send you an email when it is ready.</value></data>
+  <data name="Manage_Backup_DownloadButton" xml:space="preserve"><value>Download ZIP</value></data>
+  <data name="Manage_Backup_DownloadUnavailable" xml:space="preserve"><value>This backup has expired or is no longer available for download.</value></data>
+  <data name="Manage_Backup_LatestTitle" xml:space="preserve"><value>Latest Backup</value></data>
+  <data name="Manage_Backup_Field_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Manage_Backup_Field_RequestedAt" xml:space="preserve"><value>Requested At</value></data>
+  <data name="Manage_Backup_Field_CompletedAt" xml:space="preserve"><value>Completed At</value></data>
+  <data name="Manage_Backup_Field_ExpiresAt" xml:space="preserve"><value>Expires At</value></data>
+  <data name="Manage_Backup_Field_Size" xml:space="preserve"><value>File Size</value></data>
+  <data name="Manage_Backup_Field_Counts" xml:space="preserve"><value>Included Items</value></data>
+  <data name="Manage_Backup_CountsFormat" xml:space="preserve"><value>{0} posts / {1} comments / {2} messages / {3} images</value></data>
+  <data name="Manage_Backup_TruncatedNotice" xml:space="preserve"><value>Archive size limit ({0} MB) reached. Older items were excluded ({1} posts / {2} comments / {3} messages / {4} images).</value></data>
+  <data name="Manage_Backup_OldestIncluded" xml:space="preserve"><value>Oldest included item</value></data>
+  <data name="Manage_Backup_Status_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Manage_Backup_Status_Processing" xml:space="preserve"><value>Processing</value></data>
+  <data name="Manage_Backup_Status_Completed" xml:space="preserve"><value>Ready</value></data>
+  <data name="Manage_Backup_Status_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Manage_Backup_Status_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Manage_Backup_Status_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Backup_Error_TimedOut" xml:space="preserve"><value>Backup generation timed out. Please try again later.</value></data>
+  <data name="Backup_Error_GenerationFailed" xml:space="preserve"><value>Backup generation failed. Please try again later.</value></data>
+  <data name="Email_BackupReady_Subject" xml:space="preserve"><value>Your backup is ready</value></data>
+  <data name="Email_BackupReady_Body" xml:space="preserve"><value>Your requested data backup is ready for download.
+
+After signing in, visit your backup management page to download the file:
+{0}
+
+Expires at: {1}
+{2}
+For your security, this email does not include a direct download link.
+If you did not request this backup, please consider changing your password and enabling two-factor authentication.
+
+meguri</value></data>
+  <data name="Email_BackupReady_TruncatedNote" xml:space="preserve"><value>
+Note: Some older items were excluded because the archive reached the size limit. See the management page or README.txt inside the ZIP for details.
+</value></data>
 </root>

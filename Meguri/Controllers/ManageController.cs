@@ -34,6 +34,7 @@ namespace Meguri.Controllers {
         private readonly ApplicationDbContext _context;
         private readonly IR2StorageService _r2StorageService;
         private readonly IImageProcessingService _imageProcessingService;
+        private readonly BackupConf _backupConf;
 
         private const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
         private const string RecoveryCodesKey = nameof(RecoveryCodesKey);
@@ -47,7 +48,8 @@ namespace Meguri.Controllers {
           IStringLocalizer<SharedResource> localizer,
           ApplicationDbContext context,
           IR2StorageService r2StorageService,
-          IImageProcessingService imageProcessingService) {
+          IImageProcessingService imageProcessingService,
+          IOptions<BackupConf>? backupOptions = null) {
             _imageProcessingService = imageProcessingService;
             _context = context;
             _r2StorageService = r2StorageService;
@@ -57,6 +59,7 @@ namespace Meguri.Controllers {
             _logger = logger;
             _urlEncoder = urlEncoder;
             _localizer = localizer;
+            _backupConf = backupOptions?.Value ?? new BackupConf();
         }
 
         [TempData]
@@ -797,6 +800,157 @@ namespace Meguri.Controllers {
         }
 
         [HttpGet]
+        public async Task<IActionResult> Backup() {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) {
+                return await SignOutAndRedirectToLoginAsync();
+            }
+
+            var now = DateTime.UtcNow;
+            var recent = await _context.BackupRequests
+                .AsNoTracking()
+                .Where(b => b.UserId == user.Id)
+                .OrderByDescending(b => b.RequestedAt)
+                .Take(5)
+                .ToListAsync();
+
+            var latest = recent.FirstOrDefault();
+            var hasActive = recent.Any(b => b.Status is BackupRequestStatus.Pending or BackupRequestStatus.Processing);
+            var cooldownDays = Math.Max(0, _backupConf.CooldownDays);
+            var latestNonCancelled = recent.FirstOrDefault(b =>
+                b.Status is BackupRequestStatus.Pending or BackupRequestStatus.Processing or BackupRequestStatus.Completed or BackupRequestStatus.Expired);
+
+            DateTime? nextAvailableAt = null;
+            if (latestNonCancelled != null && cooldownDays > 0) {
+                var candidate = latestNonCancelled.RequestedAt.AddDays(cooldownDays);
+                if (candidate > now) {
+                    nextAvailableAt = candidate;
+                }
+            }
+
+            var maxArchiveBytes = _backupConf.MaxArchiveSizeBytes > 0
+                ? _backupConf.MaxArchiveSizeBytes
+                : BackupConf.DefaultMaxArchiveSizeBytes;
+
+            var model = new BackupViewModel {
+                BackupEnabled = _backupConf.Enabled,
+                IsEmailConfirmed = user.EmailConfirmed,
+                HasActiveRequest = hasActive,
+                NextAvailableAt = nextAvailableAt,
+                CanRequestBackup = _backupConf.Enabled
+                    && user.EmailConfirmed
+                    && !hasActive
+                    && (!nextAvailableAt.HasValue || nextAvailableAt.Value <= now),
+                CooldownDays = cooldownDays,
+                RetentionDays = Math.Max(1, _backupConf.RetentionDays),
+                MaxArchiveSizeMb = (int)Math.Max(1, Math.Round(maxArchiveBytes / (1024.0 * 1024.0))),
+                LatestRequest = latest,
+                RecentRequests = recent,
+                StatusMessage = StatusMessage
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RequestBackup() {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) {
+                return await SignOutAndRedirectToLoginAsync();
+            }
+
+            if (!_backupConf.Enabled) {
+                StatusMessage = _localizer["Manage_Backup_Disabled"];
+                return RedirectToAction(nameof(Backup));
+            }
+
+            if (!user.EmailConfirmed) {
+                StatusMessage = _localizer["Manage_Backup_EmailNotConfirmed"];
+                return RedirectToAction(nameof(Backup));
+            }
+
+            var now = DateTime.UtcNow;
+            var hasActive = await _context.BackupRequests
+                .AsNoTracking()
+                .AnyAsync(b => b.UserId == user.Id
+                    && (b.Status == BackupRequestStatus.Pending || b.Status == BackupRequestStatus.Processing));
+            if (hasActive) {
+                StatusMessage = _localizer["Manage_Backup_InProgress"];
+                return RedirectToAction(nameof(Backup));
+            }
+
+            var cooldownDays = Math.Max(0, _backupConf.CooldownDays);
+            if (cooldownDays > 0) {
+                var latest = await _context.BackupRequests
+                    .AsNoTracking()
+                    .Where(b => b.UserId == user.Id
+                        && (b.Status == BackupRequestStatus.Pending
+                            || b.Status == BackupRequestStatus.Processing
+                            || b.Status == BackupRequestStatus.Completed
+                            || b.Status == BackupRequestStatus.Expired))
+                    .OrderByDescending(b => b.RequestedAt)
+                    .FirstOrDefaultAsync();
+
+                if (latest != null && latest.RequestedAt.AddDays(cooldownDays) > now) {
+                    StatusMessage = _localizer["Manage_Backup_CooldownNotice"];
+                    return RedirectToAction(nameof(Backup));
+                }
+            }
+
+            var request = new BackupRequest {
+                Id = Guid.NewGuid(),
+                UserId = user.Id,
+                Status = BackupRequestStatus.Pending,
+                RequestedAt = now
+            };
+
+            _context.BackupRequests.Add(request);
+            try {
+                await _context.SaveChangesAsync();
+            } catch (DbUpdateException ex) {
+                _logger.LogWarning(ex, "Concurrent backup request blocked for user '{UserId}'.", user.Id);
+                StatusMessage = _localizer["Manage_Backup_InProgress"];
+                return RedirectToAction(nameof(Backup));
+            }
+
+            StatusMessage = _localizer["Manage_Backup_Requested"];
+            return RedirectToAction(nameof(Backup));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DownloadBackup(Guid id) {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) {
+                return await SignOutAndRedirectToLoginAsync();
+            }
+
+            var backup = await _context.BackupRequests
+                .AsNoTracking()
+                .FirstOrDefaultAsync(b => b.Id == id && b.UserId == user.Id);
+
+            if (backup == null) {
+                return NotFound();
+            }
+
+            var now = DateTime.UtcNow;
+            if (backup.Status != BackupRequestStatus.Completed
+                || string.IsNullOrWhiteSpace(backup.ArchiveStorageKey)
+                || !backup.ExpiresAt.HasValue
+                || backup.ExpiresAt.Value <= now) {
+                StatusMessage = _localizer["Manage_Backup_DownloadUnavailable"];
+                return RedirectToAction(nameof(Backup));
+            }
+
+            var expiry = TimeSpan.FromMinutes(Math.Max(1, _backupConf.PresignedUrlExpiryMinutes));
+            var completedDate = (backup.CompletedAt ?? now).ToUniversalTime();
+            var fileName = $"meguri-backup-{completedDate:yyyyMMdd}.zip";
+            var signedUrl = await _r2StorageService.GetPreSignedDownloadUrlAsync(backup.ArchiveStorageKey, expiry, fileName);
+            return Redirect(signedUrl);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Withdraw() {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) {
@@ -853,6 +1007,14 @@ namespace Meguri.Controllers {
             user.ShowSexual = false;
             user.ShowViolence = false;
             user.ExternalUrls = string.Empty;
+            var activeBackups = await _context.BackupRequests
+                .Where(b => b.UserId == user.Id && (b.Status == BackupRequestStatus.Pending || b.Status == BackupRequestStatus.Processing || b.Status == BackupRequestStatus.Completed))
+                .ToListAsync();
+            foreach (var backup in activeBackups) {
+                backup.Status = BackupRequestStatus.Cancelled;
+                backup.ArchiveStorageKey = null;
+            }
+
             _context.Posts.RemoveRange(posts);            _context.Images.RemoveRange(images);
 
             // 論理削除（ユーザー名は残し、メールアドレスは再利用可能にする）
@@ -900,6 +1062,12 @@ namespace Meguri.Controllers {
                 await _r2StorageService.DeleteByPrefixAsync($"{user.Id}/");
             } catch (Exception ex) {
                 _logger.LogWarning(ex, "Failed to delete storage folder for user '{UserId}'.", user.Id);
+            }
+
+            try {
+                await _r2StorageService.DeleteByPrefixAsync($"backups/{user.Id}/");
+            } catch (Exception ex) {
+                _logger.LogWarning(ex, "Failed to delete backup folder for user '{UserId}'.", user.Id);
             }
 
             await _userManager.UpdateSecurityStampAsync(user);

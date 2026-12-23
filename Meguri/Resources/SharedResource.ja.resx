@@ -2081,4 +2081,49 @@ meguri - 『好き』がめぐるSNS</value>
 | --- | --- |
 | 内容1 | 内容2 |</value></data>
   <data name="Markdown_Insert_ImageAlt" xml:space="preserve"><value>画像</value></data>
+  <data name="Manage_Nav_Backup" xml:space="preserve"><value>バックアップ</value></data>
+  <data name="Manage_Backup_Title" xml:space="preserve"><value>データのバックアップ</value></data>
+  <data name="Manage_Backup_Description" xml:space="preserve"><value>プロフィール・参加界隈・投稿・コメント・参加している会話（DM全体）・リアクション・画像を ZIP ファイルにまとめてダウンロードできます。上限サイズは {0}MB です（超過時は新しい日付のデータを優先し、古いものを除外します）。作成は {1} 日に 1 回まで、ファイルの保存期間は {2} 日間です。</value></data>
+  <data name="Manage_Backup_PrivacyNotice" xml:space="preserve"><value>※参加している会話のバックアップには、会話相手の発言および添付画像も含まれます。ダウンロードしたファイルの取り扱いには十分ご注意ください。</value></data>
+  <data name="Manage_Backup_Disabled" xml:space="preserve"><value>現在、バックアップ機能は無効になっています。</value></data>
+  <data name="Manage_Backup_EmailNotConfirmed" xml:space="preserve"><value>バックアップを作成するには、メールアドレスの確認を完了してください。</value></data>
+  <data name="Manage_Backup_InProgress" xml:space="preserve"><value>現在バックアップを作成中です。準備が完了したら登録メールアドレス宛にお知らせします。</value></data>
+  <data name="Manage_Backup_CooldownNotice" xml:space="preserve"><value>次回のバックアップ作成可能日時:</value></data>
+  <data name="Manage_Backup_RequestButton" xml:space="preserve"><value>バックアップを作成</value></data>
+  <data name="Manage_Backup_Requested" xml:space="preserve"><value>バックアップの作成を受け付けました。準備が完了したらメールでお知らせします。</value></data>
+  <data name="Manage_Backup_DownloadButton" xml:space="preserve"><value>ZIPをダウンロード</value></data>
+  <data name="Manage_Backup_DownloadUnavailable" xml:space="preserve"><value>このバックアップは有効期限切れ、またはダウンロードできません。</value></data>
+  <data name="Manage_Backup_LatestTitle" xml:space="preserve"><value>最新のバックアップ</value></data>
+  <data name="Manage_Backup_Field_Status" xml:space="preserve"><value>状態</value></data>
+  <data name="Manage_Backup_Field_RequestedAt" xml:space="preserve"><value>リクエスト日時</value></data>
+  <data name="Manage_Backup_Field_CompletedAt" xml:space="preserve"><value>完了日時</value></data>
+  <data name="Manage_Backup_Field_ExpiresAt" xml:space="preserve"><value>保存期限</value></data>
+  <data name="Manage_Backup_Field_Size" xml:space="preserve"><value>ファイルサイズ</value></data>
+  <data name="Manage_Backup_Field_Counts" xml:space="preserve"><value>収録件数</value></data>
+  <data name="Manage_Backup_CountsFormat" xml:space="preserve"><value>投稿 {0} 件 / コメント {1} 件 / メッセージ {2} 件 / 画像 {3} 件</value></data>
+  <data name="Manage_Backup_TruncatedNotice" xml:space="preserve"><value>上限サイズ（{0}MB）に達したため、古いデータを除外しました（除外: 投稿 {1} 件 / コメント {2} 件 / メッセージ {3} 件 / 画像 {4} 件）。</value></data>
+  <data name="Manage_Backup_OldestIncluded" xml:space="preserve"><value>収録された最古の日時</value></data>
+  <data name="Manage_Backup_Status_Pending" xml:space="preserve"><value>待機中</value></data>
+  <data name="Manage_Backup_Status_Processing" xml:space="preserve"><value>作成中</value></data>
+  <data name="Manage_Backup_Status_Completed" xml:space="preserve"><value>準備完了</value></data>
+  <data name="Manage_Backup_Status_Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="Manage_Backup_Status_Expired" xml:space="preserve"><value>期限切れ</value></data>
+  <data name="Manage_Backup_Status_Cancelled" xml:space="preserve"><value>キャンセル済み</value></data>
+  <data name="Backup_Error_TimedOut" xml:space="preserve"><value>バックアップの作成がタイムアウトしました。時間をおいて再度お試しください。</value></data>
+  <data name="Backup_Error_GenerationFailed" xml:space="preserve"><value>バックアップの作成に失敗しました。時間をおいて再度お試しください。</value></data>
+  <data name="Email_BackupReady_Subject" xml:space="preserve"><value>バックアップの準備が完了しました</value></data>
+  <data name="Email_BackupReady_Body" xml:space="preserve"><value>リクエストいただいたデータのバックアップ準備が完了しました。
+
+ログイン後、以下のバックアップ管理ページからダウンロードできます。
+{0}
+
+保存期限: {1}
+{2}
+セキュリティ保護のため、このメールにダウンロード用URLは記載していません。
+心当たりがない場合は、アカウントのパスワード変更や二要素認証の設定をご検討ください。
+
+meguri - 『好き』がめぐるSNS</value></data>
+  <data name="Email_BackupReady_TruncatedNote" xml:space="preserve"><value>
+※ファイルサイズ上限に達したため、古いデータの一部を除外しています。詳細は管理ページまたは ZIP 内の README.txt をご確認ください。
+</value></data>
 </root>

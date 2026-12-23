@@ -14,6 +14,7 @@ namespace Meguri.Services;
 public interface IAppEmailSender : IEmailSender<ApplicationUser> {
     Task SendAlreadyRegisteredNoticeAsync(string email, string loginLink, string forgotPasswordLink);
     Task SendEmailChangeConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink);
+    Task SendBackupReadyAsync(ApplicationUser user, string backupPageUrl, DateTime expiresAt, bool isTruncated = false);
 }
 
 // .NET 標準の IEmailSender<TUser> インターフェースを実装
@@ -57,6 +58,22 @@ public class EmailSender : IAppEmailSender {
     public async Task SendEmailChangeConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) {
         var textMessage = string.Format(_localizer["Email_ChangeEmail_Body"].Value, confirmationLink);
         await Execute(_localizer["Email_ChangeEmail_Subject"].Value, textMessage, email);
+    }
+
+    public async Task SendBackupReadyAsync(ApplicationUser user, string backupPageUrl, DateTime expiresAt, bool isTruncated = false) {
+        if (string.IsNullOrWhiteSpace(user.Email)) {
+            _logger.LogWarning("Cannot send backup ready email because user '{UserId}' has no email address.", user.Id);
+            return;
+        }
+
+        var expiresText = expiresAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'");
+        var truncatedNote = isTruncated ? _localizer["Email_BackupReady_TruncatedNote"].Value : string.Empty;
+        var textMessage = string.Format(
+            _localizer["Email_BackupReady_Body"].Value,
+            backupPageUrl,
+            expiresText,
+            truncatedNote);
+        await Execute(_localizer["Email_BackupReady_Subject"].Value, textMessage, user.Email);
     }
 
     public async Task Execute(string subject, string message, string toEmail) {
