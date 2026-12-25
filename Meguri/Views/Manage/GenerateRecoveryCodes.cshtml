@@ -3,19 +3,20 @@
 	ViewData.AddActivePage(ManageNavPages.TwoFactorAuthentication);
 }
 
-<h2>@ViewData["Title"]</h2>
-
-<form asp-action="GenerateRecoveryCodes" method="post" class="account">
-	<div role="alert">
-		<p>
-			<img src="~/icons/triangle-alert.svg" class="icon" />
-			<strong>@SharedLocalizer["Manage_GenerateRecoveryCodes_Warning"]</strong>
-		</p>
-		<p>@SharedLocalizer["Manage_GenerateRecoveryCodes_Description"]</p>
-		<p>
-			@SharedLocalizer["Manage_GenerateRecoveryCodes_DescriptionExtra"]
-			<a asp-action="ResetAuthenticatorWarning" class="inline-link">@SharedLocalizer["Manage_GenerateRecoveryCodes_ResetLink"]</a>
-		</p>
-	</div>
-	<button type="submit">@SharedLocalizer["Manage_GenerateRecoveryCodes_Button"]</button>
-</form>
+<article class="manage-section-layout">
+	<h2>@ViewData["Title"]</h2>
+	<form asp-action="GenerateRecoveryCodes" method="post" class="account">
+		<div role="alert">
+			<p>
+				<img src="~/icons/triangle-alert.svg" class="icon" />
+				<strong>@SharedLocalizer["Manage_GenerateRecoveryCodes_Warning"]</strong>
+			</p>
+			<p>@SharedLocalizer["Manage_GenerateRecoveryCodes_Description"]</p>
+			<p>
+				@SharedLocalizer["Manage_GenerateRecoveryCodes_DescriptionExtra"]
+				<a asp-action="ResetAuthenticatorWarning" class="inline-link">@SharedLocalizer["Manage_GenerateRecoveryCodes_ResetLink"]</a>
+			</p>
+		</div>
+		<button type="submit">@SharedLocalizer["Manage_GenerateRecoveryCodes_Button"]</button>
+	</form>
+</article>

@@ -3,13 +3,13 @@
 	ViewData["Title"] = SharedLocalizer["Post_Title"];
 }
 
-<div>
+<div class="button-area">
 	<div>
 		<h2><img src="~/icons/file-text.svg" class="icon" />@SharedLocalizer["Post_Title"]</h2>
 		<p>@SharedLocalizer["Post_SubTitle"]</p>
 	</div>
 	@if (Model.CanPostToCurrentFandom) {
-		<div class="button-wrap">
+		<div class="button-wrap form-actions">
 			<a asp-action="Create" asp-route-fandomId="@Model.CurrentFandom?.Id" class="button-like icon-wrap">
 				<img src="~/icons/square-pen.svg" class="icon" />@SharedLocalizer["Post_CreateNew"]
 			</a>
@@ -19,7 +19,7 @@
 
 
 <div>
-	<div>
+	<div class="form-inset">
 		<form asp-action="Index" method="get" class="attribute-wrap">
 			<div>
 				<select class="form-control" name="fandomId" data-auto-submit>
@@ -45,8 +45,8 @@
 }
 
 @if (!Model.Posts.Any()) {
-	<div>
-		<h4>@SharedLocalizer["Common_NoItems"]</h4>
+	<div class="empty-list">
+		<p>@SharedLocalizer["Common_NoItems"]</p>
 		@if (Model.CanPostToCurrentFandom) {
 			<div class="button-wrap">
 				<a asp-action="Create" class="button-like">@SharedLocalizer["Post_CreateNew"]</a>
@@ -54,7 +54,7 @@
 		}
 	</div>
 } else {
-	<div id="post-list">
+	<div id="post-list" class="content-list">
 		@foreach (var post in Model.Posts) {
 			<partial name="_PostItem" model="new PostItemViewModel {
 				Post = post,

@@ -6,11 +6,6 @@ body[data-controller="Tag" i] {
 		}
 	}
 
-
-	.pagination {
-		border-top: 1px solid var(--color-border);
-	}
-
 	footer {
 		border-top: 1px solid var(--color-border);
 	}
@@ -37,25 +32,19 @@ body[data-controller="Tag" i] {
 			.tag:first-of-type {
 				border-top: 1px solid var(--color-border);
 			}
-
-			.tag:last-of-type {
-				padding-bottom: 0.5rem;
-			}
-		}
-
-		article.synonyms, article.broader, article.related {
-			p {
-				padding-bottom: 0.5rem;
-			}
 		}
 
 		article > p:first-of-type {
 			border-top: 1px solid var(--color-border);
 		}
 
+		.thesaurus-sections > article {
+			padding-bottom: 0.5rem;
+		}
+
 		#post-list {
-			& > h1 {
-				border-top: 1px solid var(--color-border);
+			& > .empty-post-list {
+				padding-bottom: 0;
 			}
 
 			& > h1 + article {
@@ -76,10 +65,7 @@ body[data-controller="Tag" i] {
 		}
 	}
 
-	#post-list > h1 {
-		border-top: none;
-	}
-
+	#post-list > h1,
 	#post-list > article:first-of-type h1 {
 		border-top: none;
 	}
@@ -89,12 +75,6 @@ body[data-controller="Tag" i] {
 	}
 
 	&[data-action="Disambiguation" i] {
-		main:has(nav) {
-			article:nth-child(2) {
-				border-top: 1px solid var(--color-border);
-			}
-		}
-
 		article {
 			& > p:first-of-type {
 				border-top: 1px solid var(--color-border);

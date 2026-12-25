@@ -3,13 +3,10 @@
     ViewData["Title"] = SharedLocalizer["Account_LoginWithRecoveryCode_Title"];
 }
 
-<h2>@ViewData["Title"]</h2>
-<hr />
-<p>
-    @SharedLocalizer["Account_LoginWithRecoveryCode_Description"]
-</p>
-<div>
-    <div>
+<article class="account-page-layout">
+    <h2>@ViewData["Title"]</h2>
+    <div class="account-content paragraph-layout">
+        <p>@SharedLocalizer["Account_LoginWithRecoveryCode_Description"]</p>
         <form class="account" method="post">
             <div asp-validation-summary="All" ></div>
             <div>
@@ -20,7 +17,7 @@
             <button type="submit" >@SharedLocalizer["Account_Login_Button"]</button>
         </form>
     </div>
-</div>
+</article>
 
 @section Scripts {
     @await Html.PartialAsync("_ValidationScriptsPartial")

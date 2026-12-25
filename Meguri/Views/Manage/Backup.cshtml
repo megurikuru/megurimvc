@@ -40,8 +40,8 @@
 </article>
 
 @if (Model.LatestRequest != null) {
-	<article class="backup-file">
-		<h3>@SharedLocalizer["Manage_Backup_LatestTitle"]</h3>
+<article class="account backup-file">
+		<h3 id="backup-details-title">@SharedLocalizer["Manage_Backup_LatestTitle"]</h3>
 		@{
 			var req = Model.LatestRequest;
 			var statusKey = req.Status switch {
@@ -58,31 +58,40 @@
 				&& req.ExpiresAt.HasValue
 				&& req.ExpiresAt.Value > DateTime.UtcNow;
 		}
-		<dl>
-			<dt>@SharedLocalizer["Manage_Backup_Field_Status"]</dt>
-			<dd>@SharedLocalizer[statusKey]</dd>
-
-			<dt>@SharedLocalizer["Manage_Backup_Field_RequestedAt"]</dt>
-			<dd>@req.RequestedAt.ToLocalTime()</dd>
-
-			@if (req.CompletedAt.HasValue) {
-				<dt>@SharedLocalizer["Manage_Backup_Field_CompletedAt"]</dt>
-				<dd>@req.CompletedAt.Value.ToLocalTime()</dd>
-			}
-
-			@if (req.ExpiresAt.HasValue && req.Status == BackupRequestStatus.Completed) {
-				<dt>@SharedLocalizer["Manage_Backup_Field_ExpiresAt"]</dt>
-				<dd>@req.ExpiresAt.Value.ToLocalTime()</dd>
-			}
-
-			@if (req.ArchiveSizeBytes.HasValue && req.Status == BackupRequestStatus.Completed) {
-				<dt>@SharedLocalizer["Manage_Backup_Field_Size"]</dt>
-				<dd>@($"{req.ArchiveSizeBytes.Value / (1024.0 * 1024.0):F2} MB")</dd>
-
-				<dt>@SharedLocalizer["Manage_Backup_Field_Counts"]</dt>
-				<dd>@string.Format(SharedLocalizer["Manage_Backup_CountsFormat"].Value, req.PostCount, req.CommentCount, req.MessageCount, req.ImageCount)</dd>
-			}
-		</dl>
+		<table class="backup-details" aria-labelledby="backup-details-title">
+			<tbody>
+				<tr>
+					<th scope="row">@SharedLocalizer["Manage_Backup_Field_Status"]</th>
+					<td>@SharedLocalizer[statusKey]</td>
+				</tr>
+				<tr>
+					<th scope="row">@SharedLocalizer["Manage_Backup_Field_RequestedAt"]</th>
+					<td>@req.RequestedAt.ToLocalTime()</td>
+				</tr>
+				@if (req.CompletedAt.HasValue) {
+					<tr>
+						<th scope="row">@SharedLocalizer["Manage_Backup_Field_CompletedAt"]</th>
+						<td>@req.CompletedAt.Value.ToLocalTime()</td>
+					</tr>
+				}
+				@if (req.ExpiresAt.HasValue && req.Status == BackupRequestStatus.Completed) {
+					<tr>
+						<th scope="row">@SharedLocalizer["Manage_Backup_Field_ExpiresAt"]</th>
+						<td>@req.ExpiresAt.Value.ToLocalTime()</td>
+					</tr>
+				}
+				@if (req.ArchiveSizeBytes.HasValue && req.Status == BackupRequestStatus.Completed) {
+					<tr>
+						<th scope="row">@SharedLocalizer["Manage_Backup_Field_Size"]</th>
+						<td>@($"{req.ArchiveSizeBytes.Value / (1024.0 * 1024.0):F2} MB")</td>
+					</tr>
+					<tr>
+						<th scope="row">@SharedLocalizer["Manage_Backup_Field_Counts"]</th>
+						<td>@string.Format(SharedLocalizer["Manage_Backup_CountsFormat"].Value, req.PostCount, req.CommentCount, req.MessageCount, req.ImageCount)</td>
+					</tr>
+				}
+			</tbody>
+		</table>
 
 		@if (req.Status == BackupRequestStatus.Completed && req.IsTruncated) {
 			<p class="description">

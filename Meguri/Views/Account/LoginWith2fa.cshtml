@@ -3,11 +3,10 @@
     ViewData["Title"] = SharedLocalizer["Account_LoginWith2fa_Title"];
 }
 
-<h2>@ViewData["Title"]</h2>
-<hr />
-<p>@SharedLocalizer["Account_LoginWith2fa_Description"]</p>
-<div>
-    <div>
+<article class="account-page-layout">
+    <h2>@ViewData["Title"]</h2>
+    <div class="account-content paragraph-layout">
+        <p>@SharedLocalizer["Account_LoginWith2fa_Description"]</p>
         <form class="account" method="post" asp-route-returnUrl="@ViewData["ReturnUrl"]">
             <input asp-for="RememberMe" type="hidden" />
             <div asp-validation-summary="All" ></div>
@@ -26,12 +25,12 @@
                 <button type="submit" >@SharedLocalizer["Account_Login_Button"]</button>
             </div>
         </form>
+        <p>
+            @SharedLocalizer["Account_LoginWith2fa_NoAuthenticator"]
+            <a asp-action="LoginWithRecoveryCode" asp-route-returnUrl="@ViewData["ReturnUrl"]">@SharedLocalizer["Account_LoginWith2fa_RecoveryLinkText"]</a>.
+        </p>
     </div>
-</div>
-<p>
-    @SharedLocalizer["Account_LoginWith2fa_NoAuthenticator"]
-    <a asp-action="LoginWithRecoveryCode" asp-route-returnUrl="@ViewData["ReturnUrl"]">@SharedLocalizer["Account_LoginWith2fa_RecoveryLinkText"]</a>.
-</p>
+</article>
 
 @section Scripts {
     @await Html.PartialAsync("_ValidationScriptsPartial")

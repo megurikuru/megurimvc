@@ -25,7 +25,7 @@ body[data-controller="Account" i] {
 	}
 
 	&[data-action="ConfirmEmailChange" i] {
-		main > h1 + article > p {
+		main > h1 + article > .account-confirmation-body {
 			border-top: 1px solid var(--color-border);
 		}
 	}

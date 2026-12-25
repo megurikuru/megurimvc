@@ -91,13 +91,10 @@ body[data-controller="Home" i] {
 	.terms,
 	.privacy {
 		border-top: 1px solid var(--color-border);
+		padding-bottom: 0.5rem;
 
 		p {
 			margin-bottom: 0;
-
-			&:last-child {
-				margin-bottom: 0.5rem;
-			}
 		}
 
 		h3 {

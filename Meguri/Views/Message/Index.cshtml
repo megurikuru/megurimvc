@@ -50,27 +50,29 @@
 		</div>
 	</article>
 } else {
-	@foreach (var c in Model.Conversations) {
-		<article>
-			<a asp-action="Details" asp-route-id="@c.Id">
-				<div class="article-header">
-					<h2>
-						@if (!c.IsGroup && c.AvatarImageId.HasValue) {
-							<img src="/Image/File/@c.AvatarImageId" class="user-avatar-sm" alt="" />
-						} else {
-							<img src="~/icons/@(c.IsGroup ? "users.svg" : "user.svg")" class="icon" />
-						}
-						@c.Title
-						@if (c.IsGroup) {
-							<span>@SharedLocalizer["Message_GroupBadge"]</span>
-						}
-					</h2>
-				</div>
-				<p>@(c.LastMessageText.Length > 100 ? c.LastMessageText.Substring(0, 100) + "..." : c.LastMessageText)</p>
-				<small>@LocalTimeExtensions.ToLocalTime(c.LastMessageTime)</small>
-			</a>
-		</article>
-	}
+	<div class="conversation-list">
+		@foreach (var c in Model.Conversations) {
+			<article>
+				<a asp-action="Details" asp-route-id="@c.Id">
+					<div class="article-header">
+						<h2>
+							@if (!c.IsGroup && c.AvatarImageId.HasValue) {
+								<img src="/Image/File/@c.AvatarImageId" class="user-avatar-sm" alt="" />
+							} else {
+								<img src="~/icons/@(c.IsGroup ? "users.svg" : "user.svg")" class="icon" />
+							}
+							@c.Title
+							@if (c.IsGroup) {
+								<span>@SharedLocalizer["Message_GroupBadge"]</span>
+							}
+						</h2>
+					</div>
+					<p>@(c.LastMessageText.Length > 100 ? c.LastMessageText.Substring(0, 100) + "..." : c.LastMessageText)</p>
+					<small>@LocalTimeExtensions.ToLocalTime(c.LastMessageTime)</small>
+				</a>
+			</article>
+		}
+	</div>
 }
 
 <partial name="_Pagination" model="pager" />

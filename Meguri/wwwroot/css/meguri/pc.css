@@ -40,8 +40,13 @@
 	.breadcrumb,
 	.fandom-meta,
 	main .nav-grid,
-	.finder-item-wrap {
+	.finder-item-wrap,
+	.empty-list {
 		border-inline: 1px solid var(--color-border);
+	}
+
+	.empty-list {
+		border-bottom: 1px solid var(--color-border);
 	}
 	/* すでに左右枠線を持つコンテナ内（article・.profile-info）およびMarkdown本文内の見出しは左右枠線を付けない */
 	article :is(h1, h2),
@@ -66,15 +71,15 @@
 	.account {
 		width: 100%;
 		margin: 0;
-		padding: 0.5rem max(0.5rem, calc((100% - 560px) / 2));
+		padding-inline: max(0.5rem, calc((100% - 560px) / 2));
 
-		& + .account {
-			padding-top: 0;
+		& > .button-like:not(.btn-sm) {
+			width: min(100%, var(--button-action-width));
+			margin-inline: auto;
 		}
 
-		& button:not([hidden]):not(.btn-sm):not(.image-preview-remove):not(.password-toggle):not(.inline-actions, button) {
-			width: auto;
-			min-width: 12rem;
+		& button:not([hidden], .btn-sm, .image-preview-remove, .password-toggle):not(.inline-actions button, .input-group button) {
+			width: min(100%, var(--button-action-width));
 			background-color: var(--color-button-main);
 
 			&:hover {
@@ -83,22 +88,50 @@
 		}
 	}
 
+	main .account {
+		padding-block: 0.5rem;
+	}
+
+	main .two-factor-layout > .account:not(:last-child) {
+		padding-bottom: 0;
+	}
+
+	.account-stack {
+		gap: 0;
+
+		& > .account + .account {
+			padding-top: 0;
+		}
+	}
+
 	.btn-block {
-		width: auto;
-		min-width: 12rem;
+		width: min(100%, var(--button-action-width));
 		margin-inline: auto;
 	}
 
 	.button-wrap {
-		padding-bottom: 0.5rem;
-		border-bottom: 1px solid var(--color-border);
-
 		& > button,
 		& > .button-like,
 		& > form {
-			flex: 0 1 auto;
+			flex: 1 1 0;
 			width: auto;
-			min-width: 9rem;
+			min-width: min(100%, 9rem);
+			max-width: var(--button-action-width);
+		}
+	}
+
+	.button-area > .button-wrap,
+	.form-field-stack > .button-wrap,
+	.no-message > .button-wrap {
+		padding-bottom: 0.5rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.message-composer:has(+ #messageContainer > p:first-child) {
+		padding-bottom: 0;
+
+		& > form > .button-wrap {
+			border-bottom: none;
 		}
 	}
 	/* FinderサムネイルやプロフィールバナーをPC画面向けに調整 */
@@ -126,8 +159,9 @@
 	body[data-controller="Home" i]:is([data-action="Privacy" i], [data-action="Terms" i], [data-action="Operator" i]) footer {
 		border-top: 1px solid var(--color-border);
 	}
-	/* 最後のarticleの下枠線 */
-	body:is( [data-controller="Home" i]:not([data-action="Index" i]), [data-controller="Account" i], [data-controller="Manage" i], [data-controller="Message" i], [data-controller="Post" i] ) article:last-of-type {
+	/* 記事の終端とページ内の後続要素を区別する */
+	body:is( [data-controller="Home" i]:not([data-action="Index" i]), [data-controller="Account" i], [data-controller="Manage" i], [data-controller="Message" i], [data-controller="Post" i] ) article:last-of-type,
+	.information-layout {
 		border-bottom: 1px solid var(--color-border);
 	}
 	/* ホーム画面 */
@@ -210,6 +244,14 @@
 			border-bottom: 1px solid var(--color-border);
 		}
 
+		.thesaurus-sections > article {
+			padding-bottom: 0;
+		}
+
+		&[data-action="Details" i] .thesaurus-sections > article > p:last-child {
+			border-bottom: none;
+		}
+
 		#search-box {
 			padding: 0.5rem 0;
 		}
@@ -221,9 +263,17 @@
 		}
 
 		&[data-action="Disambiguation" i] {
+			main > article > p:last-child {
+				border-bottom: none;
+			}
+
 			main > article:last-child {
 				padding-bottom: 0.5rem;
 				border-bottom: 1px solid var(--color-border);
+
+				& > p:last-child {
+					padding-bottom: 0;
+				}
 			}
 
 			#search-box {
@@ -240,13 +290,20 @@
 	/* アカウント画面 */
 	body[data-controller="Account" i] {
 		main {
-
-			& article p:first-of-type:not(.field-hint) {
+			& .account-confirmation-body {
 				border-top: 1px solid var(--color-border);
 			}
 
 			& article p:last-of-type:not(.field-hint) {
 				padding-bottom: 0.5rem;
+			}
+
+			& .account-page-layout > .account-content > p:not(:last-child) {
+				padding-bottom: 0;
+			}
+
+			& article form.account > p:last-of-type:not(.field-hint) {
+				padding-bottom: 0;
 			}
 
 			& > h2 + p {
@@ -255,19 +312,18 @@
 			}
 		}
 
-		&[data-action="ConfirmEmailChange" i] {
-			& main > h1 + article > p {
-				padding-bottom: 0.5rem;
-			}
-		}
 	}
 	/* 管理画面 */
 	body[data-controller="Manage" i] {
-		main article ol li:last-child {
+		main article ol {
 			padding-bottom: 0.5rem;
 		}
 
-		h2 + .inline-actions {
+		.manage-section-layout > .account-text > p:last-child {
+			padding-bottom: 0.5rem;
+		}
+
+		main > h2 + .inline-actions {
 			margin: 0;
 			padding: 0.5rem 0.5rem 0 0.5rem;
 			border-top: 1px solid var(--color-border);
@@ -275,15 +331,16 @@
 			border-left: 1px solid var(--color-border);
 		}
 
-		&[data-action="ResetAuthenticatorWarning"] {
-			main h2 + form {
-				border: 1px solid var(--color-border);
+		&[data-action="Backup" i] {
+			main > article.account {
+				/*padding-inline: 0;*/
+				padding-top: 0;
 			}
-		}
 
-		&[data-action="ChangePassword"] {
-			main h2 + form {
-				border: 1px solid var(--color-border);
+			main > article > form > button {
+				display: flex;
+				width: min(100%, var(--button-action-width));
+				margin-inline: auto;
 			}
 		}
 	}
@@ -294,7 +351,7 @@
 			border-top: 1px solid var(--color-border);
 		}
 
-		article:first-of-type {
+		main > article {
 			margin-top: 0;
 		}
 
@@ -305,12 +362,15 @@
 		}
 		/* 一覧 */
 		&[data-action="Index" i] {
+			.conversation-list {
+				margin-top: 0;
+			}
+
 			& article.no-message {
-				padding-bottom: 0.5rem;
 				border-bottom: 1px solid var(--color-border);
 
-				& > h2 + p {
-					border-top: 1px solid var(--color-border);
+				& > .button-wrap {
+					border-bottom: none;
 				}
 			}
 		}
@@ -337,10 +397,11 @@
 			main {
 				margin-top: 0.5rem;
 			}
+		}
 
-			main article {
-				padding-bottom: 0.5rem;
-			}
+		&[data-action="Create" i] main > article > div > form > .button-wrap,
+		&[data-action="Edit" i] main > article > form > .button-wrap {
+			border-bottom: none;
 		}
 	}
 	/* 投稿画面 */
@@ -351,21 +412,9 @@
 			border-inline: none;
 		}
 
-		.button-wrap:last-of-type {
+		.form-actions {
 			padding-bottom: 0.5rem;
 			border-bottom: none;
-		}
-		/* 詳細 */
-		[data-action="Details" i] {
-			article:has(> .reaction-buttons:last-child) {
-				padding-bottom: 0;
-			}
-
-			#messageContainer {
-				p:last-child {
-					padding-bottom: 0.5rem;
-				}
-			}
 		}
 	}
 	/* ファンダム画面 */

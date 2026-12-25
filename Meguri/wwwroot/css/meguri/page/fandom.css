@@ -7,7 +7,7 @@ body[data-controller="Fandom" i] {
 			border-top: 1px solid var(--color-border);
 		}
 
-		main > div:nth-child(1) > nav.nav-grid > ul > li {
+		.fandom-meta + nav.nav-grid > ul > li {
 			border-top: none;
 		}
 

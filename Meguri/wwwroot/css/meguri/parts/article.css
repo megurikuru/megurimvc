@@ -5,14 +5,6 @@ article {
 	&[data-href] {
 		cursor: pointer;
 	}
-	/* 投稿の本文 */
-	p:not(.markdown-body *, .markdown-editor *) {
-		padding: 0.5rem 0.5rem 0 0.5rem;
-	}
-
-	& > a > p {
-		border-top: 1px solid var(--color-border);
-	}
 
 	&:first-of-type {
 		margin-top: 0;
@@ -34,10 +26,6 @@ article {
 		justify-content: flex-end;
 		align-items: center; /* 上下中央揃え */
 		font-size: 0.9rem;
-
-		&:last-child {
-			padding-bottom: 0.5rem;
-		}
 		/* アイコン */
 		& img.icon {
 			height: 1rem;
@@ -57,16 +45,6 @@ article {
 		padding: 0.5rem 0.5rem 0 0.5rem;
 		font-size: 0.9rem;
 		text-align: right;
-
-		&:last-child {
-			padding-bottom: 0.5rem;
-		}
-	}
-
-	&:not(:has(p)) {
-		.post-images {
-			border-top: 1px solid var(--color-border);
-		}
 	}
 
 	.post-images {
@@ -76,10 +54,6 @@ article {
 		overflow-x: auto;
 		min-width: 0;
 		padding: 0.5rem 0.5rem 0 0.5rem;
-
-		&:last-child {
-			padding-bottom: 0.5rem;
-		}
 
 		& > a {
 			flex: 0 0 auto;
@@ -96,10 +70,6 @@ article {
 		grid-template-columns: repeat(3, 1fr);
 		padding: 0.5rem 0.5rem 0 0.5rem;
 		text-align: center;
-
-		&:last-child {
-			padding-bottom: 0.5rem;
-		}
 	}
 	/* 投稿サムネイル */
 	.post-thumb-img {
@@ -110,18 +80,9 @@ article {
 		object-fit: cover;
 	}
 
-	.tag-wrap {
-		margin-top: 0.5rem;
-	}
 	/* リアクションボタンラッパー */
 	.reaction-buttons {
-		margin-top: 0.5rem;
 		padding: 0.5rem 0.5rem 0 0.5rem;
-		border-top: 1px solid var(--color-border);
-
-		&:last-child {
-			padding-bottom: 0.5rem;
-		}
 	}
 	/* リアクションボタン一覧 */
 	.reaction-list {

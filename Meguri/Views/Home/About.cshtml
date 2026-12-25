@@ -1,7 +1,10 @@
 ﻿@{
     ViewData["Title"] = SharedLocalizer["About_Title"];
 }
-<h2>@ViewData["Title"]</h2>
-<h3>@ViewData["Message"]</h3>
-
-<p>@SharedLocalizer["About_Info"]</p>
+<article class="information-layout">
+	<h2>@ViewData["Title"]</h2>
+	<div class="information-body paragraph-layout">
+		<h3>@ViewData["Message"]</h3>
+		<p>@SharedLocalizer["About_Info"]</p>
+	</div>
+</article>

@@ -11,7 +11,7 @@
 }
 
 @* タグ基本情報 & シソーラスエリア *@
-<div>
+<section class="page-section breadcrumb-layout">
 	@* パンくずリスト *@
 	<partial name="_Breadcrumb" model="breadcrumbs" />
 	@* 代表タグ名見出し *@
@@ -31,7 +31,7 @@
 	}
 
 	@* シソーラス情報（上位語・下位語・関連語・同義語） *@
-	<div>
+	<div class="thesaurus-sections">
 		@* 同義語（現在言語における代表タグ以外の別名タグ一覧） *@
 		@{
 			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -100,15 +100,15 @@
 		</article>
 	}
 </div>
-</div>
+</section>
 
 @* 関連投稿一覧エリア *@
-<div id="post-list">
+<div id="post-list" class="page-section content-list">
 	@* 関連投稿の総件数付き見出し *@
 	<h1>@string.Format(SharedLocalizer["Tag_RelatedPostsTitleFormat"].Value, Model.PostTagsTotalCount)</h1>
 	@if (!Model.PostTags.Any()) {
 		@* 関連投稿が存在しない場合のメッセージ *@
-		<article>
+		<article class="empty-post-list">
 			<p>@SharedLocalizer["Post_NoPostsFound"]</p>
 		</article>
 	} else {

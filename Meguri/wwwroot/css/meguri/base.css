@@ -46,6 +46,9 @@ textarea {
 	/* --- サイズ・余白 --- */
 	--control-height: 2.5rem;
 	--control-height-sm: 2rem;
+	--button-padding: 0.5rem 1rem;
+	--button-padding-sm: 0.25rem 0.5rem;
+	--button-action-width: 16rem;
 	/*メッセージ関連*/
 	--color-bg-message-is-mine: #E9E4F0; /* 薄紫色 */
 	--color-bg-message-is-other: #EEEEEE; /* 薄灰色 */
@@ -61,7 +64,6 @@ h1, h2, h3, h4, h5, h6 {
 
 h1, h2 {
 	text-align: center;
-	border-top: 1px solid var(--color-border);
 	background-color: var(--color-bg-title);
 }
 

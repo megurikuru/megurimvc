@@ -52,7 +52,7 @@
 @* 新着投稿一覧 *@
 @if (Model.Posts.Any()) {
 	<h1>@SharedLocalizer["Home_LatestPostsHeading"]</h1>
-	<div id="post-list">
+	<div id="post-list" class="content-list">
 		@* 投稿リストをループして描画 *@
 		@foreach (var post in Model.Posts) {
 			<partial name="_PostItem" model="new PostItemViewModel {

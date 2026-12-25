@@ -29,7 +29,7 @@
 	</ul>
 </nav>
 
-<article>
+<article class="paragraph-layout">
 	@* 編集権限がない場合（作成者以外）の注意メッセージ *@
 	@if (!Model.CanEdit) {	
 		<p>@SharedLocalizer["Tag_OnlyOwnerCanEdit"]</p>

@@ -421,7 +421,6 @@
 /* --- GitHub互換 Markdown 本文表示 (.markdown-body) --- */
 article .post-body.markdown-body {
 	padding: 0.5rem;
-	border-top: 1px solid var(--color-border);
 }
 
 article .post-body-preview.markdown-body {
@@ -448,7 +447,7 @@ article .post-body-preview.markdown-body {
 		margin-bottom: 0;
 	}
 
-	/* 見出し（base.cssの中央寄せ・背景色・境界線スタイルをリセット） */
+	/* 見出し（ページ見出しの中央寄せ・背景色・境界線スタイルをリセット） */
 	& h1,
 	& h2,
 	& h3,

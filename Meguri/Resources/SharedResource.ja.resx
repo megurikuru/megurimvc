@@ -117,7 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Validation_UserNamePolicy" xml:space="preserve"><value>半角英数字とアンダースコアを使った1〜15文字で入力してください。予約された名前は使用できません。</value></data>
+  <data name="Validation_UserNamePolicy" xml:space="preserve">
+    <value>半角英数字とアンダースコアを使った1〜15文字で入力してください。予約された名前は使用できません。</value>
+  </data>
   <data name="Nav_ToggleNavigation" xml:space="preserve">
     <value>ナビゲーションを切り替え</value>
   </data>
@@ -611,7 +613,7 @@
     <value>新しい回復コードを生成することをお勧めします。</value>
   </data>
   <data name="Manage_TwoFactorAuthentication_Disable2FA" xml:space="preserve">
-    <value>2FA を無効化</value>
+    <value>二段階認証を無効化</value>
   </data>
   <data name="Manage_TwoFactorAuthentication_ResetRecoveryCodes" xml:space="preserve">
     <value>回復コードをリセット</value>
@@ -2035,84 +2037,235 @@ meguri - 『好き』がめぐるSNS</value>
   <data name="New_Password" xml:space="preserve">
     <value>新しいパスワード</value>
   </data>
-  <data name="Header_DevelopmentNotice" xml:space="preserve"><value>開発途上です。予告なくデータが消去されたり、サービスが停止される場合があります。</value></data>
-  <data name="Footer_Privacy" xml:space="preserve"><value>プライバシーポリシー</value></data>
-  <data name="Footer_Terms" xml:space="preserve"><value>利用規約</value></data>
-  <data name="Footer_Operator" xml:space="preserve"><value>運営者</value></data>
-  <data name="Contact_PhoneLabel" xml:space="preserve"><value>電話</value></data>
-  <data name="Terms_Title" xml:space="preserve"><value>利用規約</value></data>
-  <data name="Terms_Intro" xml:space="preserve"><value>この利用規約（以下「本規約」といいます。）は、本サービス（meguri）の利用条件を定めるものです。</value></data>
-  <data name="Terms_Applicability_Title" xml:space="preserve"><value>適用</value></data>
-  <data name="Terms_Applicability_Body" xml:space="preserve"><value>本規約は、ユーザーと運営者との間の本サービスの利用に関わる一切の関係に適用されます。</value></data>
-  <data name="Terms_Prohibited_Title" xml:space="preserve"><value>禁止事項</value></data>
-  <data name="Terms_Prohibited_Body" xml:space="preserve"><value>ユーザーは、本サービスの利用にあたり、法令または公序良俗に違反する行為、他のユーザーや第三者の権利を侵害する行為、本サービスの運営を妨害する行為を行ってはなりません。</value></data>
-  <data name="Terms_ServiceChanges_Title" xml:space="preserve"><value>サービスの変更・停止</value></data>
-  <data name="Terms_ServiceChanges_Body" xml:space="preserve"><value>本サービスは現在開発中であり、運営者は、事前の通知なく本サービスの内容を変更し、または提供を停止・終了することができるものとします。また、開発および運用上の都合により、事前の通知なくデータを消去する場合があります。</value></data>
-  <data name="Terms_Disclaimer_Title" xml:space="preserve"><value>免責事項</value></data>
-  <data name="Terms_Disclaimer_Body" xml:space="preserve"><value>本サービスの利用によりユーザーに生じた損害について、運営者は一切の責任を負いません。</value></data>
-  <data name="Terms_Changes_Title" xml:space="preserve"><value>規約の変更</value></data>
-  <data name="Terms_Changes_Body" xml:space="preserve"><value>運営者は、必要と判断した場合には、ユーザーに通知することなく本規約を変更することができるものとします。</value></data>
-  <data name="Privacy_Title" xml:space="preserve"><value>プライバシーポリシー</value></data>
-  <data name="Privacy_Intro" xml:space="preserve"><value>本サービス（meguri）における個人情報の取り扱いについて、以下のとおりプライバシーポリシーを定めます。</value></data>
-  <data name="Privacy_Collected_Title" xml:space="preserve"><value>収集する情報</value></data>
-  <data name="Privacy_Collected_Body" xml:space="preserve"><value>本サービスでは、ユーザー登録やお問い合わせ等に際して、ユーザー名、メールアドレス、生年月日などの情報をご提供いただく場合があります。</value></data>
-  <data name="Privacy_Purpose_Title" xml:space="preserve"><value>利用目的</value></data>
-  <data name="Privacy_Purpose_Body" xml:space="preserve"><value>収集した情報は、本サービスの提供・維持・改善、本人確認、不正利用の防止およびお問い合わせへの対応のために利用します。</value></data>
-  <data name="Privacy_Disclosure_Title" xml:space="preserve"><value>第三者提供</value></data>
-  <data name="Privacy_Disclosure_Body" xml:space="preserve"><value>法令に基づく場合を除き、ご本人の同意なく個人情報を第三者に提供することはありません。</value></data>
-  <data name="Privacy_Cookies_Title" xml:space="preserve"><value>Cookie等の利用</value></data>
-  <data name="Privacy_Cookies_Body" xml:space="preserve"><value>本サービスでは、ログイン状態の維持や言語設定の保存などのためにCookieを使用します。</value></data>
-  <data name="Privacy_Contact_Title" xml:space="preserve"><value>お問い合わせ</value></data>
-  <data name="Privacy_Contact_Body" xml:space="preserve"><value>本ポリシーに関するお問い合わせは、運営者情報に記載のお問い合わせ先までお願いいたします。</value></data>
-  <data name="Operator_Title" xml:space="preserve"><value>運営者</value></data>
-  <data name="Operator_Individual" xml:space="preserve"><value>運営者（個人）</value></data>
-  <data name="Operator_Contact" xml:space="preserve"><value>お問い合わせ</value></data>
-  <data name="Operator_ContactForm" xml:space="preserve"><value>お問い合わせフォーム（Google フォーム）</value></data>
-  <data name="Markdown_Insert_Heading" xml:space="preserve"><value>見出し</value></data>
-  <data name="Markdown_Insert_Bold" xml:space="preserve"><value>太字</value></data>
-  <data name="Markdown_Insert_Italic" xml:space="preserve"><value>斜体</value></data>
-  <data name="Markdown_Insert_Strikethrough" xml:space="preserve"><value>取り消し線</value></data>
-  <data name="Markdown_Insert_Quote" xml:space="preserve"><value>引用テキスト</value></data>
-  <data name="Markdown_Insert_Code" xml:space="preserve"><value>コード</value></data>
-  <data name="Markdown_Insert_Link" xml:space="preserve"><value>リンクテキスト</value></data>
-  <data name="Markdown_Insert_ListItem" xml:space="preserve"><value>項目</value></data>
-  <data name="Markdown_Insert_Task" xml:space="preserve"><value>タスク</value></data>
-  <data name="Markdown_Insert_Table" xml:space="preserve"><value>| 列1 | 列2 |
+  <data name="Header_DevelopmentNotice" xml:space="preserve">
+    <value>開発途上です。予告なくデータが消去されたり、サービスが停止される場合があります。</value>
+  </data>
+  <data name="Footer_Privacy" xml:space="preserve">
+    <value>プライバシーポリシー</value>
+  </data>
+  <data name="Footer_Terms" xml:space="preserve">
+    <value>利用規約</value>
+  </data>
+  <data name="Footer_Operator" xml:space="preserve">
+    <value>運営者</value>
+  </data>
+  <data name="Contact_PhoneLabel" xml:space="preserve">
+    <value>電話</value>
+  </data>
+  <data name="Terms_Title" xml:space="preserve">
+    <value>利用規約</value>
+  </data>
+  <data name="Terms_Intro" xml:space="preserve">
+    <value>この利用規約（以下「本規約」といいます。）は、本サービス（meguri）の利用条件を定めるものです。</value>
+  </data>
+  <data name="Terms_Applicability_Title" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="Terms_Applicability_Body" xml:space="preserve">
+    <value>本規約は、ユーザーと運営者との間の本サービスの利用に関わる一切の関係に適用されます。</value>
+  </data>
+  <data name="Terms_Prohibited_Title" xml:space="preserve">
+    <value>禁止事項</value>
+  </data>
+  <data name="Terms_Prohibited_Body" xml:space="preserve">
+    <value>ユーザーは、本サービスの利用にあたり、法令または公序良俗に違反する行為、他のユーザーや第三者の権利を侵害する行為、本サービスの運営を妨害する行為を行ってはなりません。</value>
+  </data>
+  <data name="Terms_ServiceChanges_Title" xml:space="preserve">
+    <value>サービスの変更・停止</value>
+  </data>
+  <data name="Terms_ServiceChanges_Body" xml:space="preserve">
+    <value>本サービスは現在開発中であり、運営者は、事前の通知なく本サービスの内容を変更し、または提供を停止・終了することができるものとします。また、開発および運用上の都合により、事前の通知なくデータを消去する場合があります。</value>
+  </data>
+  <data name="Terms_Disclaimer_Title" xml:space="preserve">
+    <value>免責事項</value>
+  </data>
+  <data name="Terms_Disclaimer_Body" xml:space="preserve">
+    <value>本サービスの利用によりユーザーに生じた損害について、運営者は一切の責任を負いません。</value>
+  </data>
+  <data name="Terms_Changes_Title" xml:space="preserve">
+    <value>規約の変更</value>
+  </data>
+  <data name="Terms_Changes_Body" xml:space="preserve">
+    <value>運営者は、必要と判断した場合には、ユーザーに通知することなく本規約を変更することができるものとします。</value>
+  </data>
+  <data name="Privacy_Title" xml:space="preserve">
+    <value>プライバシーポリシー</value>
+  </data>
+  <data name="Privacy_Intro" xml:space="preserve">
+    <value>本サービス（meguri）における個人情報の取り扱いについて、以下のとおりプライバシーポリシーを定めます。</value>
+  </data>
+  <data name="Privacy_Collected_Title" xml:space="preserve">
+    <value>収集する情報</value>
+  </data>
+  <data name="Privacy_Collected_Body" xml:space="preserve">
+    <value>本サービスでは、ユーザー登録やお問い合わせ等に際して、ユーザー名、メールアドレス、生年月日などの情報をご提供いただく場合があります。</value>
+  </data>
+  <data name="Privacy_Purpose_Title" xml:space="preserve">
+    <value>利用目的</value>
+  </data>
+  <data name="Privacy_Purpose_Body" xml:space="preserve">
+    <value>収集した情報は、本サービスの提供・維持・改善、本人確認、不正利用の防止およびお問い合わせへの対応のために利用します。</value>
+  </data>
+  <data name="Privacy_Disclosure_Title" xml:space="preserve">
+    <value>第三者提供</value>
+  </data>
+  <data name="Privacy_Disclosure_Body" xml:space="preserve">
+    <value>法令に基づく場合を除き、ご本人の同意なく個人情報を第三者に提供することはありません。</value>
+  </data>
+  <data name="Privacy_Cookies_Title" xml:space="preserve">
+    <value>Cookie等の利用</value>
+  </data>
+  <data name="Privacy_Cookies_Body" xml:space="preserve">
+    <value>本サービスでは、ログイン状態の維持や言語設定の保存などのためにCookieを使用します。</value>
+  </data>
+  <data name="Privacy_Contact_Title" xml:space="preserve">
+    <value>お問い合わせ</value>
+  </data>
+  <data name="Privacy_Contact_Body" xml:space="preserve">
+    <value>本ポリシーに関するお問い合わせは、運営者情報に記載のお問い合わせ先までお願いいたします。</value>
+  </data>
+  <data name="Operator_Title" xml:space="preserve">
+    <value>運営者</value>
+  </data>
+  <data name="Operator_Individual" xml:space="preserve">
+    <value>運営者（個人）</value>
+  </data>
+  <data name="Operator_Contact" xml:space="preserve">
+    <value>お問い合わせ</value>
+  </data>
+  <data name="Operator_ContactForm" xml:space="preserve">
+    <value>お問い合わせフォーム（Google フォーム）</value>
+  </data>
+  <data name="Markdown_Insert_Heading" xml:space="preserve">
+    <value>見出し</value>
+  </data>
+  <data name="Markdown_Insert_Bold" xml:space="preserve">
+    <value>太字</value>
+  </data>
+  <data name="Markdown_Insert_Italic" xml:space="preserve">
+    <value>斜体</value>
+  </data>
+  <data name="Markdown_Insert_Strikethrough" xml:space="preserve">
+    <value>取り消し線</value>
+  </data>
+  <data name="Markdown_Insert_Quote" xml:space="preserve">
+    <value>引用テキスト</value>
+  </data>
+  <data name="Markdown_Insert_Code" xml:space="preserve">
+    <value>コード</value>
+  </data>
+  <data name="Markdown_Insert_Link" xml:space="preserve">
+    <value>リンクテキスト</value>
+  </data>
+  <data name="Markdown_Insert_ListItem" xml:space="preserve">
+    <value>項目</value>
+  </data>
+  <data name="Markdown_Insert_Task" xml:space="preserve">
+    <value>タスク</value>
+  </data>
+  <data name="Markdown_Insert_Table" xml:space="preserve">
+    <value>| 列1 | 列2 |
 | --- | --- |
-| 内容1 | 内容2 |</value></data>
-  <data name="Markdown_Insert_ImageAlt" xml:space="preserve"><value>画像</value></data>
-  <data name="Manage_Nav_Backup" xml:space="preserve"><value>バックアップ</value></data>
-  <data name="Manage_Backup_Title" xml:space="preserve"><value>データのバックアップ</value></data>
-  <data name="Manage_Backup_Description" xml:space="preserve"><value>プロフィール・参加界隈・投稿・コメント・参加している会話（DM全体）・リアクション・画像を ZIP ファイルにまとめてダウンロードできます。上限サイズは {0}MB です（超過時は新しい日付のデータを優先し、古いものを除外します）。作成は {1} 日に 1 回まで、ファイルの保存期間は {2} 日間です。</value></data>
-  <data name="Manage_Backup_PrivacyNotice" xml:space="preserve"><value>※参加している会話のバックアップには、会話相手の発言および添付画像も含まれます。ダウンロードしたファイルの取り扱いには十分ご注意ください。</value></data>
-  <data name="Manage_Backup_Disabled" xml:space="preserve"><value>現在、バックアップ機能は無効になっています。</value></data>
-  <data name="Manage_Backup_EmailNotConfirmed" xml:space="preserve"><value>バックアップを作成するには、メールアドレスの確認を完了してください。</value></data>
-  <data name="Manage_Backup_InProgress" xml:space="preserve"><value>現在バックアップを作成中です。準備が完了したら登録メールアドレス宛にお知らせします。</value></data>
-  <data name="Manage_Backup_CooldownNotice" xml:space="preserve"><value>次回のバックアップ作成可能日時:</value></data>
-  <data name="Manage_Backup_RequestButton" xml:space="preserve"><value>バックアップを作成</value></data>
-  <data name="Manage_Backup_Requested" xml:space="preserve"><value>バックアップの作成を受け付けました。準備が完了したらメールでお知らせします。</value></data>
-  <data name="Manage_Backup_DownloadButton" xml:space="preserve"><value>ZIPをダウンロード</value></data>
-  <data name="Manage_Backup_DownloadUnavailable" xml:space="preserve"><value>このバックアップは有効期限切れ、またはダウンロードできません。</value></data>
-  <data name="Manage_Backup_LatestTitle" xml:space="preserve"><value>最新のバックアップ</value></data>
-  <data name="Manage_Backup_Field_Status" xml:space="preserve"><value>状態</value></data>
-  <data name="Manage_Backup_Field_RequestedAt" xml:space="preserve"><value>リクエスト日時</value></data>
-  <data name="Manage_Backup_Field_CompletedAt" xml:space="preserve"><value>完了日時</value></data>
-  <data name="Manage_Backup_Field_ExpiresAt" xml:space="preserve"><value>保存期限</value></data>
-  <data name="Manage_Backup_Field_Size" xml:space="preserve"><value>ファイルサイズ</value></data>
-  <data name="Manage_Backup_Field_Counts" xml:space="preserve"><value>収録件数</value></data>
-  <data name="Manage_Backup_CountsFormat" xml:space="preserve"><value>投稿 {0} 件 / コメント {1} 件 / メッセージ {2} 件 / 画像 {3} 件</value></data>
-  <data name="Manage_Backup_TruncatedNotice" xml:space="preserve"><value>上限サイズ（{0}MB）に達したため、古いデータを除外しました（除外: 投稿 {1} 件 / コメント {2} 件 / メッセージ {3} 件 / 画像 {4} 件）。</value></data>
-  <data name="Manage_Backup_OldestIncluded" xml:space="preserve"><value>収録された最古の日時</value></data>
-  <data name="Manage_Backup_Status_Pending" xml:space="preserve"><value>待機中</value></data>
-  <data name="Manage_Backup_Status_Processing" xml:space="preserve"><value>作成中</value></data>
-  <data name="Manage_Backup_Status_Completed" xml:space="preserve"><value>準備完了</value></data>
-  <data name="Manage_Backup_Status_Failed" xml:space="preserve"><value>失敗</value></data>
-  <data name="Manage_Backup_Status_Expired" xml:space="preserve"><value>期限切れ</value></data>
-  <data name="Manage_Backup_Status_Cancelled" xml:space="preserve"><value>キャンセル済み</value></data>
-  <data name="Backup_Error_TimedOut" xml:space="preserve"><value>バックアップの作成がタイムアウトしました。時間をおいて再度お試しください。</value></data>
-  <data name="Backup_Error_GenerationFailed" xml:space="preserve"><value>バックアップの作成に失敗しました。時間をおいて再度お試しください。</value></data>
-  <data name="Email_BackupReady_Subject" xml:space="preserve"><value>バックアップの準備が完了しました</value></data>
-  <data name="Email_BackupReady_Body" xml:space="preserve"><value>リクエストいただいたデータのバックアップ準備が完了しました。
+| 内容1 | 内容2 |</value>
+  </data>
+  <data name="Markdown_Insert_ImageAlt" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="Manage_Nav_Backup" xml:space="preserve">
+    <value>バックアップ</value>
+  </data>
+  <data name="Manage_Backup_Title" xml:space="preserve">
+    <value>データのバックアップ</value>
+  </data>
+  <data name="Manage_Backup_Description" xml:space="preserve">
+    <value>プロフィール・参加界隈・投稿・コメント・参加している会話（DM全体）・リアクション・画像を ZIP ファイルにまとめてダウンロードできます。上限サイズは {0}MB です（超過時は新しい日付のデータを優先し、古いものを除外します）。作成は {1} 日に 1 回まで、ファイルの保存期間は {2} 日間です。</value>
+  </data>
+  <data name="Manage_Backup_PrivacyNotice" xml:space="preserve">
+    <value>※参加している会話のバックアップには、会話相手の発言および添付画像も含まれます。ダウンロードしたファイルの取り扱いには十分ご注意ください。</value>
+  </data>
+  <data name="Manage_Backup_Disabled" xml:space="preserve">
+    <value>現在、バックアップ機能は無効になっています。</value>
+  </data>
+  <data name="Manage_Backup_EmailNotConfirmed" xml:space="preserve">
+    <value>バックアップを作成するには、メールアドレスの確認を完了してください。</value>
+  </data>
+  <data name="Manage_Backup_InProgress" xml:space="preserve">
+    <value>現在バックアップを作成中です。準備が完了したら登録メールアドレス宛にお知らせします。</value>
+  </data>
+  <data name="Manage_Backup_CooldownNotice" xml:space="preserve">
+    <value>次回のバックアップ作成可能日時:</value>
+  </data>
+  <data name="Manage_Backup_RequestButton" xml:space="preserve">
+    <value>バックアップを作成</value>
+  </data>
+  <data name="Manage_Backup_Requested" xml:space="preserve">
+    <value>バックアップの作成を受け付けました。準備が完了したらメールでお知らせします。</value>
+  </data>
+  <data name="Manage_Backup_DownloadButton" xml:space="preserve">
+    <value>ZIPファイルをダウンロード</value>
+  </data>
+  <data name="Manage_Backup_DownloadUnavailable" xml:space="preserve">
+    <value>このバックアップは有効期限切れ、またはダウンロードできません。</value>
+  </data>
+  <data name="Manage_Backup_LatestTitle" xml:space="preserve">
+    <value>最新のバックアップ</value>
+  </data>
+  <data name="Manage_Backup_Field_Status" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="Manage_Backup_Field_RequestedAt" xml:space="preserve">
+    <value>リクエスト日時</value>
+  </data>
+  <data name="Manage_Backup_Field_CompletedAt" xml:space="preserve">
+    <value>完了日時</value>
+  </data>
+  <data name="Manage_Backup_Field_ExpiresAt" xml:space="preserve">
+    <value>保存期限</value>
+  </data>
+  <data name="Manage_Backup_Field_Size" xml:space="preserve">
+    <value>ファイルサイズ</value>
+  </data>
+  <data name="Manage_Backup_Field_Counts" xml:space="preserve">
+    <value>収録件数</value>
+  </data>
+  <data name="Manage_Backup_CountsFormat" xml:space="preserve">
+    <value>投稿 {0} 件 / コメント {1} 件 / メッセージ {2} 件 / 画像 {3} 件</value>
+  </data>
+  <data name="Manage_Backup_TruncatedNotice" xml:space="preserve">
+    <value>上限サイズ（{0}MB）に達したため、古いデータを除外しました（除外: 投稿 {1} 件 / コメント {2} 件 / メッセージ {3} 件 / 画像 {4} 件）。</value>
+  </data>
+  <data name="Manage_Backup_OldestIncluded" xml:space="preserve">
+    <value>収録された最古の日時</value>
+  </data>
+  <data name="Manage_Backup_Status_Pending" xml:space="preserve">
+    <value>待機中</value>
+  </data>
+  <data name="Manage_Backup_Status_Processing" xml:space="preserve">
+    <value>作成中</value>
+  </data>
+  <data name="Manage_Backup_Status_Completed" xml:space="preserve">
+    <value>準備完了</value>
+  </data>
+  <data name="Manage_Backup_Status_Failed" xml:space="preserve">
+    <value>失敗</value>
+  </data>
+  <data name="Manage_Backup_Status_Expired" xml:space="preserve">
+    <value>期限切れ</value>
+  </data>
+  <data name="Manage_Backup_Status_Cancelled" xml:space="preserve">
+    <value>キャンセル済み</value>
+  </data>
+  <data name="Backup_Error_TimedOut" xml:space="preserve">
+    <value>バックアップの作成がタイムアウトしました。時間をおいて再度お試しください。</value>
+  </data>
+  <data name="Backup_Error_GenerationFailed" xml:space="preserve">
+    <value>バックアップの作成に失敗しました。時間をおいて再度お試しください。</value>
+  </data>
+  <data name="Email_BackupReady_Subject" xml:space="preserve">
+    <value>バックアップの準備が完了しました</value>
+  </data>
+  <data name="Email_BackupReady_Body" xml:space="preserve">
+    <value>リクエストいただいたデータのバックアップ準備が完了しました。
 
 ログイン後、以下のバックアップ管理ページからダウンロードできます。
 {0}
@@ -2122,8 +2275,11 @@ meguri - 『好き』がめぐるSNS</value>
 セキュリティ保護のため、このメールにダウンロード用URLは記載していません。
 心当たりがない場合は、アカウントのパスワード変更や二要素認証の設定をご検討ください。
 
-meguri - 『好き』がめぐるSNS</value></data>
-  <data name="Email_BackupReady_TruncatedNote" xml:space="preserve"><value>
+meguri - 『好き』がめぐるSNS</value>
+  </data>
+  <data name="Email_BackupReady_TruncatedNote" xml:space="preserve">
+    <value>
 ※ファイルサイズ上限に達したため、古いデータの一部を除外しています。詳細は管理ページまたは ZIP 内の README.txt をご確認ください。
-</value></data>
+</value>
+  </data>
 </root>

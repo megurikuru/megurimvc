@@ -119,7 +119,7 @@ input[type="radio"] {
 	display: flex; /* 自身：縦並びFlexコンテナ / 子：gapで余白を統一 */
 	flex-direction: column;
 	gap: 0.5rem;
-	padding: 0.5rem 0.5rem 0 0.5rem;
+	padding-inline: 0.5rem;
 
 	&[hidden],
 	& [hidden] {
@@ -234,9 +234,6 @@ article .account .field-hint {
 }
 
 .date-search {
-	padding: 0.5rem 0.5rem 0 0.5rem;
-	border-top: 1px solid var(--color-border);
-
 	input[type="date"] {
 		position: relative;
 		-webkit-appearance: none;

@@ -42,10 +42,12 @@
 	}
 </div>
 
-<div id="post-list">
+<div id="post-list" class="content-list">
 	<h1>@SharedLocalizer["Profile_PostListHeading"]</h1>
 	@if (!Model.Posts.Any()) {
-		<p>@SharedLocalizer["Common_NoItems"]</p>
+		<div class="empty-list">
+			<p>@SharedLocalizer["Common_NoItems"]</p>
+		</div>
 	} else {
 		@foreach (var post in Model.Posts) {
 			<partial name="_PostItem" model="new PostItemViewModel { 

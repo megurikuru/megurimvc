@@ -4,18 +4,20 @@
 }
 
 <h1 >@SharedLocalizer["Error_Heading"]</h1>
-<h2 >@SharedLocalizer["Error_SubHeading"]</h2>
-
-@if (Model?.ShowRequestId == true) {
-    <p>
-        <strong>@SharedLocalizer["Error_RequestIdLabel"]</strong> <code>@Model.RequestId</code>
-    </p>
-}
-
-<h3>@SharedLocalizer["Error_DevModeHeading"]</h3>
-<p>
-    @Html.Raw(SharedLocalizer["Error_DevModeP1"].Value)
-</p>
-<p>
-    @Html.Raw(SharedLocalizer["Error_DevModeP2"].Value)
-</p>
+<article class="information-layout">
+    <h2 >@SharedLocalizer["Error_SubHeading"]</h2>
+    <div class="information-body paragraph-layout">
+        @if (Model?.ShowRequestId == true) {
+            <p>
+                <strong>@SharedLocalizer["Error_RequestIdLabel"]</strong> <code>@Model.RequestId</code>
+            </p>
+        }
+        <h3>@SharedLocalizer["Error_DevModeHeading"]</h3>
+        <p>
+            @Html.Raw(SharedLocalizer["Error_DevModeP1"].Value)
+        </p>
+        <p>
+            @Html.Raw(SharedLocalizer["Error_DevModeP2"].Value)
+        </p>
+    </div>
+</article>

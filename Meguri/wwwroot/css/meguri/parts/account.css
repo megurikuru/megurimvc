@@ -3,7 +3,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 0.5rem;
-	padding: 0.5rem 0.5rem 0 0.5rem;
+	padding-inline: 0.5rem;
 
 	& [hidden] {
 		display: none;
@@ -21,15 +21,15 @@
 		}
 	}
 
-	& + .account {
-		margin-top: 0.5rem;
-		padding-top: 0;
-	}
 	/* フォーム直下の直接の子要素コンテナ内の縦余白を適用 */
 	& > div:not([hidden], .inline-actions, .option-row, .file-upload) {
 		display: flex;
 		flex-direction: column;
 		gap: 0.5rem;
+
+		& > p {
+			padding: 0;
+		}
 	}
 
 	& h3 {
@@ -38,6 +38,11 @@
 
 	& > .inline-actions {
 		margin: 0;
+	}
+
+	form& > p,
+	article form& > p {
+		padding: 0;
 	}
 
 	& [hidden] {
@@ -117,14 +122,14 @@
 		}
 	}
 
-	& button:not([hidden], .btn-sm, .image-preview-remove, .password-toggle):not(.inline-actions button) {
+	& button:not([hidden], .btn-sm, .image-preview-remove, .password-toggle):not(.inline-actions button, .input-group button) {
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		width: 100%;
 		min-height: var(--control-height);
 		margin-inline: auto;
-		padding: 0.65rem 1.5rem;
+		padding: var(--button-padding);
 		font-size: 1rem;
 	}
 
@@ -161,7 +166,7 @@
 		}
 	}
 
-	& > a {
+	& > a:not(.button-like) {
 		line-height: 2rem;
 	}
 }

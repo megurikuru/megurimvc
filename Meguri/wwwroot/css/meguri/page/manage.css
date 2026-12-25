@@ -5,6 +5,20 @@ body[data-controller="Manage" i] {
 		border-top: 1px solid var(--color-border);
 	}
 
+	.manage-section-layout > .description p {
+		padding-top: 0;
+	}
+
+	.manage-section-layout > .inline-actions {
+		margin: 0;
+		padding: 0.5rem;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.two-factor-layout > .account:not(:last-child) {
+		padding-bottom: 0;
+	}
+
 	#qrCode {
 		display: block;
 		width: fit-content;
@@ -46,24 +60,6 @@ body[data-controller="Manage" i] {
 		}
 	}
 
-	&[data-action="TwoFactorAuthentication"] {
-		main article h2 + .account {
-			border-top: 1px solid var(--color-border);
-		}
-	}
-
-	&[data-action="EnableAuthenticator"] {
-		main article h2 + .description {
-			border-top: 1px solid var(--color-border);
-		}
-	}
-
-	&[data-action="ResetAuthenticatorWarning"] {
-		main h2 + form {
-			border-top: 1px solid var(--color-border);
-		}
-	}
-
 	&[data-action="Backup"] {
 		article {
 			padding: 0;
@@ -82,8 +78,30 @@ body[data-controller="Manage" i] {
 			margin-top: 0.5rem;
 			border-top: 1px solid var(--color-border);
 
-			& dl {
-				padding: 0 0.5rem;
+			& h3 {
+				padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+			}
+
+			& .backup-details {
+				width: calc(100% - 1rem);
+				margin-inline: 0.5rem;
+				table-layout: fixed;
+				border-collapse: collapse;
+
+				& th,
+				& td {
+					padding: 0.5rem;
+					border: 1px solid var(--color-border);
+					text-align: left;
+					vertical-align: top;
+					overflow-wrap: anywhere;
+				}
+
+				& th {
+					width: 30%;
+					background-color: var(--color-bg-title);
+					font-weight: normal;
+				}
 			}
 		}
 

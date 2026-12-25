@@ -6,7 +6,7 @@
 			<ul><li>@messageError</li></ul>
 		</div>
 	}
-	<form asp-action="SendMessage" method="post" enctype="multipart/form-data" autocomplete="off">
+	<form asp-action="SendMessage" method="post" enctype="multipart/form-data" autocomplete="off" class="form-field-stack">
 		@Html.AntiForgeryToken()
 		<input type="hidden" name="conversationId" value="@Model.Conversation.Id" />
 		@* 返信ボタンで返信先IDと案内を設定し、取り消すとIDを空にして通常の投稿へ戻す。 *@

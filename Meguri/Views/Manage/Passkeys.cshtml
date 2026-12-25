@@ -25,27 +25,29 @@
 	</div>
 </article>
 <article>
-	<form asp-action="AddPasskey" method="post" class="account">
-		<input type="hidden" name="credentialJson" />
-		<div>
-			<label for="passkeyName">@SharedLocalizer["Manage_Passkeys_Name"]</label>
-			<input id="passkeyName" class="form-control" name="name" maxlength="100" />
-		</div>
-		<div>
-			<button type="button" data-passkey="create" data-options-url="@Url.Action("PasskeyCreationOptions", "Manage")" data-error-text="@SharedLocalizer["Manage_Passkeys_Failed"]">@SharedLocalizer["Manage_Passkeys_Add"]</button>
-			<span data-passkey-message></span>
-		</div>
-	</form>
-
-	@if (Model.CanRemovePasswordAnd2fa) {
-		<form asp-action="RemovePasswordAndTwoFactor" method="post" class="account" data-confirm="@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Confirm"]">
+	<div class="account-stack">
+		<form asp-action="AddPasskey" method="post" class="account">
+			<input type="hidden" name="credentialJson" />
 			<div>
-				<label>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Title"]</label>
-				<p>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Description"]</p>
+				<label for="passkeyName">@SharedLocalizer["Manage_Passkeys_Name"]</label>
+				<input id="passkeyName" class="form-control" name="name" maxlength="100" />
 			</div>
-			<button type="submit">@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Button"]</button>
+			<div>
+				<button type="button" data-passkey="create" data-options-url="@Url.Action("PasskeyCreationOptions", "Manage")" data-error-text="@SharedLocalizer["Manage_Passkeys_Failed"]">@SharedLocalizer["Manage_Passkeys_Add"]</button>
+				<span data-passkey-message></span>
+			</div>
 		</form>
-	}
+
+		@if (Model.CanRemovePasswordAnd2fa) {
+			<form asp-action="RemovePasswordAndTwoFactor" method="post" class="account" data-confirm="@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Confirm"]">
+				<div>
+					<label>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Title"]</label>
+					<p>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Description"]</p>
+				</div>
+				<button type="submit">@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Button"]</button>
+			</form>
+		}
+	</div>
 </article>
 @section Scripts {
 	<script type="module" src="~/js/passkey.js" asp-append-version="true"></script>

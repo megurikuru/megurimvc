@@ -611,7 +611,7 @@
     <value>You should generate a new set of recovery codes.</value>
   </data>
   <data name="Manage_TwoFactorAuthentication_Disable2FA" xml:space="preserve">
-    <value>Disable 2FA</value>
+    <value>Disable two-factor authentication</value>
   </data>
   <data name="Manage_TwoFactorAuthentication_ResetRecoveryCodes" xml:space="preserve">
     <value>Reset recovery codes</value>

@@ -5,16 +5,30 @@ body[data-controller="Message" i] {
 		margin-top: 0.5rem;
 	}
 
-	article:first-of-type {
+	.date-search {
+		padding: 0.5rem 0.5rem 0 0.5rem;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.conversation-list {
+		margin-top: 0.5rem;
+
+		& > article {
+			padding-bottom: 0.5rem;
+		}
+	}
+
+	main > article {
 		margin-top: 0.5rem;
 	}
 
-	article:not(:first-of-type) {
-		margin-top: 0;
+	.article-header + p,
+	.no-message > h2 + p {
+		border-top: 1px solid var(--color-border);
 	}
 
-	.article-header + p {
-		border-top: 1px solid var(--color-border);
+	.no-message > .button-wrap {
+		padding-top: 0.5rem;
 	}
 
 	span.description {

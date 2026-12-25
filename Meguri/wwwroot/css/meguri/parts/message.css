@@ -3,10 +3,6 @@
 /* メッセージ一覧 */
 #messageContainer {
 	display: block;
-	
-	& > p:first-of-type {
-		border-top: 1px solid var(--color-border);
-	}
 
 	& > :not([hidden]) ~ :not([hidden]) {
 		margin-top: 0.5rem;
@@ -234,8 +230,6 @@
 }
 
 .message-composer {
-	border-top: 1px solid var(--color-border);
-
 	& > form {
 		display: block;
 	}
@@ -270,7 +264,7 @@
 .message-reply-notice button.btn-sm {
 	min-height: var(--control-height-sm);
 	min-width: var(--control-height-sm);
-	padding: 0.5rem;
+	padding: var(--button-padding-sm);
 }
 
 #messageContainer [hidden],

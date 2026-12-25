@@ -1,13 +1,7 @@
 ﻿/* タグ一覧・タグバッジ部品 */
 .tag-wrap {
 	display: block;
-	margin-top: 0.5rem;
-	padding: 0.5rem 0.5rem 0.5rem 0.5rem;
-	border-top: 1px solid var(--color-border);
-
-	&:last-child {
-		padding-bottom: 0.5rem;
-	}
+	padding: 0.5rem;
 
 	& > :not([hidden]):not(:empty) ~ :not([hidden]):not(:empty) {
 		margin-top: 0.5rem;
