@@ -1,4 +1,6 @@
-﻿<head>
+﻿@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebHostEnvironment
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersionProvider
+<head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	@if (ViewData["IsHomePage"] as bool? == true) {
@@ -10,4 +12,5 @@
 	}
 	<link rel="icon" type="image/svg+xml" href="~/favicon.svg" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/style.css" />
+	@JsImportMapHelper.RenderImportMap(Context, WebHostEnvironment, FileVersionProvider)
 </head>

@@ -120,7 +120,7 @@ For shared UI text, update the same key in `Resources/SharedResource.ja.resx` an
 
 ### Changing CSS or JavaScript
 
-Prefer reusing shared component classes (`.panel`, `.panel-title`, `.panel-body`, `.stack`, `.form-field`, etc.), and when CSS edits are needed, determine which layer or component file under `wwwroot/css/meguri/` owns the responsibility. Check related UI behavior across mobile and PC viewports, basic operation with and without JavaScript, image attachment and reordering, and Markdown preview. Files under `wwwroot/lib/` are vendor assets; put meguri-specific code in `wwwroot/js/meguri/` or `wwwroot/css/meguri/` instead.
+Prefer reusing shared component classes (`.panel`, `.panel-title`, `.panel-body`, `.stack`, `.form-field`, etc.), and when CSS edits are needed, determine which layer or component file under `wwwroot/css/meguri/` owns the responsibility. Check related UI behavior across mobile and PC viewports, basic operation with and without JavaScript, image attachment and reordering, and Markdown preview. Files under `wwwroot/lib/` are vendor assets; put meguri-specific code in `wwwroot/js/meguri/` or `wwwroot/css/meguri/` instead. ES modules under `wwwroot/js/` are automatically mapped to content-hashed URLs (`?v=...`) via the `<script type="importmap">` emitted in `Views/Shared/_Head.cshtml` (`Helpers/JsImportMapHelper.cs`).
 
 ### Changing Images, Markdown, or External Integrations
 

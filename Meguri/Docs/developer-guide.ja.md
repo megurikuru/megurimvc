@@ -120,7 +120,7 @@ meguri は .NET 10 / ASP.NET Core MVC の単一アプリケーションです。
 
 ### CSS・JavaScript を変更する
 
-パネル・余白・フォームなどの共通部品クラス（`.panel`、`.panel-title`、`.panel-body`、`.stack`、`.form-field` など）を優先して再利用し、変更が必要な場合は `wwwroot/css/meguri/` 配下のどのレイヤー・コンポーネント CSS が責務を持つか確認して編集します。JavaScript が有効な場合と無効な場合の基本操作、モバイル／PC 表示、画像添付・並べ替え、Markdown プレビューなど関連 UI も確認します。ライブラリ配下の `wwwroot/lib/` はベンダー資産なので、meguri 固有の処理は `wwwroot/js/meguri/` や `wwwroot/css/meguri/` に置きます。
+パネル・余白・フォームなどの共通部品クラス（`.panel`、`.panel-title`、`.panel-body`、`.stack`、`.form-field` など）を優先して再利用し、変更が必要な場合は `wwwroot/css/meguri/` 配下のどのレイヤー・コンポーネント CSS が責務を持つか確認して編集します。JavaScript が有効な場合と無効な場合の基本操作、モバイル／PC 表示、画像添付・並べ替え、Markdown プレビューなど関連 UI も確認します。ライブラリ配下の `wwwroot/lib/` はベンダー資産なので、meguri 固有の処理は `wwwroot/js/meguri/` や `wwwroot/css/meguri/` に置きます。`wwwroot/js/` 配下の ES Module は `Views/Shared/_Head.cshtml`（`Helpers/JsImportMapHelper.cs`）が出力する `<script type="importmap">` によってファイルハッシュ付き URL（`?v=...`）へ自動解決されます。
 
 ### 画像・Markdown・外部連携を変更する
 

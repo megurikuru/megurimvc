@@ -47,9 +47,9 @@ namespace Meguri.Controllers {
         private static List<TagInputItem> BuildTagInputItems(List<PostTagInputViewModel>? tagItems, List<string>? legacyTags) {
             if (tagItems != null && tagItems.Count > 0) {
                 return tagItems
-                    .Where(i => i != null && (!string.IsNullOrWhiteSpace(i.Text) || (i.ConceptId.HasValue && i.ConceptId.Value > 0)))
+                    .Where(i => i != null && (!TagService.IsInvalidPlaceholderTagText(i.Text) || (i.ConceptId.HasValue && i.ConceptId.Value > 0)))
                     .Select(i => new TagInputItem {
-                        Text = i.Text?.Trim() ?? string.Empty,
+                        Text = TagService.IsInvalidPlaceholderTagText(i.Text) ? string.Empty : i.Text!.Trim(),
                         ConceptId = i.ConceptId,
                         CreateNewConcept = i.CreateNewConcept,
                         Description = i.Description
@@ -59,7 +59,7 @@ namespace Meguri.Controllers {
 
             if (legacyTags != null && legacyTags.Count > 0) {
                 return legacyTags
-                    .Where(t => !string.IsNullOrWhiteSpace(t))
+                    .Where(t => !TagService.IsInvalidPlaceholderTagText(t))
                     .Select(t => new TagInputItem { Text = t.Trim() })
                     .ToList();
             }
@@ -709,8 +709,10 @@ namespace Meguri.Controllers {
                 return RedirectToAction(nameof(Details), new { id = post.Id });
             }
 
-            var trimmed = tagText?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(trimmed) && (!conceptId.HasValue || conceptId.Value <= 0)) {
+            var trimmed = TagService.IsInvalidPlaceholderTagText(tagText)
+                ? string.Empty
+                : tagText.Trim();
+            if (string.IsNullOrEmpty(trimmed) && (!conceptId.HasValue || conceptId.Value <= 0)) {
                 return RedirectToAction(nameof(Details), new { id = post.Id });
             }
 

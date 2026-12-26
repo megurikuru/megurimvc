@@ -120,6 +120,14 @@ function renderInlineNewHomographCreator(container, rawText, onConfirm) {
     };
 }
 
+function toTrimmedString(value) {
+    return typeof value === 'string' ? value.trim() : '';
+}
+
+function isInvalidPlaceholderTagText(value) {
+    return !value || value.toLowerCase() === '[object object]';
+}
+
 export class TagManager {
     static selectedTags = [];
     static maxTags = 10;
@@ -129,7 +137,7 @@ export class TagManager {
     static normalizeTagEntry(raw) {
         if (typeof raw === 'string') {
             const trimmed = raw.trim();
-            if (!trimmed) return null;
+            if (isInvalidPlaceholderTagText(trimmed)) return null;
             return {
                 text: trimmed,
                 conceptId: null,
@@ -139,14 +147,16 @@ export class TagManager {
             };
         }
         if (raw && typeof raw === 'object') {
-            const text = String(raw.text ?? raw.Text ?? '').trim();
+            const text = toTrimmedString(raw.text ?? raw.Text);
+            if (text.toLowerCase() === '[object object]') return null;
+
             const rawConceptId = raw.conceptId ?? raw.ConceptId;
             const conceptId = rawConceptId !== null && rawConceptId !== undefined && rawConceptId !== '' && Number(rawConceptId) > 0
                 ? Number(rawConceptId)
                 : null;
             const createNewConcept = Boolean(raw.createNewConcept ?? raw.CreateNewConcept);
-            const description = String(raw.description ?? raw.Description ?? '').trim() || null;
-            const hint = String(raw.hint ?? raw.Hint ?? description ?? '').trim() || null;
+            const description = toTrimmedString(raw.description ?? raw.Description) || null;
+            const hint = toTrimmedString(raw.hint ?? raw.Hint) || description || null;
 
             if (!text && !conceptId) return null;
             return {
@@ -234,8 +244,14 @@ export class TagManager {
         this.clearInputAndSuggestions();
     }
 
-    static addTag(tagText) {
-        this.addTagItem({ text: tagText });
+    static addTag(tagOrItem) {
+        if (tagOrItem && typeof tagOrItem === 'object') {
+            this.addTagItem(tagOrItem);
+            return;
+        }
+        if (typeof tagOrItem === 'string') {
+            this.addTagItem({ text: tagOrItem });
+        }
     }
 
     static async addFromInput() {

@@ -360,6 +360,63 @@ namespace Meguri.Tests {
             Assert.Equal("アニメ作品Bのミカリ", updatedConcept.Description);
         }
 
+        [Fact]
+        public async Task ObjectObjectPlaceholder_IsIgnoredAcrossTagServiceAndControllers() {
+            await using var db = CreateDatabase();
+            db.Fandoms.Add(new Fandom { Id = 2, Name = "Anime Fandom", ParentFandomId = 1 });
+            db.FandomUsers.Add(new FandomUser { FandomId = 2, UserId = "owner" });
+            await db.SaveChangesAsync();
+
+            var tagService = new TagService(db);
+
+            // Direct TagService calls ignore "[object Object]" (case-insensitive, including CreateNewConcept)
+            var directResolved = await tagService.ResolveOrCreateTagsAsync(
+                [
+                    new TagInputItem { Text = "[object Object]" },
+                    new TagInputItem { Text = " [OBJECT OBJECT] ", CreateNewConcept = true, Description = "broken" },
+                    new TagInputItem { Text = "ガブリエル" }
+                ],
+                userId: "owner",
+                languageCode: "ja");
+
+            var validTag = Assert.Single(directResolved);
+            Assert.Equal("ガブリエル", validTag.TagText);
+
+            var legacyResolved = await tagService.GetOrCreateTagsAsync(
+                ["[object Object]", "ラファエル"],
+                userId: "owner",
+                languageCode: "ja");
+            Assert.Equal("ラファエル", Assert.Single(legacyResolved).TagText);
+
+            // PostController.Create with stale legacy Tags[] ignores "[object Object]" and keeps valid tags
+            var postController = CreatePostController(db, tagService, "owner");
+            var createResult = Assert.IsType<RedirectToActionResult>(await postController.Create(new PostCreateViewModel {
+                FandomId = 2,
+                Name = "テスト投稿",
+                Text = "本文",
+                IsPublic = true,
+                Tags = ["[object Object]", "ガブリエル"]
+            }));
+            Assert.Equal("Details", createResult.ActionName);
+
+            var createdPostId = Assert.IsType<long>(createResult.RouteValues!["id"]);
+            var attachedTagTexts = await db.PostTags
+                .Where(pt => pt.PostId == createdPostId)
+                .Select(pt => pt.Tag!.TagText)
+                .ToListAsync();
+            Assert.Equal(["ガブリエル"], attachedTagTexts);
+
+            // PostController.AddTag ignores "[object Object]"
+            await postController.AddTag(createdPostId, "[object Object]");
+
+            // TagController.CreateHomograph and AddSynonym ignore "[object Object]"
+            var tagController = CreateTagController(db, tagService, "owner");
+            await tagController.CreateHomograph("[object Object]", "invalid", fromConceptId: validTag.TagConceptId);
+            await tagController.AddSynonym(validTag.TagConceptId, "[object Object]");
+
+            Assert.False(await db.Tags.AnyAsync(t => t.NormalizedText == "[object object]"));
+        }
+
         private static ApplicationDbContext CreateDatabase() {
             var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);

@@ -61,6 +61,13 @@ namespace Meguri.Services {
             return trimmed.Length > MaxDescriptionLength ? trimmed[..MaxDescriptionLength] : trimmed;
         }
 
+        public static bool IsInvalidPlaceholderTagText(string? text) {
+            if (string.IsNullOrWhiteSpace(text)) {
+                return true;
+            }
+            return string.Equals(text.Trim(), "[object Object]", StringComparison.OrdinalIgnoreCase);
+        }
+
         public async Task<List<Tag>> ResolveOrCreateTagsAsync(
             IEnumerable<TagInputItem> items,
             string? userId,
@@ -82,7 +89,9 @@ namespace Meguri.Services {
                     continue;
                 }
 
-                var trimmedText = item.Text?.Trim() ?? string.Empty;
+                var trimmedText = IsInvalidPlaceholderTagText(item.Text)
+                    ? string.Empty
+                    : item.Text!.Trim();
                 var normalized = trimmedText.ToLowerInvariant();
 
                 // 1. 既存概念IDが明示指定されている場合
@@ -267,7 +276,7 @@ namespace Meguri.Services {
             }
 
             var items = tagTexts
-                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Where(t => !IsInvalidPlaceholderTagText(t))
                 .Select(t => t.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Take(MaxTagsPerTarget)

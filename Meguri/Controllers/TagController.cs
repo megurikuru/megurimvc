@@ -636,7 +636,7 @@ namespace Meguri.Controllers {
         [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateHomograph(string tagText, string? description, long? fromConceptId = null) {
-            if (string.IsNullOrWhiteSpace(tagText)) {
+            if (TagService.IsInvalidPlaceholderTagText(tagText)) {
                 if (fromConceptId.HasValue) {
                     return RedirectToAction(nameof(Details), new { conceptId = fromConceptId.Value });
                 }
@@ -694,7 +694,7 @@ namespace Meguri.Controllers {
                 return Forbid();
             }
 
-            if (!string.IsNullOrWhiteSpace(synonymText)) {
+            if (!TagService.IsInvalidPlaceholderTagText(synonymText)) {
                 var text = synonymText.Trim();
                 if (text.Length > 100) {
                     text = text[..100];
