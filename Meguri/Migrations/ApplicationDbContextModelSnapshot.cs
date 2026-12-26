@@ -992,12 +992,12 @@ namespace Meguri.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("NormalizedText")
-                        .IsUnique();
-
-                    b.HasIndex("TagConceptId");
+                    b.HasIndex("NormalizedText");
 
                     b.HasIndex("TagText");
+
+                    b.HasIndex("TagConceptId", "NormalizedText")
+                        .IsUnique();
 
                     b.ToTable("Tags", "public");
                 });
@@ -1016,6 +1016,10 @@ namespace Meguri.Migrations
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("UserId")
                         .HasColumnType("text");

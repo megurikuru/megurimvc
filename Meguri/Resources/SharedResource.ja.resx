@@ -2360,4 +2360,82 @@ meguri - 『好き』がめぐるSNS</value>
   <data name="Manage_Options_NotifyReactions" xml:space="preserve">
     <value>投稿・コメント・メッセージへのリアクションを通知する</value>
   </data>
+  <data name="Tag_DescriptionSectionTitle" xml:space="preserve">
+    <value>補足説明（同表記タグの区別メモ）</value>
+  </data>
+  <data name="Tag_DescriptionHelp" xml:space="preserve">
+    <value>同じ表記の別タグ（別作品の同名キャラクターなど）と区別するための短い補足（最大200文字）を設定できます。投稿詳細・タグ一覧・入力補完に表示されます。</value>
+  </data>
+  <data name="Tag_DescriptionPlaceholder" xml:space="preserve">
+    <value>例: アニメ作品Aの登場人物</value>
+  </data>
+  <data name="Tag_DescriptionAutoHintFormat" xml:space="preserve">
+    <value>未入力時の自動ヒント: {0}</value>
+  </data>
+  <data name="Tag_DescriptionSaved" xml:space="preserve">
+    <value>補足説明を保存しました。</value>
+  </data>
+  <data name="Tag_DescriptionTooLong" xml:space="preserve">
+    <value>補足説明は200文字以内で入力してください。</value>
+  </data>
+  <data name="Tag_HomographSectionTitle" xml:space="preserve">
+    <value>同じ表記の別タグ</value>
+  </data>
+  <data name="Tag_HomographSectionHelp" xml:space="preserve">
+    <value>同じ表記を持つ、別の対象・作品のタグ概念です。</value>
+  </data>
+  <data name="Tag_HomographSharedTextFormat" xml:space="preserve">
+    <value>共通表記: {0}</value>
+  </data>
+  <data name="Tag_CreateHomographToggle" xml:space="preserve">
+    <value>＋ 別の意味の「{0}」タグを新しく作成する</value>
+  </data>
+  <data name="Tag_CreateHomographHelp" xml:space="preserve">
+    <value>別の作品・対象を表す新しい「{0}」タグ概念を作成します。区別しやすいよう補足説明の入力をおすすめします。</value>
+  </data>
+  <data name="Tag_CreateHomographSubmit" xml:space="preserve">
+    <value>別タグとして作成</value>
+  </data>
+  <data name="Tag_MergeSectionTitle" xml:space="preserve">
+    <value>別のタグをこのタグに統合</value>
+  </data>
+  <data name="Tag_MergeSectionHelp" xml:space="preserve">
+    <value>誤って別々に作成された同じ意味のタグをこのタグに統合します（両方のタグの作成者本人または管理者のみ実行可能）。投稿・画像・関連語の紐づけがこのタグへ引き継がれます。</value>
+  </data>
+  <data name="Tag_MergeSearchPlaceholder" xml:space="preserve">
+    <value>統合元のタグを検索して選択...</value>
+  </data>
+  <data name="Tag_MergeSubmit" xml:space="preserve">
+    <value>このタグに統合</value>
+  </data>
+  <data name="Tag_MergeConfirm" xml:space="preserve">
+    <value>選択したタグをこのタグに統合しますか？統合元のタグ概念は削除され、元に戻せません。</value>
+  </data>
+  <data name="Tag_MergeInvalidTarget" xml:space="preserve">
+    <value>統合元のタグを候補から正しく選択してください。</value>
+  </data>
+  <data name="Tag_MergeTargetNotFound" xml:space="preserve">
+    <value>統合元のタグが見つかりませんでした。</value>
+  </data>
+  <data name="Tag_MergeOwnedByOther" xml:space="preserve">
+    <value>他のユーザーが作成したタグは統合できません。</value>
+  </data>
+  <data name="Tag_MergeSuccess" xml:space="preserve">
+    <value>タグを統合しました。</value>
+  </data>
+  <data name="Tag_NewBadge" xml:space="preserve">
+    <value>新規別タグ</value>
+  </data>
+  <data name="Js_TagCreateNewHomographFormat" xml:space="preserve">
+    <value>＋ 別の意味の「{0}」を新しいタグとして作成...</value>
+  </data>
+  <data name="Js_TagNewDescriptionPlaceholder" xml:space="preserve">
+    <value>区別メモ（任意・例: 作品Bの登場人物）</value>
+  </data>
+  <data name="Js_TagCreateNewAddBtn" xml:space="preserve">
+    <value>新規別タグとして追加</value>
+  </data>
+  <data name="Js_TagSelectHomographPromptFormat" xml:space="preserve">
+    <value>「{0}」には複数のタグがあります。候補から選ぶか、別の意味の新しいタグとして作成してください。</value>
+  </data>
 </root>

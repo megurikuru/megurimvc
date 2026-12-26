@@ -34,6 +34,86 @@
 	</div>
 </section>
 
+@* 補足説明（同表記タグの区別メモ）セクション *@
+<section class="panel">
+	<h2 class="panel-title">@SharedLocalizer["Tag_DescriptionSectionTitle"]</h2>
+	<div class="panel-body stack">
+		<p class="description">@SharedLocalizer["Tag_DescriptionHelp"]</p>
+		@if (TempData["DescriptionSaved"] is string descSaved && !string.IsNullOrEmpty(descSaved)) {
+			<p>@descSaved</p>
+		}
+		@if (TempData["DescriptionError"] is string descError && !string.IsNullOrEmpty(descError)) {
+			<div role="alert">
+				<ul><li>@descError</li></ul>
+			</div>
+		}
+		@if (Model.CanEdit) {
+			<form asp-action="UpdateDescription" method="post" class="input-group">
+				@Html.AntiForgeryToken()
+				<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
+				<input type="text" class="form-control" name="description" maxlength="200" value="@Model.Description" placeholder="@SharedLocalizer["Tag_DescriptionPlaceholder"]" />
+				<button type="submit">@SharedLocalizer["Common_Save"]</button>
+			</form>
+		} else if (!string.IsNullOrWhiteSpace(Model.Description)) {
+			<p class="tag-chip">@Model.Description</p>
+		}
+		@if (string.IsNullOrWhiteSpace(Model.Description) && !string.IsNullOrWhiteSpace(Model.AutoHint)) {
+			<p class="field-hint">@string.Format(SharedLocalizer["Tag_DescriptionAutoHintFormat"].Value, Model.AutoHint)</p>
+		}
+	</div>
+</section>
+
+@* 同じ表記の別タグ一覧 & 別タグ新規作成セクション *@
+<section class="panel">
+	<h2 class="panel-title">@SharedLocalizer["Tag_HomographSectionTitle"]</h2>
+	<div class="panel-body stack">
+		<p class="description">@SharedLocalizer["Tag_HomographSectionHelp"]</p>
+		@if (Model.HomographConcepts.Count > 0) {
+			<div class="tag-list">
+				@foreach (var h in Model.HomographConcepts) {
+					<div class="tag-item">
+						<a asp-action="Details" asp-route-conceptId="@h.ConceptId" class="tag-item-link">
+							<div class="tag-item-main">
+								<div class="tag-item-name">@h.PrimaryTag</div>
+								@if (h.SharedTexts.Count > 0 && !string.Equals(h.PrimaryTag, Model.PrimaryTagText, StringComparison.OrdinalIgnoreCase)) {
+									<div class="tag-item-synonyms">@string.Format(SharedLocalizer["Tag_HomographSharedTextFormat"].Value, string.Join(", ", h.SharedTexts))</div>
+								}
+								@if (!string.IsNullOrWhiteSpace(h.Hint)) {
+									<div class="tag-item-hint">@h.Hint</div>
+								}
+							</div>
+						</a>
+						<div class="tag-item-meta">
+							@if (Model.CanEdit && h.CanMerge) {
+								<form asp-action="MergeConcept" method="post" data-confirm="@SharedLocalizer["Tag_MergeConfirm"]">
+									@Html.AntiForgeryToken()
+									<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
+									<input type="hidden" name="sourceConceptId" value="@h.ConceptId" />
+									<button type="submit" class="btn-sm">@SharedLocalizer["Tag_MergeSubmit"]</button>
+								</form>
+							}
+							<span>@h.UsageCount</span>
+						</div>
+					</div>
+				}
+			</div>
+		}
+		<details class="homograph-create-details">
+			<summary>@string.Format(SharedLocalizer["Tag_CreateHomographToggle"].Value, Model.PrimaryTagText)</summary>
+			<div class="stack">
+				<p class="description">@string.Format(SharedLocalizer["Tag_CreateHomographHelp"].Value, Model.PrimaryTagText)</p>
+				<form asp-action="CreateHomograph" method="post" class="input-group">
+					@Html.AntiForgeryToken()
+					<input type="hidden" name="tagText" value="@Model.PrimaryTagText" />
+					<input type="hidden" name="fromConceptId" value="@Model.TagConceptId" />
+					<input type="text" class="form-control" name="description" maxlength="200" placeholder="@SharedLocalizer["Tag_DescriptionPlaceholder"]" />
+					<button type="submit">@SharedLocalizer["Tag_CreateHomographSubmit"]</button>
+				</form>
+			</div>
+		</details>
+	</div>
+</section>
+
 @* 同義語・別名・表記揺れ (Synonyms) セクション *@
 <partial name="_Synonyms" model="Model" />
 
@@ -45,3 +125,31 @@
 
 @* 関連語 (Related) セクション *@
 <partial name="_Related" model="Model" />
+
+@* 別のタグ概念をこのタグに統合セクション *@
+@if (Model.CanEdit) {
+	<section class="panel">
+		<h2 class="panel-title">@SharedLocalizer["Tag_MergeSectionTitle"]</h2>
+		<div class="panel-body stack">
+			<p class="description">@SharedLocalizer["Tag_MergeSectionHelp"]</p>
+			@if (TempData["MergeSuccess"] is string mergeSuccess && !string.IsNullOrEmpty(mergeSuccess)) {
+				<p>@mergeSuccess</p>
+			}
+			@if (TempData["MergeError"] is string mergeError && !string.IsNullOrEmpty(mergeError)) {
+				<div role="alert">
+					<ul><li>@mergeError</li></ul>
+				</div>
+			}
+			<form asp-action="MergeConcept" method="post" class="stack" data-tag-autocomplete="merge" data-exclude-concept-id="@Model.TagConceptId" data-confirm="@SharedLocalizer["Tag_MergeConfirm"]">
+				@Html.AntiForgeryToken()
+				<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
+				<input type="hidden" name="sourceConceptId" value="" data-tag-autocomplete-concept-id />
+				<div class="input-group">
+					<input type="text" class="form-control" placeholder="@SharedLocalizer["Tag_MergeSearchPlaceholder"]" autocomplete="off" data-tag-autocomplete-input required />
+					<button type="submit">@SharedLocalizer["Tag_MergeSubmit"]</button>
+				</div>
+				<div class="tag-autocomplete-suggestions" style="display:none;"></div>
+			</form>
+		</div>
+	</section>
+}

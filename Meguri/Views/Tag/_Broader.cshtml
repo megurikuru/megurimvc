@@ -10,7 +10,9 @@
 		@* 登録済みの上位語一覧と削除フォーム *@
 		@foreach (var b in Model.BroaderConcepts) {
 			<div class="inline-actions">
-				<a class="button-like" asp-action="Details" asp-route-conceptId="@b.ConceptId">@b.Text</a>
+				<a class="button-like" asp-action="Details" asp-route-conceptId="@b.ConceptId">
+					@b.Text@(!string.IsNullOrWhiteSpace(b.Hint) ? $" ({b.Hint})" : "")
+				</a>
 				@if (Model.CanEdit) {
 					<form asp-action="RemoveRelationship" method="post">
 						@Html.AntiForgeryToken()
@@ -24,12 +26,16 @@
 
 		@* 上位語の追加フォーム（編集権限がある場合のみ表示） *@
 		@if (Model.CanEdit) {
-			<form asp-action="AddRelationship" method="post" class="input-group">
+			<form asp-action="AddRelationship" method="post" class="stack" data-tag-autocomplete="relationship" data-exclude-concept-id="@Model.TagConceptId">
 				@Html.AntiForgeryToken()
 				<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
 				<input type="hidden" name="predicate" value="broader" />
-				<input type="text" class="form-control" name="targetTagText" placeholder="@SharedLocalizer["Tag_BroaderPlaceholder"]" required />
-				<button type="submit">@SharedLocalizer["Common_Add"]</button>
+				<input type="hidden" name="targetConceptId" value="" data-tag-autocomplete-concept-id />
+				<div class="input-group">
+					<input type="text" class="form-control" name="targetTagText" placeholder="@SharedLocalizer["Tag_BroaderPlaceholder"]" autocomplete="off" data-tag-autocomplete-input required />
+					<button type="submit">@SharedLocalizer["Common_Add"]</button>
+				</div>
+				<div class="tag-autocomplete-suggestions" style="display:none;"></div>
 			</form>
 		}
 	</div>

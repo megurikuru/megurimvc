@@ -131,7 +131,7 @@ Trace image upload, processing, and R2 storage through `ImageController` and the
 - **Visibility and content zoning:** Keep post and profile visibility settings and R-18 / R-18G display settings consistent across lists, detail pages, image delivery, and image references in Markdown. Check existing exceptions for owners and administrators.
 - **Authentication and authorization:** Hiding a button in the UI is not access control. Enforce `[Authorize]`, ownership and conversation-membership checks, and posting-fandom membership requirements on the server in the relevant controller actions.
 - **Image delivery:** Images follow the visibility and access rules of their attachments or profile. Do not change the system so that anyone who knows an image URL can view it.
-- **Tags:** `TagConcept` represents a concept, `Tag` represents a language-specific label, and `TagRelationship` represents a relation between concepts. Review existing `TagService` behavior to avoid duplicating spelling variants or Japanese/English equivalents as unrelated concepts.
+- **Tags:** `TagConcept` represents a concept (with an optional disambiguation `Description`), `Tag` represents a language-specific label unique per `(TagConceptId, NormalizedText)`, and `TagRelationship` represents a relation between concepts. Review existing `TagService` and `TagController` behavior so homograph selection/creation and synonym grouping continue to work properly.
 - **Fandoms:** `Fandom` has a parent-child hierarchy, while `FandomTranslation` stores localized names. Consider cycles and deletion in the hierarchy, memberships, and post references.
 - **User experience:** Review the [C109 design document](c109-meguri-design.md) for the reasoning behind choices such as avoiding competition over metrics and letting users choose what they see.
 
@@ -189,7 +189,7 @@ Database schema changes are an operational task separate from copying applicatio
 ## 9. Glossary and References
 
 - **Fandom:** A parent-child category representing a place for posts and interaction.
-- **TagConcept:** A concept that groups tag labels in different languages with the same meaning.
+- **TagConcept:** A concept that groups tag labels in different languages with the same meaning. Distinct concepts may share the same surface text (homographs) and carry an optional disambiguation `Description`.
 - **Tag:** A specific text label and language notation belonging to a tag concept.
 - **Content zoning:** Controlling content visibility according to age, display preferences, and access scope.
 - [Local development and feature overview](../../README.md)

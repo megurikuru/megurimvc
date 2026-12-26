@@ -94,13 +94,15 @@
 		</div>
 	}
 
-	@* タグ一覧（Post/Index で表示） *@
+	@* タグ一覧（Post/Index で表示：カード上は表記のみ・ホバーで補足表示） *@
 	@if (hasTags) {
 		<div class="post-tags">
 			@foreach (var pt in post.PostTags!.OrderBy(x => x.DisplayOrder)) {
 				var tagText = pt.TagConcept?.GetPrimaryTagTextOrNull() ?? pt.Tag?.TagText;
 				if (!string.IsNullOrEmpty(tagText)) {
-					<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId">@tagText</a>
+					var tagHint = pt.TagConcept?.GetDisambiguationHint(tagText);
+					var tagTitle = !string.IsNullOrWhiteSpace(tagHint) ? $"{tagText} — {tagHint}" : null;
+					<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId" title="@tagTitle">@tagText</a>
 				}
 			}
 		</div>

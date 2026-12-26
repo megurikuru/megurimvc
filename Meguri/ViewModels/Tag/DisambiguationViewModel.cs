@@ -7,7 +7,13 @@ namespace Meguri.ViewModels.Tag {
         public long TagConceptId { get; set; }
         public string PrimaryTagText { get; set; } = string.Empty;
         public string Category { get; set; } = "general";
+        [MaxLength(200)]
+        public string? Description { get; set; }
+        public string? AutoHint { get; set; }
         public bool CanEdit { get; set; }
+
+        // 同じ表記を持つ別のタグ概念一覧
+        public List<HomographConceptSummaryViewModel> HomographConcepts { get; set; } = new List<HomographConceptSummaryViewModel>();
 
         // 同義語・表記揺れ（同一概念内の別名タグ）
         public List<SynonymDto> Synonyms { get; set; } = new List<SynonymDto>();
@@ -37,5 +43,6 @@ namespace Meguri.ViewModels.Tag {
         public long RelationshipId { get; set; }
         public long ConceptId { get; set; }
         public string Text { get; set; } = string.Empty;
+        public string? Hint { get; set; }
     }
 }

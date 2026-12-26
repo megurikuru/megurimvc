@@ -83,12 +83,26 @@
 				<div class="tag-list">
 					@foreach (var pt in Model.Post.PostTags.OrderBy(x => x.DisplayOrder)) {
 						var tagText = pt.TagConcept?.GetPrimaryTagTextOrNull() ?? pt.Tag?.TagText ?? SharedLocalizer["Tag_Title"].Value;
+						var tagHint = !string.IsNullOrWhiteSpace(pt.TagConcept?.Description)
+							? pt.TagConcept!.Description!.Trim()
+							: (Model.HomographConceptIds.Contains(pt.TagConceptId)
+								? pt.TagConcept?.GetDisambiguationHint(tagText)
+								: null);
 						<div class="tag-item">
-							<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId" class="icon-wrap">
-								<img src="~/icons/tag.svg" class="icon" alt="" />
-								@tagText
+							<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId" class="tag-item-link">
+								<div class="tag-item-main">
+									<div class="icon-wrap tag-item-name">
+										<img src="~/icons/tag.svg" class="icon" alt="" />
+										@tagText
+									</div>
+									@if (!string.IsNullOrWhiteSpace(tagHint)) {
+										<div class="tag-item-hint">@tagHint</div>
+									}
+								</div>
 							</a>
-							<a asp-controller="Tag" asp-action="Disambiguation" asp-route-id="@pt.TagConceptId">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
+							<div class="tag-item-meta">
+								<a asp-controller="Tag" asp-action="Disambiguation" asp-route-id="@pt.TagConceptId">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
+							</div>
 						</div>
 					}
 				</div>
@@ -100,11 +114,17 @@
 					</div>
 				}
 				@if (Model.Post.PostTags.Count < 10) {
-					<form asp-controller="Post" asp-action="AddTag" method="post" class="input-group">
+					<form asp-controller="Post" asp-action="AddTag" method="post" class="stack" data-tag-autocomplete="add-post-tag" data-fandom-id="@Model.Post.FandomId">
 						@Html.AntiForgeryToken()
 						<input type="hidden" name="postId" value="@Model.Post.Id" />
-						<input type="text" class="form-control" name="tagText" placeholder="@SharedLocalizer["Post_AddTagPlaceholder"]" required />
-						<button type="submit">@SharedLocalizer["Common_Add"]</button>
+						<input type="hidden" name="conceptId" value="" data-tag-autocomplete-concept-id />
+						<input type="hidden" name="createNewConcept" value="false" />
+						<input type="hidden" name="description" value="" />
+						<div class="input-group">
+							<input type="text" class="form-control" name="tagText" placeholder="@SharedLocalizer["Post_AddTagPlaceholder"]" autocomplete="off" data-tag-autocomplete-input required />
+							<button type="submit">@SharedLocalizer["Common_Add"]</button>
+						</div>
+						<div class="tag-autocomplete-suggestions" style="display:none;"></div>
 					</form>
 				}
 			}

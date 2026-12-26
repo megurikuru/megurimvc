@@ -3,9 +3,19 @@ using Meguri.Models;
 using Meguri.ViewModels.Shared;
 
 namespace Meguri.ViewModels.Tag {
+    public class HomographConceptSummaryViewModel {
+        public long ConceptId { get; set; }
+        public string PrimaryTag { get; set; } = string.Empty;
+        public string? Hint { get; set; }
+        public List<string> SharedTexts { get; set; } = new List<string>();
+        public int UsageCount { get; set; }
+        public bool CanMerge { get; set; }
+    }
+
     public class TagIndexViewModel {
         public List<TagConcept> Concepts { get; set; } = new List<TagConcept>();
         public HashSet<long> EditableConceptIds { get; set; } = new HashSet<long>();
+        public HashSet<long> HomographConceptIds { get; set; } = new HashSet<long>();
         public string? SearchQuery { get; set; }
         public PaginationViewModel Pagination { get; set; } = new PaginationViewModel();
     }
@@ -13,7 +23,9 @@ namespace Meguri.ViewModels.Tag {
     public class TagDetailsViewModel {
         public TagConcept Concept { get; set; } = null!;
         public string PrimaryTag { get; set; } = string.Empty;
+        public string? DisambiguationHint { get; set; }
         public bool CanEdit { get; set; }
+        public List<HomographConceptSummaryViewModel> HomographConcepts { get; set; } = new List<HomographConceptSummaryViewModel>();
 
         public List<PostTag> PostTags { get; set; } = new List<PostTag>();
         public int PostTagsPageSize { get; set; } = 10;

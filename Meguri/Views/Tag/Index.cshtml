@@ -50,8 +50,11 @@
 					// 紐づく投稿数（同一投稿の重複を除く）と画像数の合計カウント
 					var count = concept.PostTags.Select(pt => pt.PostId).Distinct().Count() + concept.ImageTags.Count;
 					var canEdit = Model.EditableConceptIds.Contains(concept.Id);
+					var hint = !string.IsNullOrWhiteSpace(concept.Description)
+						? concept.Description.Trim()
+						: (Model.HomographConceptIds.Contains(concept.Id) ? concept.GetDisambiguationHint(tagText) : null);
 					<div class="tag-item">
-						@* タグ詳細ページへのリンク（代表タグ名・同義語） *@
+						@* タグ詳細ページへのリンク（代表タグ名・同義語・補足説明） *@
 						<a asp-action="Details" asp-route-conceptId="@concept.Id" class="tag-item-link">
 							<div class="tag-item-main">
 								<div class="tag-item-name">@tagText</div>
@@ -59,6 +62,9 @@
 									<div class="tag-item-synonyms">
 										@(isJapanese ? "（" : "(")@string.Join(", ", displaySynonyms)@(remainingSynonymCount > 0 ? $" (+{remainingSynonymCount})" : "")@(isJapanese ? "）" : ")")
 									</div>
+								}
+								@if (!string.IsNullOrWhiteSpace(hint)) {
+									<div class="tag-item-hint">@hint</div>
 								}
 							</div>
 						</a>

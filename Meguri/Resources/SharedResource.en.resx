@@ -2154,4 +2154,30 @@ Note: Some older items were excluded because the archive reached the size limit.
   <data name="Manage_Options_NotifyMessages" xml:space="preserve"><value>Notify me about new messages and message replies</value></data>
   <data name="Manage_Options_NotifyReplies" xml:space="preserve"><value>Notify me about comments on my posts and replies to my comments</value></data>
   <data name="Manage_Options_NotifyReactions" xml:space="preserve"><value>Notify me about reactions to my posts, comments, and messages</value></data>
+  <data name="Tag_DescriptionSectionTitle" xml:space="preserve"><value>Disambiguation Note</value></data>
+  <data name="Tag_DescriptionHelp" xml:space="preserve"><value>Add a short note (up to 200 characters) to distinguish this tag from other tags with the same spelling (e.g. a character with the same name from another work). Shown on post details, tag lists, and autocomplete suggestions.</value></data>
+  <data name="Tag_DescriptionPlaceholder" xml:space="preserve"><value>e.g. Character from Anime A</value></data>
+  <data name="Tag_DescriptionAutoHintFormat" xml:space="preserve"><value>Automatic fallback hint when left blank: {0}</value></data>
+  <data name="Tag_DescriptionSaved" xml:space="preserve"><value>Disambiguation note saved.</value></data>
+  <data name="Tag_DescriptionTooLong" xml:space="preserve"><value>Disambiguation note must be 200 characters or fewer.</value></data>
+  <data name="Tag_HomographSectionTitle" xml:space="preserve"><value>Other Tags with the Same Spelling</value></data>
+  <data name="Tag_HomographSectionHelp" xml:space="preserve"><value>Other distinct tags that share the same spelling.</value></data>
+  <data name="Tag_HomographSharedTextFormat" xml:space="preserve"><value>Shared spelling: {0}</value></data>
+  <data name="Tag_CreateHomographToggle" xml:space="preserve"><value>+ Create another "{0}" tag with a different meaning</value></data>
+  <data name="Tag_CreateHomographHelp" xml:space="preserve"><value>Creates a new tag concept for "{0}" representing a different work or subject. Adding a disambiguation note is recommended.</value></data>
+  <data name="Tag_CreateHomographSubmit" xml:space="preserve"><value>Create Separate Tag</value></data>
+  <data name="Tag_MergeSectionTitle" xml:space="preserve"><value>Merge Another Tag into This Tag</value></data>
+  <data name="Tag_MergeSectionHelp" xml:space="preserve"><value>Merge a duplicate tag with the same meaning into this tag (available only when you own both tags or are an administrator). Posts, images, and relationships will be moved to this tag.</value></data>
+  <data name="Tag_MergeSearchPlaceholder" xml:space="preserve"><value>Search and select a tag to merge...</value></data>
+  <data name="Tag_MergeSubmit" xml:space="preserve"><value>Merge into This Tag</value></data>
+  <data name="Tag_MergeConfirm" xml:space="preserve"><value>Merge the selected tag into this tag? The source tag concept will be deleted and cannot be undone.</value></data>
+  <data name="Tag_MergeInvalidTarget" xml:space="preserve"><value>Please select a valid source tag to merge from the suggestions.</value></data>
+  <data name="Tag_MergeTargetNotFound" xml:space="preserve"><value>The source tag could not be found.</value></data>
+  <data name="Tag_MergeOwnedByOther" xml:space="preserve"><value>Tags created by other users cannot be merged.</value></data>
+  <data name="Tag_MergeSuccess" xml:space="preserve"><value>Tags have been merged successfully.</value></data>
+  <data name="Tag_NewBadge" xml:space="preserve"><value>New tag</value></data>
+  <data name="Js_TagCreateNewHomographFormat" xml:space="preserve"><value>+ Create new "{0}" with a different meaning...</value></data>
+  <data name="Js_TagNewDescriptionPlaceholder" xml:space="preserve"><value>Disambiguation note (optional, e.g. Character from Work B)</value></data>
+  <data name="Js_TagCreateNewAddBtn" xml:space="preserve"><value>Add as New Tag</value></data>
+  <data name="Js_TagSelectHomographPromptFormat" xml:space="preserve"><value>Multiple tags exist for "{0}". Please choose one from the list or create a new tag with a different meaning.</value></data>
 </root>

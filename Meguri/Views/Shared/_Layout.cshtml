@@ -30,7 +30,12 @@
 				replyNoticeFormat: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Js_ReplyNoticeFormat"].Value)),
 				removeLabel: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Common_Remove"].Value)),
 				cancelLabel: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Common_Cancel"].Value)),
-				openImageLabel: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Image_ViewerOpen"].Value))
+				openImageLabel: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Image_ViewerOpen"].Value)),
+				tagCreateNewHomographFormat: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Js_TagCreateNewHomographFormat"].Value)),
+				tagNewDescriptionPlaceholder: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Js_TagNewDescriptionPlaceholder"].Value)),
+				tagCreateNewAddBtn: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Js_TagCreateNewAddBtn"].Value)),
+				tagSelectHomographPromptFormat: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Js_TagSelectHomographPromptFormat"].Value)),
+				tagNewBadge: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(SharedLocalizer["Tag_NewBadge"].Value))
 					};
 	</script>
 	<script type="module" src="~/js/meguri.js" asp-append-version="true"></script>

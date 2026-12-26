@@ -112,7 +112,8 @@ namespace Meguri.Data {
 
             builder.Entity<Tag>(entity => {
                 entity.HasKey(t => t.Id);
-                entity.HasIndex(t => t.NormalizedText)
+                entity.HasIndex(t => t.NormalizedText);
+                entity.HasIndex(t => new { t.TagConceptId, t.NormalizedText })
                     .IsUnique();
 
                 entity.HasOne(t => t.TagConcept)
@@ -122,6 +123,9 @@ namespace Meguri.Data {
             });
 
             builder.Entity<TagConcept>(entity => {
+                entity.Property(tc => tc.Description)
+                    .HasMaxLength(200);
+
                 entity.HasOne(tc => tc.User)
                     .WithMany(u => u.TagConcepts)
                     .HasForeignKey(tc => tc.UserId)

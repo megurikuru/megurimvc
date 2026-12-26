@@ -44,8 +44,66 @@ namespace Meguri.Controllers {
             _notificationService = notificationService ?? new NotificationService(context);
         }
 
+        private static List<TagInputItem> BuildTagInputItems(List<PostTagInputViewModel>? tagItems, List<string>? legacyTags) {
+            if (tagItems != null && tagItems.Count > 0) {
+                return tagItems
+                    .Where(i => i != null && (!string.IsNullOrWhiteSpace(i.Text) || (i.ConceptId.HasValue && i.ConceptId.Value > 0)))
+                    .Select(i => new TagInputItem {
+                        Text = i.Text?.Trim() ?? string.Empty,
+                        ConceptId = i.ConceptId,
+                        CreateNewConcept = i.CreateNewConcept,
+                        Description = i.Description
+                    })
+                    .ToList();
+            }
+
+            if (legacyTags != null && legacyTags.Count > 0) {
+                return legacyTags
+                    .Where(t => !string.IsNullOrWhiteSpace(t))
+                    .Select(t => new TagInputItem { Text = t.Trim() })
+                    .ToList();
+            }
+
+            return new List<TagInputItem>();
+        }
+
+        private async Task<HashSet<long>> GetHomographConceptIdsAsync(IEnumerable<TagConcept> concepts) {
+            var conceptList = concepts.Where(c => c != null).ToList();
+            if (conceptList.Count == 0) {
+                return new HashSet<long>();
+            }
+
+            var normalizedTexts = conceptList
+                .SelectMany(c => c.Tags.Select(t => t.NormalizedText))
+                .Where(n => !string.IsNullOrEmpty(n))
+                .Distinct()
+                .ToList();
+
+            if (normalizedTexts.Count == 0) {
+                return new HashSet<long>();
+            }
+
+            var multiConceptTexts = await _context.Tags
+                .AsNoTracking()
+                .Where(t => normalizedTexts.Contains(t.NormalizedText))
+                .GroupBy(t => t.NormalizedText)
+                .Where(g => g.Select(x => x.TagConceptId).Distinct().Count() > 1)
+                .Select(g => g.Key)
+                .ToListAsync();
+
+            if (multiConceptTexts.Count == 0) {
+                return new HashSet<long>();
+            }
+
+            var multiSet = multiConceptTexts.ToHashSet(StringComparer.Ordinal);
+            return conceptList
+                .Where(c => c.Tags.Any(t => multiSet.Contains(t.NormalizedText)))
+                .Select(c => c.Id)
+                .ToHashSet();
+        }
+
         // GET: /Post
-        public async Task<IActionResult> Index(int? fandomId, string? tag, string? search, int? skip) {
+        public async Task<IActionResult> Index(int? fandomId, string? tag, string? search, int? skip, long? tagConceptId = null) {
             const int pageSize = 10;
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var isAuthenticated = User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(currentUserId);
@@ -58,6 +116,7 @@ namespace Meguri.Controllers {
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.SubjectRelationships).ThenInclude(sr => sr.ObjectConcept).ThenInclude(oc => oc.Tags)
                 .Include(p => p.Reactions)
                 .AsQueryable();
 
@@ -80,7 +139,9 @@ namespace Meguri.Controllers {
                     .FirstOrDefaultAsync(f => f.Id == fandomId.Value);
             }
 
-            if (!string.IsNullOrEmpty(tag)) {
+            if (tagConceptId.HasValue && tagConceptId.Value > 0) {
+                query = query.Where(p => p.PostTags.Any(pt => pt.TagConceptId == tagConceptId.Value));
+            } else if (!string.IsNullOrEmpty(tag)) {
                 var normalized = tag.Trim().ToLowerInvariant();
                 query = query.Where(p => p.PostTags.Any(pt => pt.TagConcept.Tags.Any(t => t.NormalizedText == normalized)));
             }
@@ -155,6 +216,8 @@ namespace Meguri.Controllers {
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.SubjectRelationships).ThenInclude(sr => sr.ObjectConcept).ThenInclude(oc => oc.Tags)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.ObjectRelationships).ThenInclude(or => or.SubjectConcept).ThenInclude(sc => sc.Tags)
                 .Include(p => p.Reactions)
                 .Include(p => p.Comments).ThenInclude(c => c.User)
                 .Include(p => p.Comments).ThenInclude(c => c.CommentImages)
@@ -193,21 +256,33 @@ namespace Meguri.Controllers {
             }
 
             // 閲覧カウントアップ（AsNoTrackingを維持しつつ対象行のみ直接更新）
-            await _context.Posts
-                .Where(p => p.Id == post.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
+            if (_context.Database.IsRelational()) {
+                await _context.Posts
+                    .Where(p => p.Id == post.Id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
+            } else {
+                var tracked = await _context.Posts.FirstOrDefaultAsync(p => p.Id == post.Id);
+                if (tracked != null) {
+                    tracked.ViewCount++;
+                    await _context.SaveChangesAsync();
+                }
+            }
             post.ViewCount++;
 
             if (User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(currentUserId)) {
                 await _notificationService.MarkPostReadAsync(currentUserId, post.Id);
             }
 
+            var homographConceptIds = await GetHomographConceptIdsAsync(
+                post.PostTags.Where(pt => pt.TagConcept != null).Select(pt => pt.TagConcept));
+
             var viewModel = new PostDetailsViewModel {
                 Post = post,
                 DisplayTitle = string.IsNullOrWhiteSpace(post.Subject) ? _localizer["Post_Untitled"].Value : post.Subject,
                 RenderedBodyHtml = post.UseMarkdown ? _markdownService.ToSafeHtml(post.Body) : string.Empty,
                 IsAuthor = isAuthorOrAdmin,
-                Ancestors = ancestors
+                Ancestors = ancestors,
+                HomographConceptIds = homographConceptIds
             };
 
             return View(viewModel);
@@ -345,10 +420,11 @@ namespace Meguri.Controllers {
                 }
             }
 
-            // タグの関連付け（最大10個）
-            var tags = await _tagService.GetOrCreateTagsAsync(model.Tags, userId);
+            // タグの関連付け（最大10個・同表記異義タグは別概念として共存可、同一概念は重複排除）
+            var tagInputs = BuildTagInputItems(model.TagItems, model.Tags);
+            var tags = await _tagService.ResolveOrCreateTagsAsync(tagInputs, userId, model.FandomId);
             var tagOrder = 0;
-            foreach (var tag in tags.GroupBy(t => t.Id).Select(g => g.First())) {
+            foreach (var tag in tags.GroupBy(t => t.TagConceptId).Select(g => g.First())) {
                 post.PostTags.Add(new PostTag {
                     TagConceptId = tag.TagConceptId,
                     TagId = tag.Id,
@@ -368,9 +444,12 @@ namespace Meguri.Controllers {
             if (id == null) return NotFound();
 
             var post = await _context.Posts
+                .AsSplitQuery()
                 .Include(p => p.PostImages).ThenInclude(pi => pi.Image)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.Tag)
                 .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.Tags)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.SubjectRelationships).ThenInclude(sr => sr.ObjectConcept).ThenInclude(oc => oc.Tags)
+                .Include(p => p.PostTags).ThenInclude(pt => pt.TagConcept).ThenInclude(tc => tc.ObjectRelationships).ThenInclude(or => or.SubjectConcept).ThenInclude(sc => sc.Tags)
                 .FirstOrDefaultAsync(p => p.Id == id);
 
             if (post == null) return NotFound();
@@ -379,6 +458,11 @@ namespace Meguri.Controllers {
             if (post.UserId != userId && !User.IsInRole("Admin")) {
                 return Forbid();
             }
+
+            var homographConceptIds = await GetHomographConceptIdsAsync(
+                post.PostTags.Where(pt => pt.TagConcept != null).Select(pt => pt.TagConcept));
+
+            var orderedPostTags = post.PostTags.OrderBy(pt => pt.DisplayOrder).ToList();
 
             var vm = new PostEditViewModel {
                 Id = post.Id,
@@ -391,11 +475,27 @@ namespace Meguri.Controllers {
                 IsPublic = post.IsPublic,
                 IsPinned = post.IsPinned,
                 IsLocked = post.IsLocked,
-                Tags = post.PostTags
-                    .OrderBy(pt => pt.DisplayOrder)
+                Tags = orderedPostTags
                     .Select(pt => pt.Tag?.TagText ?? pt.TagConcept.GetPrimaryTagTextOrNull())
                     .Where(t => !string.IsNullOrEmpty(t))
                     .Select(t => t!)
+                    .ToList(),
+                TagItems = orderedPostTags
+                    .Select(pt => {
+                        var text = pt.TagConcept?.GetPrimaryTagTextOrNull() ?? pt.Tag?.TagText;
+                        if (string.IsNullOrEmpty(text)) return null;
+                        var hint = !string.IsNullOrWhiteSpace(pt.TagConcept?.Description)
+                            ? pt.TagConcept!.Description!.Trim()
+                            : (homographConceptIds.Contains(pt.TagConceptId) ? pt.TagConcept?.GetDisambiguationHint(text) : null);
+                        return new PostTagInputViewModel {
+                            Text = text,
+                            ConceptId = pt.TagConceptId,
+                            Description = pt.TagConcept?.Description,
+                            Hint = hint
+                        };
+                    })
+                    .Where(x => x != null)
+                    .Select(x => x!)
                     .ToList(),
                 ExistingImages = post.PostImages
                     .OrderBy(pi => pi.DisplayOrder)
@@ -540,9 +640,10 @@ namespace Meguri.Controllers {
                 }
             }
 
-            // タグの更新（最大10個・TagId単位で差分更新）
-            var tags = (await _tagService.GetOrCreateTagsAsync(model.Tags, userId))
-                .GroupBy(t => t.Id)
+            // タグの更新（最大10個・TagConceptId単位で重複排除しTagId単位で差分更新）
+            var tagInputs = BuildTagInputItems(model.TagItems, model.Tags);
+            var tags = (await _tagService.ResolveOrCreateTagsAsync(tagInputs, userId, model.FandomId))
+                .GroupBy(t => t.TagConceptId)
                 .Select(g => g.First())
                 .ToList();
             var desiredTagIds = tags.Select(t => t.Id).ToHashSet();
@@ -576,7 +677,12 @@ namespace Meguri.Controllers {
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddTag(long postId, string tagText) {
+        public async Task<IActionResult> AddTag(
+            long postId,
+            string tagText,
+            long? conceptId = null,
+            bool createNewConcept = false,
+            string? description = null) {
             var post = await _context.Posts
                 .Include(p => p.PostTags)
                 .FirstOrDefaultAsync(p => p.Id == postId);
@@ -603,8 +709,8 @@ namespace Meguri.Controllers {
                 return RedirectToAction(nameof(Details), new { id = post.Id });
             }
 
-            var trimmed = tagText?.Trim();
-            if (string.IsNullOrWhiteSpace(trimmed)) {
+            var trimmed = tagText?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(trimmed) && (!conceptId.HasValue || conceptId.Value <= 0)) {
                 return RedirectToAction(nameof(Details), new { id = post.Id });
             }
 
@@ -613,10 +719,21 @@ namespace Meguri.Controllers {
                 return RedirectToAction(nameof(Details), new { id = post.Id });
             }
 
-            var tags = await _tagService.GetOrCreateTagsAsync(new[] { trimmed }, currentUserId);
+            var tags = await _tagService.ResolveOrCreateTagsAsync(
+                new[] {
+                    new TagInputItem {
+                        Text = trimmed,
+                        ConceptId = conceptId,
+                        CreateNewConcept = createNewConcept,
+                        Description = description
+                    }
+                },
+                currentUserId,
+                post.FandomId);
+
             var tag = tags.FirstOrDefault();
             if (tag != null) {
-                if (post.PostTags.Any(pt => pt.TagId == tag.Id)) {
+                if (post.PostTags.Any(pt => pt.TagConceptId == tag.TagConceptId || pt.TagId == tag.Id)) {
                     TempData["PostTagError"] = _localizer["Post_TagError_AlreadyExists"].Value;
                 } else {
                     var nextOrder = post.PostTags.Count > 0 ? post.PostTags.Max(pt => pt.DisplayOrder) + 1 : 0;

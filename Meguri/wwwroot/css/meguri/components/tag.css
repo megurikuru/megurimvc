@@ -60,10 +60,17 @@
 	overflow-wrap: anywhere;
 }
 
-.tag-item-synonyms {
+.tag-item-synonyms,
+.tag-item-hint {
 	font-size: 0.8rem;
 	color: var(--color-text-muted);
 	overflow-wrap: anywhere;
+}
+
+.tag-detail-hint {
+	margin-top: var(--space-1);
+	font-size: 0.9rem;
+	color: var(--color-text-muted);
 }
 
 .tag-buttons {
@@ -95,6 +102,7 @@
 	& > span {
 		display: inline-flex;
 		align-items: center;
+		gap: var(--space-1);
 		width: max-content;
 		max-width: 100%;
 		padding: var(--space-1) var(--space-2);
@@ -105,22 +113,136 @@
 		white-space: nowrap;
 
 		& > button {
-			margin-left: var(--space-2);
+			margin-left: var(--space-1);
 			width: max-content;
 			flex-shrink: 0;
 		}
 	}
 }
 
-#tagSuggestions {
+.selected-tag-hint {
+	font-size: 0.8rem;
+	color: var(--color-text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 14rem;
+}
+
+.selected-tag-new-badge {
+	padding: 0.05rem var(--space-1);
+	border-radius: var(--radius-sm);
+	background-color: var(--color-nav-main);
+	font-size: 0.75rem;
+}
+
+#tagSuggestions,
+.tag-autocomplete-suggestions {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-2);
+	flex-direction: column;
+	gap: var(--space-1);
+	padding: var(--space-2);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background-color: var(--color-bg-control);
 	z-index: 1000;
-	max-height: 200px;
+	max-height: 260px;
 	overflow-y: auto;
 
 	&:empty {
 		display: none;
+	}
+}
+
+.tag-suggestion-notice {
+	padding: var(--space-1) var(--space-2);
+	border-radius: var(--radius-sm);
+	background-color: var(--color-bg-notification-unread);
+	font-size: 0.85rem;
+}
+
+.tag-suggestion-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-2);
+	width: 100%;
+	text-align: left;
+	padding: var(--space-2);
+}
+
+.tag-suggestion-main {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	gap: 0.1rem;
+}
+
+.tag-suggestion-name {
+	font-weight: 500;
+	overflow-wrap: anywhere;
+}
+
+.tag-suggestion-hint {
+	font-size: 0.8rem;
+	color: var(--color-text-muted);
+	overflow-wrap: anywhere;
+}
+
+.tag-suggestion-meta {
+	font-size: 0.8rem;
+	color: var(--color-text-muted);
+	flex-shrink: 0;
+}
+
+.tag-new-homograph-box {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding-top: var(--space-1);
+	border-top: 1px dashed var(--color-border-light);
+}
+
+.tag-suggestion-create-btn {
+	width: 100%;
+	text-align: left;
+	font-size: 0.875rem;
+	background-color: var(--color-nav-main);
+
+	&:hover:not(:disabled) {
+		background-color: var(--color-nav-main-hover);
+	}
+}
+
+.tag-new-homograph-form {
+	display: flex;
+	gap: var(--space-2);
+	align-items: stretch;
+
+	&[hidden] {
+		display: none;
+	}
+
+	& > input {
+		flex: 1;
+		min-width: 0;
+	}
+
+	& > button {
+		flex-shrink: 0;
+		width: max-content;
+	}
+}
+
+.homograph-create-details {
+	& > summary {
+		cursor: pointer;
+		color: var(--color-link);
+		font-size: 0.9rem;
+		padding: var(--space-1) 0;
+	}
+
+	&[open] > summary {
+		margin-bottom: var(--space-2);
 	}
 }

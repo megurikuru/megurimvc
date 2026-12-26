@@ -1,10 +1,30 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http;
 using Meguri.Models;
 using Meguri.ViewModels.Shared;
 
 namespace Meguri.ViewModels.Post {
+    public class PostTagInputViewModel {
+        [JsonPropertyName("text")]
+        public string Text { get; set; } = string.Empty;
+
+        [JsonPropertyName("conceptId")]
+        public long? ConceptId { get; set; }
+
+        [JsonPropertyName("createNewConcept")]
+        public bool CreateNewConcept { get; set; }
+
+        [JsonPropertyName("description")]
+        [MaxLength(200)]
+        public string? Description { get; set; }
+
+        [JsonPropertyName("hint")]
+        public string? Hint { get; set; }
+    }
+
     public class PostIndexViewModel {
         public List<Meguri.Models.Post> Posts { get; set; } = new List<Meguri.Models.Post>();
         public List<Meguri.Models.Fandom> Fandoms { get; set; } = new List<Meguri.Models.Fandom>();
@@ -21,6 +41,7 @@ namespace Meguri.ViewModels.Post {
         public string RenderedBodyHtml { get; set; } = string.Empty;
         public bool IsAuthor { get; set; }
         public List<Meguri.Models.Fandom> Ancestors { get; set; } = new List<Meguri.Models.Fandom>();
+        public HashSet<long> HomographConceptIds { get; set; } = new HashSet<long>();
     }
 
     public class MarkdownPreviewRequest {
@@ -70,6 +91,18 @@ namespace Meguri.ViewModels.Post {
 
         [Display(Name = "Post_Tags")]
         public List<string> Tags { get; set; } = new List<string>();
+
+        public List<PostTagInputViewModel> TagItems { get; set; } = new List<PostTagInputViewModel>();
+
+        public List<PostTagInputViewModel> GetInitialTagItems() {
+            if (TagItems != null && TagItems.Count > 0) {
+                return TagItems;
+            }
+            return (Tags ?? new List<string>())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(t => new PostTagInputViewModel { Text = t })
+                .ToList();
+        }
     }
 
     public class PostEditViewModel {
@@ -106,6 +139,18 @@ namespace Meguri.ViewModels.Post {
 
         [Display(Name = "Post_Tags")]
         public List<string> Tags { get; set; } = new List<string>();
+
+        public List<PostTagInputViewModel> TagItems { get; set; } = new List<PostTagInputViewModel>();
+
+        public List<PostTagInputViewModel> GetInitialTagItems() {
+            if (TagItems != null && TagItems.Count > 0) {
+                return TagItems;
+            }
+            return (Tags ?? new List<string>())
+                .Where(t => !string.IsNullOrWhiteSpace(t))
+                .Select(t => new PostTagInputViewModel { Text = t })
+                .ToList();
+        }
 
         // 既存の添付画像と表示順序
         public List<PostImageItemViewModel> ExistingImages { get; set; } = new List<PostImageItemViewModel>();
