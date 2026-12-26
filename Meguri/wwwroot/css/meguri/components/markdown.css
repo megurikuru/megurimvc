@@ -173,12 +173,18 @@
 	min-height: 14rem;
 	padding: 0.65rem var(--space-3);
 	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-	font-size: 0.95rem;
+	font-size: 1rem;
 	line-height: 1.6;
 	background-color: var(--color-bg-control);
 	border: none;
 	border-radius: 0;
 	resize: vertical;
+}
+
+@media (min-width: 768px) {
+	.markdown-editor:not(.is-plain) .markdown-editor-textarea {
+		font-size: 0.95rem;
+	}
 }
 
 .markdown-editor-preview-panel {
@@ -252,9 +258,9 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 2rem;
-	min-height: 2rem;
-	height: 2rem;
+	width: var(--control-height);
+	min-height: var(--control-height);
+	height: var(--control-height);
 	flex: 0 0 auto;
 	padding: 0;
 	background: transparent;

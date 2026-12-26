@@ -38,6 +38,12 @@ textarea.form-control,
 	resize: vertical;
 }
 
+.form-control--code {
+	max-width: 12rem;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: 0.15em;
+}
+
 input[type="checkbox"],
 input[type="radio"] {
 	margin-right: var(--space-2);
@@ -165,38 +171,12 @@ input[type="radio"] {
 	color: var(--color-text-muted);
 }
 
-.form-links {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: var(--space-1);
-
-	& a {
-		display: block;
-		width: fit-content;
-		line-height: 2rem;
-		color: var(--color-link);
-
-		&:hover {
-			color: var(--color-link-hover);
-		}
-	}
-}
-
 .panel-body--narrow {
-	& > a:not(.inline-link, .button-like) {
+	& > a:not(.button-like) {
 		display: block;
 		width: fit-content;
 		margin-inline: auto;
 		line-height: 2rem;
-		color: var(--color-link);
-
-		&:hover {
-			color: var(--color-link-hover);
-		}
-	}
-
-	& .inline-link {
 		color: var(--color-link);
 
 		&:hover {

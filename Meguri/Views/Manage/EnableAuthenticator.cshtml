@@ -26,7 +26,7 @@
 					<form method="post" class="stack">
 						<div class="form-field">
 							<label asp-for="Code">@SharedLocalizer["Manage_EnableAuthenticator_VerificationCode"]</label>
-							<input asp-for="Code" class="form-control" autocomplete="off" inputmode="numeric" />
+							<input asp-for="Code" class="form-control form-control--code" autocomplete="off" inputmode="numeric" />
 							<span asp-validation-for="Code"></span>
 						</div>
 						<button type="submit">@SharedLocalizer["Manage_EnableAuthenticator_VerifyButton"]</button>

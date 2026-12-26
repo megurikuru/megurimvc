@@ -11,11 +11,11 @@
 				<img src="~/icons/triangle-alert.svg" class="icon" alt="" />
 				<strong>@SharedLocalizer["Manage_Disable2fa_Warning"]</strong>
 			</p>
-			<p>
-				@SharedLocalizer["Manage_Disable2fa_Description_Part1"]
-				<a asp-action="ResetAuthenticatorWarning" class="inline-link">@SharedLocalizer["Manage_Disable2fa_ResetLink"]</a>
-			</p>
 		</div>
 		<button type="submit">@SharedLocalizer["Manage_Disable2fa_Button"]</button>
 	</form>
+	<div class="panel-body panel-body--narrow stack">
+		<p>@SharedLocalizer["Manage_Disable2fa_Description_Part1"]</p>
+		<a class="button-like" asp-action="ResetAuthenticatorWarning">@SharedLocalizer["Manage_Disable2fa_ResetLink"]</a>
+	</div>
 </section>

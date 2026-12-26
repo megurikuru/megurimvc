@@ -63,11 +63,11 @@
 			<span data-passkey-message></span>
 		</div>
 		<button type="submit" id="passwordSubmitButton" hidden disabled>@SharedLocalizer["Account_Login_Button"]</button>
-		<div class="form-links">
-			<a asp-action="ForgotPassword">@SharedLocalizer["Account_Login_ForgotPassword"]</a>
-			<a asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]">@SharedLocalizer["Account_Login_RegisterNewUser"]</a>
-		</div>
 	</form>
+	<div class="panel-body panel-body--narrow stack">
+		<a class="button-like" asp-action="ForgotPassword">@SharedLocalizer["Account_Login_ForgotPassword"]</a>
+		<a class="button-like" asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]">@SharedLocalizer["Account_Login_RegisterNewUser"]</a>
+	</div>
 </section>
 
 @section Scripts {

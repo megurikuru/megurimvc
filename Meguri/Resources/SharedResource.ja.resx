@@ -544,7 +544,7 @@
     <value>この操作は 2FA だけを無効化します。</value>
   </data>
   <data name="Manage_Disable2fa_Description_Part1" xml:space="preserve">
-    <value>2FA を無効化しても、認証アプリで使われているキーは変更されません。鍵を変更したい場合は</value>
+    <value>2FA を無効化しても、認証アプリで使われているキーは変更されません。鍵を変更したい場合は認証キーをリセットしてください。</value>
   </data>
   <data name="Manage_Disable2fa_ResetLink" xml:space="preserve">
     <value>認証キーをリセット</value>
@@ -562,7 +562,7 @@
     <value>端末を紛失し、回復コードがない場合は、アカウントへのアクセス権を失います。</value>
   </data>
   <data name="Manage_GenerateRecoveryCodes_DescriptionExtra" xml:space="preserve">
-    <value>新しい回復コードを生成しても、認証アプリで使われているキーは変更されません。鍵を変更したい場合は</value>
+    <value>新しい回復コードを生成しても、認証アプリで使われているキーは変更されません。鍵を変更したい場合は認証キーをリセットしてください。</value>
   </data>
   <data name="Manage_GenerateRecoveryCodes_ResetLink" xml:space="preserve">
     <value>認証キーをリセット</value>

@@ -12,7 +12,7 @@
       <div asp-validation-summary="All"></div>
       <div class="form-field">
         <label asp-for="TwoFactorCode"></label>
-        <input asp-for="TwoFactorCode" class="form-control" autocomplete="off" />
+        <input asp-for="TwoFactorCode" class="form-control form-control--code" autocomplete="off" inputmode="numeric" />
         <span asp-validation-for="TwoFactorCode"></span>
       </div>
       <label asp-for="RememberMachine" class="check-row">
@@ -21,10 +21,10 @@
       </label>
       <button type="submit">@SharedLocalizer["Account_Login_Button"]</button>
     </form>
-    <p>
-      @SharedLocalizer["Account_LoginWith2fa_NoAuthenticator"]
-      <a asp-action="LoginWithRecoveryCode" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="inline-link">@SharedLocalizer["Account_LoginWith2fa_RecoveryLinkText"]</a>.
-    </p>
+  </div>
+  <div class="panel-body panel-body--narrow stack">
+    <p>@SharedLocalizer["Account_LoginWith2fa_NoAuthenticator"]</p>
+    <a class="button-like" asp-action="LoginWithRecoveryCode" asp-route-returnUrl="@ViewData["ReturnUrl"]">@SharedLocalizer["Account_LoginWith2fa_RecoveryLinkText"]</a>
   </div>
 </section>
 

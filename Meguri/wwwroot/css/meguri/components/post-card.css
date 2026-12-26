@@ -29,6 +29,9 @@
 	gap: var(--space-2);
 
 	& a {
+		display: inline-flex;
+		align-items: center;
+		padding-block: var(--space-1);
 		color: var(--color-link);
 
 		&:hover {

@@ -365,10 +365,10 @@
     <value>Your login is protected with an authenticator app. Enter your authenticator code below.</value>
   </data>
   <data name="Account_LoginWith2fa_NoAuthenticator" xml:space="preserve">
-    <value>Don't have access to your authenticator device? You can</value>
+    <value>Don't have access to your authenticator device?</value>
   </data>
   <data name="Account_LoginWith2fa_RecoveryLinkText" xml:space="preserve">
-    <value>log in with a recovery code</value>
+    <value>Log in with a recovery code</value>
   </data>
   <data name="Account_LoginWithRecoveryCode_Title" xml:space="preserve">
     <value>Recovery code verification</value>
@@ -542,10 +542,10 @@
     <value>This action only disables 2FA.</value>
   </data>
   <data name="Manage_Disable2fa_Description_Part1" xml:space="preserve">
-    <value>Disabling 2FA does not change the keys used in authenticator apps. If you want to change the key,</value>
+    <value>Disabling 2FA does not change the keys used in authenticator apps. If you want to change the key, reset your authenticator keys below.</value>
   </data>
   <data name="Manage_Disable2fa_ResetLink" xml:space="preserve">
-    <value>reset your authenticator keys</value>
+    <value>Reset your authenticator keys</value>
   </data>
   <data name="Manage_Disable2fa_Button" xml:space="preserve">
     <value>Disable 2FA</value>
@@ -560,10 +560,10 @@
     <value>If you lose your device and do not have the recovery codes, you will lose access to your account.</value>
   </data>
   <data name="Manage_GenerateRecoveryCodes_DescriptionExtra" xml:space="preserve">
-    <value>Generating new recovery codes does not change the keys used in authenticator apps. If you want to change the key,</value>
+    <value>Generating new recovery codes does not change the keys used in authenticator apps. If you want to change the key, reset your authenticator keys below.</value>
   </data>
   <data name="Manage_GenerateRecoveryCodes_ResetLink" xml:space="preserve">
-    <value>reset your authenticator keys</value>
+    <value>Reset your authenticator keys</value>
   </data>
   <data name="Manage_GenerateRecoveryCodes_Button" xml:space="preserve">
     <value>Generate recovery codes</value>

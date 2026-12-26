@@ -28,6 +28,8 @@
 	}
 
 	a {
+		display: inline-block;
+		padding-block: var(--space-1);
 		color: var(--color-link);
 		text-decoration: none;
 		transition: color 0.2s ease, text-decoration 0.2s ease;

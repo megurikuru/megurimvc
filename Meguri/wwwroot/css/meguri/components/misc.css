@@ -17,6 +17,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: var(--space-1);
+		min-height: var(--control-height-sm);
 	}
 
 	& .top-icon {
@@ -70,8 +71,9 @@
 	}
 
 	& a {
+		min-height: var(--control-height-sm);
 		color: var(--color-link);
-		padding: var(--space-1) 0;
+		padding: var(--space-2) 0;
 
 		&:hover {
 			color: var(--color-link-hover);
