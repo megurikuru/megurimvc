@@ -1,8 +1,10 @@
 ﻿@{
-    ViewData["Title"] = SharedLocalizer["Account_AccessDenied_Title"];
+  ViewData["Title"] = SharedLocalizer["Account_AccessDenied_Title"];
 }
 
-<header>
-    <h2 >@ViewData["Title"]</h2>
-    <p >@SharedLocalizer["Account_AccessDenied_Message"]</p>
-</header>
+<section class="panel">
+  <h1 class="panel-title">@ViewData["Title"]</h1>
+  <div class="panel-body panel-body--narrow stack">
+    <p>@SharedLocalizer["Account_AccessDenied_Message"]</p>
+  </div>
+</section>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -25,6 +25,7 @@ namespace Meguri.Controllers {
         private readonly IImageProcessingService _imageProcessingService;
         private readonly IMarkdownService _markdownService;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly INotificationService _notificationService;
 
         public PostController(
             ApplicationDbContext context,
@@ -32,13 +33,15 @@ namespace Meguri.Controllers {
             IR2StorageService r2StorageService,
             IImageProcessingService imageProcessingService,
             IMarkdownService markdownService,
-            IStringLocalizer<SharedResource> localizer) {
+            IStringLocalizer<SharedResource> localizer,
+            INotificationService? notificationService = null) {
             _context = context;
             _tagService = tagService;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _markdownService = markdownService;
             _localizer = localizer;
+            _notificationService = notificationService ?? new NotificationService(context);
         }
 
         // GET: /Post
@@ -194,6 +197,10 @@ namespace Meguri.Controllers {
                 .Where(p => p.Id == post.Id)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
             post.ViewCount++;
+
+            if (User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(currentUserId)) {
+                await _notificationService.MarkPostReadAsync(currentUserId, post.Id);
+            }
 
             var viewModel = new PostDetailsViewModel {
                 Post = post,

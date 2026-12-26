@@ -1,12 +1,12 @@
 @model Meguri.ViewModels.Message.MessageRoomViewModel
 <!-- 新規メッセージと返信で共用する送信フォーム -->
-<div class="message-composer">
+<section class="panel message-composer">
 	@if (TempData["Error"] is string messageError && !string.IsNullOrEmpty(messageError)) {
-		<div role="alert">
+		<div class="panel-body" role="alert">
 			<ul><li>@messageError</li></ul>
 		</div>
 	}
-	<form asp-action="SendMessage" method="post" enctype="multipart/form-data" autocomplete="off" class="form-field-stack">
+	<form asp-action="SendMessage" method="post" enctype="multipart/form-data" autocomplete="off" class="panel-sections">
 		@Html.AntiForgeryToken()
 		<input type="hidden" name="conversationId" value="@Model.Conversation.Id" />
 		@* 返信ボタンで返信先IDと案内を設定し、取り消すとIDを空にして通常の投稿へ戻す。 *@
@@ -20,7 +20,7 @@
 			<summary>@SharedLocalizer["Message_OptionalSubject"]</summary>
 			<input type="text" class="form-control" id="messageSubject" name="subject" aria-label="@SharedLocalizer["Message_SubjectLabel"]" />
 		</details>
-		<div class="attribute-wrap">
+		<div class="panel-body stack">
 			@{
 				var replyMarkdownEditor = new MarkdownEditorViewModel {
 					InputId = "messageText",
@@ -49,8 +49,8 @@
 			};
 		}
 		<partial name="_FileUpload" model="chatImageUpload" />
-		<div class="button-wrap">
+		<div class="panel-body button-wrap">
 			<button type="submit" class="btn-block">@SharedLocalizer["Message_SendBtn"]</button>
 		</div>
 	</form>
-</div>
+</section>

@@ -3,20 +3,20 @@
 	ViewData["Title"] = SharedLocalizer["Common_Edit"];
 }
 
-<article>
-	<h2><img src="~/icons/square-pen.svg" class="icon" />@SharedLocalizer["Common_Edit"]</h2>
-	<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-field-stack">
+<section class="panel">
+	<h1 class="panel-title"><img src="~/icons/square-pen.svg" class="icon" alt="" />@SharedLocalizer["Common_Edit"]</h1>
+	<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="panel-body stack">
 		<input type="hidden" asp-for="Id" />
 		<input type="hidden" asp-for="ConversationId" />
 		<div asp-validation-summary="ModelOnly"></div>
 
-		<div class="attribute-wrap">
+		<div class="form-field">
 			<label asp-for="Subject">@SharedLocalizer["Message_OptionalSubject"]</label>
 			<input asp-for="Subject" class="form-control" />
 			<span asp-validation-for="Subject"></span>
 		</div>
 
-		<div class="attribute-wrap">
+		<div class="form-field">
 			<label asp-for="Body">@SharedLocalizer["Message_InputPlaceholder"] <span>*</span></label>
 			@{
 				var editMessageMarkdownEditor = new MarkdownEditorViewModel {
@@ -40,7 +40,7 @@
 			<button type="submit">@SharedLocalizer["Common_Save"]</button>
 		</div>
 	</form>
-</article>
+</section>
 
 @section Scripts {
 	<partial name="_ValidationScriptsPartial" />

@@ -1,8 +1,10 @@
 ﻿@{
-    ViewData["Title"] = SharedLocalizer["Account_SignedOut_Title"];
+  ViewData["Title"] = SharedLocalizer["Account_SignedOut_Title"];
 }
 
-<h2>@ViewData["Title"]</h2>
-<p>
-    @SharedLocalizer["Account_SignedOut_Message"]
-</p>
+<section class="panel">
+  <h1 class="panel-title">@ViewData["Title"]</h1>
+  <div class="panel-body panel-body--narrow stack">
+    <p>@SharedLocalizer["Account_SignedOut_Message"]</p>
+  </div>
+</section>

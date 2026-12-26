@@ -1,9 +1,9 @@
-﻿/* パンくずリスト */
+/* パンくずリスト */
+
 .breadcrumb {
-	padding: 0.5rem;
+	padding: var(--space-2);
 	background-color: var(--color-bg-title);
 
-	/* リスト全体のレイアウト */
 	ol {
 		display: flex;
 		flex-wrap: wrap;
@@ -12,20 +12,21 @@
 		margin: 0;
 		padding: 0;
 	}
-	/* 各要素（li） */
+
 	li {
 		margin: 0;
-		/* 隣接するliの前に区切り文字（/）を挿入 */
+
 		& + li {
 			margin-top: 0;
 		}
+
 		& + li::before {
 			content: "/";
-			margin: 0 0.5rem;
+			margin: 0 var(--space-2);
 			color: var(--color-separator);
 		}
 	}
-	/* リンクの基本スタイル */
+
 	a {
 		color: var(--color-link);
 		text-decoration: none;
@@ -36,7 +37,7 @@
 			text-decoration: underline;
 		}
 	}
-	/* 現在地（最末尾の要素）のスタイル */
+
 	[aria-current="page"] {
 		color: var(--color-text-current);
 	}

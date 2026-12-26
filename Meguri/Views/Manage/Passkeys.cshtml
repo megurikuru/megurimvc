@@ -3,17 +3,15 @@
 	ViewData["Title"] = SharedLocalizer["Manage_Passkeys_Title"];
 	ViewData.AddActivePage(ManageNavPages.Passkeys);
 }
-<article>
-	<h2>@ViewData["Title"]</h2>
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
 	@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
 
-	<div class="account">
-		<div>
-			<label>@SharedLocalizer["Manage_Passkeys_Registered"]</label>
-			@if (Model.Passkeys.Count == 0) {
-				<p>@SharedLocalizer["Manage_Passkeys_None"]</p>
-			}
-		</div>
+	<div class="panel-body panel-body--narrow stack">
+		<h3>@SharedLocalizer["Manage_Passkeys_Registered"]</h3>
+		@if (Model.Passkeys.Count == 0) {
+			<p>@SharedLocalizer["Manage_Passkeys_None"]</p>
+		}
 		@foreach (var passkey in Model.Passkeys) {
 			<form asp-action="RemovePasskey" method="post" class="inline-actions">
 				<strong>@passkey.Name</strong>
@@ -23,32 +21,27 @@
 			</form>
 		}
 	</div>
-</article>
-<article>
-	<div class="account-stack">
-		<form asp-action="AddPasskey" method="post" class="account">
-			<input type="hidden" name="credentialJson" />
-			<div>
-				<label for="passkeyName">@SharedLocalizer["Manage_Passkeys_Name"]</label>
-				<input id="passkeyName" class="form-control" name="name" maxlength="100" />
-			</div>
-			<div>
-				<button type="button" data-passkey="create" data-options-url="@Url.Action("PasskeyCreationOptions", "Manage")" data-error-text="@SharedLocalizer["Manage_Passkeys_Failed"]">@SharedLocalizer["Manage_Passkeys_Add"]</button>
-				<span data-passkey-message></span>
-			</div>
-		</form>
 
-		@if (Model.CanRemovePasswordAnd2fa) {
-			<form asp-action="RemovePasswordAndTwoFactor" method="post" class="account" data-confirm="@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Confirm"]">
-				<div>
-					<label>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Title"]</label>
-					<p>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Description"]</p>
-				</div>
-				<button type="submit">@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Button"]</button>
-			</form>
-		}
-	</div>
-</article>
+	<form asp-action="AddPasskey" method="post" class="panel-body panel-body--narrow stack">
+		<input type="hidden" name="credentialJson" />
+		<div class="form-field">
+			<label for="passkeyName">@SharedLocalizer["Manage_Passkeys_Name"]</label>
+			<input id="passkeyName" class="form-control" name="name" maxlength="100" />
+		</div>
+		<button type="button" data-passkey="create" data-options-url="@Url.Action("PasskeyCreationOptions", "Manage")" data-error-text="@SharedLocalizer["Manage_Passkeys_Failed"]">@SharedLocalizer["Manage_Passkeys_Add"]</button>
+		<span data-passkey-message></span>
+	</form>
+
+	@if (Model.CanRemovePasswordAnd2fa) {
+		<form asp-action="RemovePasswordAndTwoFactor" method="post" class="panel-body panel-body--narrow stack" data-confirm="@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Confirm"]">
+			<div class="stack-sm">
+				<h3>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Title"]</h3>
+				<p>@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Description"]</p>
+			</div>
+			<button type="submit">@SharedLocalizer["Manage_Passkeys_RemovePasswordAnd2fa_Button"]</button>
+		</form>
+	}
+</section>
 @section Scripts {
 	<script type="module" src="~/js/passkey.js" asp-append-version="true"></script>
 }

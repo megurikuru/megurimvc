@@ -3,10 +3,12 @@
     ViewData["Title"] = SharedLocalizer["Error_Title"];
 }
 
-<h1 >@SharedLocalizer["Error_Heading"]</h1>
-<article class="information-layout">
-    <h2 >@SharedLocalizer["Error_SubHeading"]</h2>
-    <div class="information-body paragraph-layout">
+<section class="panel">
+    <h1 class="panel-title">@SharedLocalizer["Error_Heading"]</h1>
+</section>
+<article class="panel">
+    <h2 class="panel-title">@SharedLocalizer["Error_SubHeading"]</h2>
+    <div class="panel-body stack">
         @if (Model?.ShowRequestId == true) {
             <p>
                 <strong>@SharedLocalizer["Error_RequestIdLabel"]</strong> <code>@Model.RequestId</code>

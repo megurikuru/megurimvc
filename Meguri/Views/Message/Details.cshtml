@@ -31,7 +31,7 @@
 	};
 }
 
-<div class="breadcrumb-layout">
+<section class="panel">
 	@* パンくずリスト *@
 	<partial name="_Breadcrumb" model="breadcrumbs" />
 
@@ -40,18 +40,18 @@
 			? Model.Conversation.Members.FirstOrDefault(m => m.UserId != Model.CurrentUserId)
 			: null;
 	}
-	<h1>
+	<h1 class="panel-title">
 		@if (!Model.Conversation.IsGroup && otherMember?.User?.ActiveAvatarImageId != null) {
 			<img src="/Image/File/@otherMember.User.ActiveAvatarImageId" class="user-avatar-sm" alt="" />
 		} else {
-			<img src="~/icons/@(Model.Conversation.IsGroup ? "users.svg" : "user.svg")" class="icon" />
+			<img src="~/icons/@(Model.Conversation.IsGroup ? "users.svg" : "user.svg")" class="icon" alt="" />
 		}
 		@Model.DisplayTitle
 	</h1>
 
 	@* メンバー一覧 *@
-	<partial name="_MemberList" model="Model"	/>
-</div>
+	<partial name="_MemberList" model="Model" />
+</section>
 
 @* メッセージフォーム *@
 <partial name="_MessageForm" model="Model" />

@@ -2,65 +2,73 @@
 @inject Meguri.Services.IMarkdownService MarkdownService
 @{
 	ViewData["Title"] = Model.Profile.UserName;
+	var renderedBio = (!string.IsNullOrEmpty(Model.Profile.Bio) && Model.Profile.UseMarkdownBio)
+		? MarkdownService.ToSafeHtml(Model.Profile.Bio)
+		: null;
+	var hasBio = !string.IsNullOrEmpty(Model.Profile.Bio)
+		&& (!Model.Profile.UseMarkdownBio || !string.IsNullOrWhiteSpace(renderedBio));
+	var hasProfileContent = hasBio || Model.ExternalUrls.Any();
 }
 
-<div class="profile-info">
-	@if (Model.Profile.ActiveAvatarImageId.HasValue || Model.Profile.HeaderImageId.HasValue) {
+<section class="panel profile-info">
+	@if (Model.Profile.HeaderImageId.HasValue) {
 		<div class="profile-banner">
-			@if (Model.Profile.HeaderImageId.HasValue) {
-				<img src="/Image/File/@Model.Profile.HeaderImageId" alt="" />
-			}
+			<img src="/Image/File/@Model.Profile.HeaderImageId" alt="" />
 		</div>
 	}
-	<h1 class="user-name">
+	<h1 class="panel-title">
 		@if (Model.Profile.ActiveAvatarImageId.HasValue) {
 			<img src="/Image/File/@Model.Profile.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
 		}
 		@Model.Profile.UserName
-	@if (Model.IsOwner) {
-		@if (!Model.Profile.IsProfilePublic) {
+		@if (Model.IsOwner && !Model.Profile.IsProfilePublic) {
 			<small>@SharedLocalizer["Profile_PrivateBadge"]</small>
 		}
-	}
 	</h1>
-	@if (!string.IsNullOrEmpty(Model.Profile.Bio)) {
-		@if (Model.Profile.UseMarkdownBio) {
-			var renderedBio = MarkdownService.ToSafeHtml(Model.Profile.Bio);
-			if (!string.IsNullOrWhiteSpace(renderedBio)) {
-				<div class="profile-bio markdown-body">@Html.Raw(renderedBio)</div>
+	@if (hasProfileContent) {
+		<div class="panel-body stack profile-content">
+			@if (hasBio) {
+				@if (Model.Profile.UseMarkdownBio) {
+					<div class="profile-bio markdown-body">@Html.Raw(renderedBio)</div>
+				} else {
+					<p class="profile-bio">@Model.Profile.Bio</p>
+				}
 			}
-		} else {
-			<p class="profile-bio">@Model.Profile.Bio</p>
-		}
-	}
-	@if (Model.ExternalUrls.Any()) {
-		<ul class="profile-external-urls">
-			@foreach (var u in Model.ExternalUrls) {
-				<li class="button-like"><a href="@u" target="_blank" rel="noopener noreferrer nofollow">@u</a></li>
+			@if (Model.ExternalUrls.Any()) {
+				<ul class="profile-external-urls">
+					@foreach (var u in Model.ExternalUrls) {
+						<li class="button-like"><a href="@u" target="_blank" rel="noopener noreferrer nofollow">@u</a></li>
+					}
+				</ul>
 			}
-		</ul>
+		</div>
 	}
-</div>
+</section>
 
-<div id="post-list" class="content-list">
-	<h1>@SharedLocalizer["Profile_PostListHeading"]</h1>
+<section class="panel">
+	<h2 class="panel-title">@SharedLocalizer["Profile_PostListHeading"]</h2>
 	@if (!Model.Posts.Any()) {
-		<div class="empty-list">
+		<div class="panel-body stack">
 			<p>@SharedLocalizer["Common_NoItems"]</p>
 		</div>
-	} else {
+	}
+</section>
+
+@if (Model.Posts.Any()) {
+	<div id="post-list" class="panel-list">
 		@foreach (var post in Model.Posts) {
-			<partial name="_PostItem" model="new PostItemViewModel { 
-				Post = post, 
-				BodyMaxLength = 150, 
-				MaxImages = 16, 
-				LinkImagesToFile = true, 
-				ShowFandom = false, 
-				ShowAuthor = false, 
-				ShowCreatedAt = false 
+			<partial name="_PostItem" model="new PostItemViewModel {
+				Post = post,
+				HeadingLevel = 3,
+				BodyMaxLength = 150,
+				MaxImages = 16,
+				LinkImagesToFile = true,
+				ShowFandom = false,
+				ShowAuthor = false,
+				ShowCreatedAt = false
 			}" />
 		}
-	}
-</div>
+	</div>
+}
 
 <partial name="_Pagination" model="Model.Pagination" />

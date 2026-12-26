@@ -4,45 +4,39 @@
 	ViewData.AddActivePage(ManageNavPages.TwoFactorAuthentication);
 }
 
-<article class="manage-section-layout">
-	<h2>@ViewData["Title"]</h2>
-	<div class="description">
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	<div class="panel-body panel-body--narrow stack">
 		<p>@SharedLocalizer["Manage_EnableAuthenticator_Intro"]</p>
 		<ol>
 			<li>
-				<p>
-					@SharedLocalizer["Manage_EnableAuthenticator_AppInstruction"]
-				</p>
+				<p>@SharedLocalizer["Manage_EnableAuthenticator_AppInstruction"]</p>
 			</li>
 			<li>
 				<div>
-					<p>
-						@SharedLocalizer["Manage_EnableAuthenticator_ScanPrompt"] 
-						<br />
-						<br /><kbd>@Model.SharedKey</kbd>
-					</p>
-					@* <div >@SharedLocalizer["Manage_EnableAuthenticator_QRHint"] <a href="https://go.microsoft.com/fwlink/?Linkid=852423">@SharedLocalizer["Manage_EnableAuthenticator_Documentation"]</a>.</div> *@
+					<p>@SharedLocalizer["Manage_EnableAuthenticator_ScanPrompt"]</p>
+					<p><kbd>@Model.SharedKey</kbd></p>
 					<div id="qrCode"></div>
-					<div id="qrCodeData" data-url="@Model.AuthenticatorUri"></div>
+					<div id="qrCodeData" data-url="@Model.AuthenticatorUri" hidden></div>
 				</div>
 			</li>
 			<li>
-				<p>
-					@SharedLocalizer["Manage_EnableAuthenticator_ConfirmationPrompt"]
-				</p>
-				<form method="post">
-					<div class="two-factor-code">
-						<label asp-for="Code">@SharedLocalizer["Manage_EnableAuthenticator_VerificationCode"]</label>
-						<input asp-for="Code" class="form-control" autocomplete="off" inputmode="numeric" />
-						<span asp-validation-for="Code"></span>
-					</div>
-					<button type="submit">@SharedLocalizer["Manage_EnableAuthenticator_VerifyButton"]</button>
-					<div asp-validation-summary="All"></div>
-				</form>
+				<div>
+					<p>@SharedLocalizer["Manage_EnableAuthenticator_ConfirmationPrompt"]</p>
+					<form method="post" class="stack">
+						<div class="form-field">
+							<label asp-for="Code">@SharedLocalizer["Manage_EnableAuthenticator_VerificationCode"]</label>
+							<input asp-for="Code" class="form-control" autocomplete="off" inputmode="numeric" />
+							<span asp-validation-for="Code"></span>
+						</div>
+						<button type="submit">@SharedLocalizer["Manage_EnableAuthenticator_VerifyButton"]</button>
+						<div asp-validation-summary="All"></div>
+					</form>
+				</div>
 			</li>
 		</ol>
 	</div>
-</article>
+</section>
 
 @section Scripts {
 	<script src="~/lib/qrcodejs/qrcode.min.js"></script>

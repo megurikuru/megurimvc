@@ -1,32 +1,32 @@
 ﻿@model Meguri.ViewModels.Tag.DisambiguationViewModel
 @* 同義語・別名・表記揺れ (Synonyms) セクション *@
-<article class="synonyms paragraph-layout">
-	<h2>@SharedLocalizer["Tag_SynonymTerms"]</h2>
-	<p class="description">@SharedLocalizer["Tag_SynonymHelp"]</p>
-	@* 登録済みの同義語一覧と操作フォーム *@
-	@foreach (var syn in Model.Synonyms) {
-		<div class="inline-actions">
-			<p>@syn.Text</p>
-			@if (Model.CanEdit) {
-				<form asp-action="SetCanonicalTag" method="post">
-					@Html.AntiForgeryToken()
-					<input type="hidden" name="tagId" value="@syn.TagId" />
-					<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
-					<button type="submit" class="btn-sm">@SharedLocalizer["Tag_SetAsCanonical"]</button>
-				</form>
-				<form asp-action="RemoveSynonym" method="post">
-					@Html.AntiForgeryToken()
-					<input type="hidden" name="tagId" value="@syn.TagId" />
-					<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
-					<button type="submit" class="btn-sm"><img src="~/icons/x.svg" class="icon" /></button>
-				</form>
-			}
-		</div>
-	}
+<section class="panel">
+	<h2 class="panel-title">@SharedLocalizer["Tag_SynonymTerms"]</h2>
+	<div class="panel-body stack">
+		<p class="description">@SharedLocalizer["Tag_SynonymHelp"]</p>
+		@* 登録済みの同義語一覧と操作フォーム *@
+		@foreach (var syn in Model.Synonyms) {
+			<div class="inline-actions">
+				<p class="tag-chip">@syn.Text</p>
+				@if (Model.CanEdit) {
+					<form asp-action="SetCanonicalTag" method="post">
+						@Html.AntiForgeryToken()
+						<input type="hidden" name="tagId" value="@syn.TagId" />
+						<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
+						<button type="submit" class="btn-sm">@SharedLocalizer["Tag_SetAsCanonical"]</button>
+					</form>
+					<form asp-action="RemoveSynonym" method="post">
+						@Html.AntiForgeryToken()
+						<input type="hidden" name="tagId" value="@syn.TagId" />
+						<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
+						<button type="submit" class="btn-sm"><img src="~/icons/x.svg" class="icon" alt="" /></button>
+					</form>
+				}
+			</div>
+		}
 
-	@* 同義語の追加フォーム（編集権限がある場合のみ表示） *@
-	@if (Model.CanEdit) {
-		<div>
+		@* 同義語の追加フォーム（編集権限がある場合のみ表示） *@
+		@if (Model.CanEdit) {
 			@if (TempData["SynonymError"] is string synonymError && !string.IsNullOrEmpty(synonymError)) {
 				<div role="alert">
 					<ul><li>@synonymError</li></ul>
@@ -38,6 +38,6 @@
 				<input type="text" class="form-control" name="synonymText" placeholder="@SharedLocalizer["Tag_SynonymPlaceholder"]" required />
 				<button type="submit">@SharedLocalizer["Common_Add"]</button>
 			</form>
-		</div>
-	}
-</article>
+		}
+	</div>
+</section>

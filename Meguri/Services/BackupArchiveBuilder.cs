@@ -75,6 +75,9 @@ namespace Meguri.Services {
                     IsProfilePublic = u.IsProfilePublic,
                     ShowSexual = u.ShowSexual,
                     ShowViolence = u.ShowViolence,
+                    NotifyMessages = u.NotifyMessages,
+                    NotifyReplies = u.NotifyReplies,
+                    NotifyReactions = u.NotifyReactions,
                     ActiveAvatarImageId = u.ActiveAvatarImageId,
                     HeaderImageId = u.HeaderImageId
                 })
@@ -758,6 +761,9 @@ namespace Meguri.Services {
                 isProfilePublic = user.IsProfilePublic,
                 showSexual = user.ShowSexual,
                 showViolence = user.ShowViolence,
+                notifyMessages = user.NotifyMessages,
+                notifyReplies = user.NotifyReplies,
+                notifyReactions = user.NotifyReactions,
                 activeAvatarImageId = user.ActiveAvatarImageId,
                 activeAvatarPath = user.ActiveAvatarImageId.HasValue && storedImageIds.Contains(user.ActiveAvatarImageId.Value)
                     ? $"images/{user.ActiveAvatarImageId.Value}.webp"
@@ -1079,6 +1085,9 @@ namespace Meguri.Services {
             public bool IsProfilePublic { get; init; }
             public bool ShowSexual { get; init; }
             public bool ShowViolence { get; init; }
+            public bool NotifyMessages { get; init; }
+            public bool NotifyReplies { get; init; }
+            public bool NotifyReactions { get; init; }
             public long? ActiveAvatarImageId { get; init; }
             public long? HeaderImageId { get; init; }
         }

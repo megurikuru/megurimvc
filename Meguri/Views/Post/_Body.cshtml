@@ -1,5 +1,5 @@
 ﻿@model Meguri.ViewModels.Post.PostDetailsViewModel
-<article class="post-details">
+<article class="panel post-details">
 	@* 編集ボタン *@
 	@if (Model.IsAuthor) {
 		<nav class="nav-grid">
@@ -18,55 +18,55 @@
 			</ul>
 		</nav>
 	}
-	<h1>@Model.DisplayTitle</h1>
-	<!-- 本文 -->
-	@if (Model.Post.UseMarkdown) {
-		@if (!string.IsNullOrWhiteSpace(Model.RenderedBodyHtml)) {
-			<div class="markdown-body post-body">
-				@Html.Raw(Model.RenderedBodyHtml)
-			</div>
-		}
-	} else {
-		<p>
-			@Model.Post.Body
-		</p>
-	}
-	<!-- 添付画像（順序付き） -->
-	@if (Model.Post.PostImages.Any()) {
-		<div class="post-images">
-			@foreach (var pi in Model.Post.PostImages.OrderBy(x => x.DisplayOrder)) {
-				<a href="/Image/File/@pi.ImageId" target="_blank">
-					<img src="/Image/File/@pi.ImageId" class="post-thumb-img" alt="@pi.Image?.Name" loading="lazy" decoding="async" />
-				</a>
+	<h1 class="panel-title">@Model.DisplayTitle</h1>
+	<div class="panel-body stack post-detail-summary">
+		<!-- 本文 -->
+		@if (Model.Post.UseMarkdown) {
+			@if (!string.IsNullOrWhiteSpace(Model.RenderedBodyHtml)) {
+				<div class="markdown-body post-body">
+					@Html.Raw(Model.RenderedBodyHtml)
+				</div>
 			}
-		</div>
-	}
-	@* メタ情報（ユーザー名、投稿日、閲覧数） *@
-	<div class="post-meta">
-		@if (Model.Post.User == null) {
-			@SharedLocalizer["Common_UnknownUser"].Value
-		} else if (Model.Post.User.IsWithdrawn) {
-			@SharedLocalizer["Common_WithdrawnUser"].Value
-		} else {
-			<div>
-				@if (!Model.Post.User.IsProfilePublic && User.Identity?.IsAuthenticated != true) {
-					@if (Model.Post.User.ActiveAvatarImageId.HasValue) {
-						<img src="/Image/File/@Model.Post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" loading="lazy" decoding="async" />
-					}
-					@Model.Post.User.UserName
-				} else {
-					<a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.Post.User.UserName">
-						@if (Model.Post.User.ActiveAvatarImageId.HasValue) {
-							<img src="/Image/File/@Model.Post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" loading="lazy" decoding="async" />
-						}
-						@Model.Post.User.UserName
+		} else if (!string.IsNullOrWhiteSpace(Model.Post.Body)) {
+			<p class="post-plain-body">@Model.Post.Body</p>
+		}
+		<!-- 添付画像（順序付き） -->
+		@if (Model.Post.PostImages.Any()) {
+			<div class="post-images">
+				@foreach (var pi in Model.Post.PostImages.OrderBy(x => x.DisplayOrder)) {
+					<a href="/Image/File/@pi.ImageId" target="_blank">
+						<img src="/Image/File/@pi.ImageId" class="post-thumb-img" alt="@pi.Image?.Name" loading="lazy" decoding="async" />
 					</a>
 				}
 			</div>
 		}
-		@Model.Post.CreatedAt.ToLocalTime().ToString("MM/dd HH:mm")
-		<div>
-			<span>@string.Format(SharedLocalizer["Post_ViewsCount"].Value, Model.Post.ViewCount)</span>
+		@* メタ情報（ユーザー名、投稿日、閲覧数） *@
+		<div class="post-meta">
+			@if (Model.Post.User == null) {
+				@SharedLocalizer["Common_UnknownUser"].Value
+			} else if (Model.Post.User.IsWithdrawn) {
+				@SharedLocalizer["Common_WithdrawnUser"].Value
+			} else {
+				<div>
+					@if (!Model.Post.User.IsProfilePublic && User.Identity?.IsAuthenticated != true) {
+						@if (Model.Post.User.ActiveAvatarImageId.HasValue) {
+							<img src="/Image/File/@Model.Post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" loading="lazy" decoding="async" />
+						}
+						@Model.Post.User.UserName
+					} else {
+						<a asp-controller="Profile" asp-action="Details" asp-route-id="@Model.Post.User.UserName">
+							@if (Model.Post.User.ActiveAvatarImageId.HasValue) {
+								<img src="/Image/File/@Model.Post.User.ActiveAvatarImageId" alt="" class="user-avatar-sm" loading="lazy" decoding="async" />
+							}
+							@Model.Post.User.UserName
+						</a>
+					}
+				</div>
+			}
+			@Model.Post.CreatedAt.ToLocalTime().ToString("MM/dd HH:mm")
+			<div>
+				<span>@string.Format(SharedLocalizer["Post_ViewsCount"].Value, Model.Post.ViewCount)</span>
+			</div>
 		</div>
 	</div>
 
@@ -78,14 +78,14 @@
 		var canAddTag = User.Identity?.IsAuthenticated == true && (!Model.Post.IsLocked || Model.IsAuthor);
 	}
 	@if (Model.Post.PostTags.Any() || canAddTag) {
-		<div class="tag-wrap">
+		<div class="panel-body stack">
 			@if (Model.Post.PostTags.Any()) {
 				<div class="tag-list">
 					@foreach (var pt in Model.Post.PostTags.OrderBy(x => x.DisplayOrder)) {
 						var tagText = pt.TagConcept?.GetPrimaryTagTextOrNull() ?? pt.Tag?.TagText ?? SharedLocalizer["Tag_Title"].Value;
 						<div class="tag-item">
 							<a asp-controller="Tag" asp-action="Details" asp-route-conceptId="@pt.TagConceptId" class="icon-wrap">
-								<img src="~/icons/tag.svg" class="icon" />
+								<img src="~/icons/tag.svg" class="icon" alt="" />
 								@tagText
 							</a>
 							<a asp-controller="Tag" asp-action="Disambiguation" asp-route-id="@pt.TagConceptId">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
@@ -112,8 +112,10 @@
 	}
 
 	<!-- リアクションボタン -->
-	<div class="reaction-buttons">
-		<button type="button" class="btn-sm" data-toggle-panel="reaction-buttons-panel" aria-expanded="false" aria-controls="reaction-buttons-panel">@SharedLocalizer["Reaction_React"]</button>
+	<div class="panel-body stack reaction-buttons">
+		<div>
+			<button type="button" class="btn-sm" data-toggle-panel="reaction-buttons-panel" aria-expanded="false" aria-controls="reaction-buttons-panel">@SharedLocalizer["Reaction_React"]</button>
+		</div>
 		<div id="reaction-buttons-panel" hidden>
 			@await Html.PartialAsync("_ReactionButtons", ("Post", Model.Post.Id, Model.Post.Reactions.AsEnumerable()))
 		</div>

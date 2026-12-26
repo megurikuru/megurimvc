@@ -3,16 +3,16 @@
 	ViewData.AddActivePage(ManageNavPages.TwoFactorAuthentication);
 }
 
-<article class="manage-section-layout">
-	<h2>@ViewData["Title"]</h2>
-	<form asp-action="ResetAuthenticator" method="post" class="account">
-		<div role="alert">
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	<form asp-action="ResetAuthenticator" method="post" class="panel-body panel-body--narrow stack">
+		<div role="alert" class="stack">
 			<p>
-				<img src="~/icons/triangle-alert.svg" class="icon" />
+				<img src="~/icons/triangle-alert.svg" class="icon" alt="" />
 				<strong>@SharedLocalizer["Manage_ResetAuthenticator_Warning"]</strong>
 			</p>
 			<p>@SharedLocalizer["Manage_ResetAuthenticator_Description"]</p>
 		</div>
 		<button type="submit">@SharedLocalizer["Manage_ResetAuthenticator_Button"]</button>
 	</form>
-</article>
+</section>

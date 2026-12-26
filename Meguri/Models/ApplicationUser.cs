@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -35,6 +35,15 @@ namespace Meguri.Models {
         /// 暴力表現を含む投稿（R-18G）を表示するかどうか
         public bool ShowViolence { get; set; } = false;
 
+        /// メッセージ（新着・返信）の通知を受け取るか
+        public bool NotifyMessages { get; set; } = true;
+
+        /// 投稿へのコメント・自分のコメントへの返信の通知を受け取るか
+        public bool NotifyReplies { get; set; } = true;
+
+        /// リアクションの通知を受け取るか
+        public bool NotifyReactions { get; set; } = true;
+
         /// マイページのヘッダー画像
         public long? HeaderImageId { get; set; }
         public Image? HeaderImage { get; set; }
@@ -57,6 +66,7 @@ namespace Meguri.Models {
         public ICollection<Message> SentMessages { get; set; } = new List<Message>();
         public ICollection<Reaction> Reactions { get; set; } = new List<Reaction>();
         public ICollection<TagConcept> TagConcepts { get; set; } = new List<TagConcept>();
+        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 
         /// 18歳以上かどうかを判定
         public bool IsAdult() => DateOfBirth.AddYears(18) <= DateOnly.FromDateTime(DateTime.UtcNow);

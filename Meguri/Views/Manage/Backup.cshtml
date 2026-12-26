@@ -6,110 +6,114 @@
 	ViewData.AddActivePage(ManageNavPages.Backup);
 }
 
-<h2>@ViewData["Title"]</h2>
-@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
 
-<article class="account">
-	<p>@string.Format(SharedLocalizer["Manage_Backup_Description"].Value, Model.MaxArchiveSizeMb, Model.CooldownDays, Model.RetentionDays)</p>
-	<p class="description">@SharedLocalizer["Manage_Backup_PrivacyNotice"]</p>
+	<div class="panel-body panel-body--narrow stack">
+		<p>@string.Format(SharedLocalizer["Manage_Backup_Description"].Value, Model.MaxArchiveSizeMb, Model.CooldownDays, Model.RetentionDays)</p>
+		<p class="description">@SharedLocalizer["Manage_Backup_PrivacyNotice"]</p>
 
-	@if (!Model.BackupEnabled) {
-		<p>@SharedLocalizer["Manage_Backup_Disabled"]</p>
-	} else {
-		@if (!Model.IsEmailConfirmed) {
-			<p class="description">@SharedLocalizer["Manage_Backup_EmailNotConfirmed"]</p>
-		}
-
-		@if (Model.HasActiveRequest) {
-			<p>@SharedLocalizer["Manage_Backup_InProgress"]</p>
-		} else if (Model.NextAvailableAt.HasValue && Model.NextAvailableAt.Value > DateTime.UtcNow) {
-			<p>
-				@SharedLocalizer["Manage_Backup_CooldownNotice"]
-				@Model.NextAvailableAt.Value.ToLocalTime()
-			</p>
-		}
-
-		<form asp-action="RequestBackup" method="post">
-			@if (Model.CanRequestBackup) {
-				<button type="submit">@SharedLocalizer["Manage_Backup_RequestButton"]</button>
-			} else {
-				<button type="submit" disabled>@SharedLocalizer["Manage_Backup_RequestButton"]</button>
+		@if (!Model.BackupEnabled) {
+			<p>@SharedLocalizer["Manage_Backup_Disabled"]</p>
+		} else {
+			@if (!Model.IsEmailConfirmed) {
+				<p class="description">@SharedLocalizer["Manage_Backup_EmailNotConfirmed"]</p>
 			}
-		</form>
-	}
-</article>
 
-@if (Model.LatestRequest != null) {
-<article class="account backup-file">
-		<h3 id="backup-details-title">@SharedLocalizer["Manage_Backup_LatestTitle"]</h3>
-		@{
-			var req = Model.LatestRequest;
-			var statusKey = req.Status switch {
-				BackupRequestStatus.Pending => "Manage_Backup_Status_Pending",
-				BackupRequestStatus.Processing => "Manage_Backup_Status_Processing",
-				BackupRequestStatus.Completed => "Manage_Backup_Status_Completed",
-				BackupRequestStatus.Failed => "Manage_Backup_Status_Failed",
-				BackupRequestStatus.Expired => "Manage_Backup_Status_Expired",
-				BackupRequestStatus.Cancelled => "Manage_Backup_Status_Cancelled",
-				_ => "Manage_Backup_Status_Pending"
-			};
-			var isDownloadable = req.Status == BackupRequestStatus.Completed
-				&& !string.IsNullOrEmpty(req.ArchiveStorageKey)
-				&& req.ExpiresAt.HasValue
-				&& req.ExpiresAt.Value > DateTime.UtcNow;
-		}
-		<table class="backup-details" aria-labelledby="backup-details-title">
-			<tbody>
-				<tr>
-					<th scope="row">@SharedLocalizer["Manage_Backup_Field_Status"]</th>
-					<td>@SharedLocalizer[statusKey]</td>
-				</tr>
-				<tr>
-					<th scope="row">@SharedLocalizer["Manage_Backup_Field_RequestedAt"]</th>
-					<td>@req.RequestedAt.ToLocalTime()</td>
-				</tr>
-				@if (req.CompletedAt.HasValue) {
-					<tr>
-						<th scope="row">@SharedLocalizer["Manage_Backup_Field_CompletedAt"]</th>
-						<td>@req.CompletedAt.Value.ToLocalTime()</td>
-					</tr>
-				}
-				@if (req.ExpiresAt.HasValue && req.Status == BackupRequestStatus.Completed) {
-					<tr>
-						<th scope="row">@SharedLocalizer["Manage_Backup_Field_ExpiresAt"]</th>
-						<td>@req.ExpiresAt.Value.ToLocalTime()</td>
-					</tr>
-				}
-				@if (req.ArchiveSizeBytes.HasValue && req.Status == BackupRequestStatus.Completed) {
-					<tr>
-						<th scope="row">@SharedLocalizer["Manage_Backup_Field_Size"]</th>
-						<td>@($"{req.ArchiveSizeBytes.Value / (1024.0 * 1024.0):F2} MB")</td>
-					</tr>
-					<tr>
-						<th scope="row">@SharedLocalizer["Manage_Backup_Field_Counts"]</th>
-						<td>@string.Format(SharedLocalizer["Manage_Backup_CountsFormat"].Value, req.PostCount, req.CommentCount, req.MessageCount, req.ImageCount)</td>
-					</tr>
-				}
-			</tbody>
-		</table>
+			@if (Model.HasActiveRequest) {
+				<p>@SharedLocalizer["Manage_Backup_InProgress"]</p>
+			} else if (Model.NextAvailableAt.HasValue && Model.NextAvailableAt.Value > DateTime.UtcNow) {
+				<p>
+					@SharedLocalizer["Manage_Backup_CooldownNotice"]
+					@Model.NextAvailableAt.Value.ToLocalTime()
+				</p>
+			}
 
-		@if (req.Status == BackupRequestStatus.Completed && req.IsTruncated) {
-			<p class="description">
-				@string.Format(SharedLocalizer["Manage_Backup_TruncatedNotice"].Value, Model.MaxArchiveSizeMb, req.ExcludedPostCount, req.ExcludedCommentCount, req.ExcludedMessageCount, req.ExcludedImageCount)
-				@if (req.OldestIncludedAt.HasValue) {
-					<span> (@SharedLocalizer["Manage_Backup_OldestIncluded"]: @req.OldestIncludedAt.Value.ToLocalTime())</span>
+			<form asp-action="RequestBackup" method="post">
+				@if (Model.CanRequestBackup) {
+					<button type="submit">@SharedLocalizer["Manage_Backup_RequestButton"]</button>
+				} else {
+					<button type="submit" disabled>@SharedLocalizer["Manage_Backup_RequestButton"]</button>
 				}
-			</p>
-		}
-
-		@if (req.Status == BackupRequestStatus.Failed && !string.IsNullOrEmpty(req.ErrorMessage)) {
-			<p class="description">@SharedLocalizer[req.ErrorMessage]</p>
-		}
-
-		@if (isDownloadable) {
-			<form asp-action="DownloadBackup" asp-route-id="@req.Id" method="post">
-				<button type="submit">@SharedLocalizer["Manage_Backup_DownloadButton"]</button>
 			</form>
 		}
-	</article>
+	</div>
+</section>
+
+@if (Model.LatestRequest != null) {
+	<section class="panel">
+		<h3 id="backup-details-title" class="panel-title">@SharedLocalizer["Manage_Backup_LatestTitle"]</h3>
+		<div class="panel-body panel-body--narrow stack">
+			@{
+				var req = Model.LatestRequest;
+				var statusKey = req.Status switch {
+					BackupRequestStatus.Pending => "Manage_Backup_Status_Pending",
+					BackupRequestStatus.Processing => "Manage_Backup_Status_Processing",
+					BackupRequestStatus.Completed => "Manage_Backup_Status_Completed",
+					BackupRequestStatus.Failed => "Manage_Backup_Status_Failed",
+					BackupRequestStatus.Expired => "Manage_Backup_Status_Expired",
+					BackupRequestStatus.Cancelled => "Manage_Backup_Status_Cancelled",
+					_ => "Manage_Backup_Status_Pending"
+				};
+				var isDownloadable = req.Status == BackupRequestStatus.Completed
+					&& !string.IsNullOrEmpty(req.ArchiveStorageKey)
+					&& req.ExpiresAt.HasValue
+					&& req.ExpiresAt.Value > DateTime.UtcNow;
+			}
+			<table class="backup-details" aria-labelledby="backup-details-title">
+				<tbody>
+					<tr>
+						<th scope="row">@SharedLocalizer["Manage_Backup_Field_Status"]</th>
+						<td>@SharedLocalizer[statusKey]</td>
+					</tr>
+					<tr>
+						<th scope="row">@SharedLocalizer["Manage_Backup_Field_RequestedAt"]</th>
+						<td>@req.RequestedAt.ToLocalTime()</td>
+					</tr>
+					@if (req.CompletedAt.HasValue) {
+						<tr>
+							<th scope="row">@SharedLocalizer["Manage_Backup_Field_CompletedAt"]</th>
+							<td>@req.CompletedAt.Value.ToLocalTime()</td>
+						</tr>
+					}
+					@if (req.ExpiresAt.HasValue && req.Status == BackupRequestStatus.Completed) {
+						<tr>
+							<th scope="row">@SharedLocalizer["Manage_Backup_Field_ExpiresAt"]</th>
+							<td>@req.ExpiresAt.Value.ToLocalTime()</td>
+						</tr>
+					}
+					@if (req.ArchiveSizeBytes.HasValue && req.Status == BackupRequestStatus.Completed) {
+						<tr>
+							<th scope="row">@SharedLocalizer["Manage_Backup_Field_Size"]</th>
+							<td>@($"{req.ArchiveSizeBytes.Value / (1024.0 * 1024.0):F2} MB")</td>
+						</tr>
+						<tr>
+							<th scope="row">@SharedLocalizer["Manage_Backup_Field_Counts"]</th>
+							<td>@string.Format(SharedLocalizer["Manage_Backup_CountsFormat"].Value, req.PostCount, req.CommentCount, req.MessageCount, req.ImageCount)</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+
+			@if (req.Status == BackupRequestStatus.Completed && req.IsTruncated) {
+				<p class="description">
+					@string.Format(SharedLocalizer["Manage_Backup_TruncatedNotice"].Value, Model.MaxArchiveSizeMb, req.ExcludedPostCount, req.ExcludedCommentCount, req.ExcludedMessageCount, req.ExcludedImageCount)
+					@if (req.OldestIncludedAt.HasValue) {
+						<span> (@SharedLocalizer["Manage_Backup_OldestIncluded"]: @req.OldestIncludedAt.Value.ToLocalTime())</span>
+					}
+				</p>
+			}
+
+			@if (req.Status == BackupRequestStatus.Failed && !string.IsNullOrEmpty(req.ErrorMessage)) {
+				<p class="description">@SharedLocalizer[req.ErrorMessage]</p>
+			}
+
+			@if (isDownloadable) {
+				<form asp-action="DownloadBackup" asp-route-id="@req.Id" method="post">
+					<button type="submit">@SharedLocalizer["Manage_Backup_DownloadButton"]</button>
+				</form>
+			}
+		</div>
+	</section>
 }

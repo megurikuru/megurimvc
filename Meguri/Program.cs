@@ -1,4 +1,4 @@
-﻿using Meguri;
+using Meguri;
 using Meguri.Data;
 using Meguri.Models;
 using Meguri.Services;
@@ -99,6 +99,9 @@ builder.Services.Configure<SMTPServerConf>(smtpServerConf);                     
 
 // タグ・シソーラスサービス
 builder.Services.AddScoped<ITagService, TagService>();
+
+// 通知サービス
+builder.Services.AddScoped<INotificationService, NotificationService>();
 
 // Cloudflare R2 ストレージ設定とサービス
 var r2StorageConf = builder.Configuration.GetSection("R2Storage");

@@ -4,14 +4,14 @@
 	ViewData.AddActivePage(ManageNavPages.Withdraw);
 }
 
-<article>
-	<h2>@ViewData["Title"]</h2>
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
 
-	<form method="post" class="account" data-confirm="@SharedLocalizer["Manage_Withdraw_Confirm"]">
+	<form method="post" class="panel-body panel-body--narrow stack" data-confirm="@SharedLocalizer["Manage_Withdraw_Confirm"]">
 		<p>@SharedLocalizer["Manage_Withdraw_Description"]</p>
 		<div asp-validation-summary="All"></div>
 		@if (Model.HasPassword) {
-			<div>
+			<div class="form-field">
 				<label asp-for="Password">@SharedLocalizer["Account_Field_Password"]</label>
 				<input asp-for="Password" class="form-control" autocomplete="current-password" />
 				<span asp-validation-for="Password"></span>
@@ -19,7 +19,7 @@
 		}
 		<button type="submit">@SharedLocalizer["Manage_Withdraw_Button"]</button>
 	</form>
-</article>
+</section>
 
 @section Scripts {
 	@await Html.PartialAsync("_ValidationScriptsPartial")

@@ -1,0 +1,94 @@
+/* グリッドナビゲーション・メインナビゲーション */
+
+.nav-grid {
+	min-width: 0;
+
+	ul {
+		display: block grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		list-style: none;
+		margin: 0;
+		padding: 0;
+
+		&:has(> li:only-child) {
+			grid-template-columns: 1fr;
+		}
+
+		&:has(> li:nth-child(2):last-child) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		li {
+			display: block;
+			min-width: 0;
+
+			/* 2行目以降に上罫線 */
+			&:nth-child(n + 4) {
+				border-top: 1px solid var(--color-border);
+			}
+
+			/* 左端以外の列に左罫線 */
+			&:not(:nth-child(3n + 1)) {
+				border-left: 1px solid var(--color-border);
+			}
+
+			form {
+				margin: 0;
+			}
+
+			a,
+			button {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				min-height: var(--control-height);
+				padding: 0 var(--space-1);
+				width: 100%;
+				border: 0;
+				border-radius: 0;
+				cursor: pointer;
+				text-align: center;
+				box-sizing: border-box;
+				background-color: var(--color-nav-main);
+				color: var(--color-text);
+
+				&:hover:not(:disabled) {
+					background-color: var(--color-nav-main-hover);
+				}
+
+				&:disabled {
+					opacity: 0.5;
+					cursor: not-allowed;
+				}
+			}
+		}
+	}
+}
+
+@media (min-width: 768px) {
+	/* サブナビを持たない画面：右サイドバーに縦1列で表示 */
+	body:not(:has(> .nav-sub)) > #nav-main ul {
+		grid-template-columns: 1fr;
+
+		li {
+			border: none;
+		}
+
+		li + li {
+			border-top: 1px solid var(--color-border);
+		}
+	}
+
+	/* サブナビを持つ画面（ホーム）：ヘッダー直下に横1列で表示 */
+	body:has(> .nav-sub) > #nav-main ul {
+		grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+
+		li {
+			border: none;
+		}
+
+		li + li {
+			border-left: 1px solid var(--color-border);
+		}
+	}
+}

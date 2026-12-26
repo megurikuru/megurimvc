@@ -1,19 +1,9 @@
-/* ファイル選択・画像プレビュー部品 */
+/* ファイル選択・画像プレビュー・並び替え部品 */
 
 div.file-upload {
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
-}
-
-.file-upload {
-	& span.field-validation-valid {
-		display: none;
-	}
-
-	& > p.description {
-		padding: 0;
-	}
+	gap: var(--space-2);
 }
 
 input[type="file"],
@@ -23,7 +13,7 @@ input[type="file"],
 	width: 100%;
 	min-height: var(--control-height);
 	margin: 0;
-	padding: 0.5rem;
+	padding: var(--space-2);
 	font-size: 0.9rem;
 	border: 1px dashed var(--color-border);
 	border-radius: var(--radius-sm);
@@ -32,8 +22,8 @@ input[type="file"],
 	&::file-selector-button {
 		box-sizing: border-box;
 		min-height: var(--control-height);
-		margin-right: 0.5rem;
-		padding: 0.5rem 1.25rem;
+		margin-right: var(--space-2);
+		padding: var(--space-2) 1.25rem;
 		font-size: 1rem;
 		line-height: 1.25;
 		color: var(--color-text);
@@ -49,7 +39,6 @@ input[type="file"],
 	}
 }
 
-/* 既存画像表示（アバター・ヘッダー・一般） */
 .file-upload-current-avatar {
 	display: block;
 	margin: 0 auto;
@@ -59,13 +48,7 @@ input[type="file"],
 	border-radius: 50%;
 }
 
-.file-upload-current-header {
-	display: block;
-	max-width: 100%;
-	max-height: 150px;
-	object-fit: cover;
-}
-
+.file-upload-current-header,
 .file-upload-current-img {
 	display: block;
 	max-width: 100%;
@@ -73,11 +56,10 @@ input[type="file"],
 	object-fit: cover;
 }
 
-/* 選択画像プレビュー一覧 */
 .image-preview-list {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: var(--space-2);
 
 	&:empty {
 		display: none;
@@ -88,9 +70,9 @@ input[type="file"],
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	width: 100px;
-	padding: 0.25rem;
+	padding: var(--space-1);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-sm);
 	background-color: var(--color-bg-title);
@@ -130,7 +112,6 @@ input[type="file"],
 	}
 }
 
-/* アバター（円形）プレビュー */
 .image-preview-avatar .image-preview-item {
 	width: 140px;
 
@@ -142,7 +123,6 @@ input[type="file"],
 	}
 }
 
-/* ワイド（ヘッダー画像等）プレビュー */
 .image-preview-wide .image-preview-item {
 	width: 100%;
 
@@ -150,5 +130,46 @@ input[type="file"],
 		width: 100%;
 		height: auto;
 		max-height: 150px;
+	}
+}
+
+#imageOrderContainer {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.image-order-item {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-2);
+
+	& > div {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	& img:not(.icon) {
+		width: auto;
+		height: auto;
+		max-width: 8rem;
+		max-height: 8rem;
+		object-fit: contain;
+	}
+
+	& .image-order-name {
+		max-width: 160px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
+@media (min-width: 768px) {
+	.image-order-item .image-order-name {
+		max-width: 360px;
 	}
 }

@@ -12,16 +12,18 @@
 	breadcrumbs.Add(new(Model.Fandom.GetLocalizedName()));
 }
 
-<div class="breadcrumb-layout">
-	<!-- パンくずリスト -->
-	<partial name="_Breadcrumb" model="breadcrumbs" />
-	<!-- 界隈メタ情報 -->
-	<div class="fandom-meta">
-		<div>
-			<img src="~/icons/users.svg" class="icon" /><span>@string.Format(SharedLocalizer["Fandom_MembersCount"].Value, Model.Fandom.FandomUsers.Count)</span>
-		</div>
-		<div>
-			<span>@string.Format(SharedLocalizer["Fandom_PostsCount"].Value, Model.FandomPostsDescendantCount)</span>
+<section class="panel">
+	<div class="fandom-header">
+		<!-- パンくずリスト -->
+		<partial name="_Breadcrumb" model="breadcrumbs" />
+		<!-- 界隈メタ情報 -->
+		<div class="fandom-meta">
+			<div>
+				<img src="~/icons/users.svg" class="icon" alt="" /><span>@string.Format(SharedLocalizer["Fandom_MembersCount"].Value, Model.Fandom.FandomUsers.Count)</span>
+			</div>
+			<div>
+				<span>@string.Format(SharedLocalizer["Fandom_PostsCount"].Value, Model.FandomPostsDescendantCount)</span>
+			</div>
 		</div>
 	</div>
 
@@ -52,17 +54,15 @@
 			</ul>
 		</nav>
 	}
-</div>
 
-@if (!Model.Fandom.ParentFandomId.HasValue && !Model.Fandom.ChildFandoms.Any() && !Model.FandomPosts.Any()) {
-	<div class="empty-list">
-		<p>@SharedLocalizer["Common_NoItems"]</p>
-	</div>
-} else {
-	<partial name="_Finder" model="new FinderViewModel { ParentFandomId = Model.Fandom.ParentFandomId, ChildFandoms = Model.Fandom.ChildFandoms, Posts = Model.FandomPosts }" />
-}
+	@if (!Model.Fandom.ParentFandomId.HasValue && !Model.Fandom.ChildFandoms.Any() && !Model.FandomPosts.Any()) {
+		<div class="panel-body stack">
+			<p>@SharedLocalizer["Common_NoItems"]</p>
+		</div>
+	} else {
+		<partial name="_Finder" model="new FinderViewModel { ParentFandomId = Model.Fandom.ParentFandomId, ChildFandoms = Model.Fandom.ChildFandoms, Posts = Model.FandomPosts }" />
+	}
+</section>
 
 <!-- ページネーション -->
-<div class="pagination-layout">
-	<partial name="_Pagination" model="Model.Pagination" />
-</div>
+<partial name="_Pagination" model="Model.Pagination" />

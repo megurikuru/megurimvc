@@ -64,7 +64,7 @@ meguri は .NET 10 / ASP.NET Core MVC の単一アプリケーションです。
 | DbContext | EF Core のエンティティ、関連、インデックス | `Meguri/Data/ApplicationDbContext.cs` |
 | Service | 複数画面で使う処理・外部サービス連携 | `Meguri/Services/` |
 | View | Razor の HTML とパーシャル | `Meguri/Views/` |
-| 静的ファイル | 画面単位の CSS、Vanilla JavaScript | `Meguri/wwwroot/` |
+| 静的ファイル | コンポーネント単位の CSS、Vanilla JavaScript | `Meguri/wwwroot/` |
 
 `Program.cs` では設定の読み込み、DI 登録、認証・ローカライズ・レート制限などのミドルウェア、既定ルート、起動時の初期化を組み立てています。ミドルウェアの順序変更やサービス登録の変更はアプリ全体に影響するため、局所的な画面変更では触らずに済むか検討してください。
 
@@ -72,7 +72,7 @@ meguri は .NET 10 / ASP.NET Core MVC の単一アプリケーションです。
 
 | 機能 | まず見る場所 | 関連する画面・データ・サービス |
 | --- | --- | --- |
-| 投稿 | `Controllers/PostController.cs` | `Views/Post/`、`ViewModels/Post/`、`Models/Post.cs`、`PostImage.cs`、`PostTag.cs`、`wwwroot/js/meguri/`、`wwwroot/css/meguri/page/post.css` |
+| 投稿 | `Controllers/PostController.cs` | `Views/Post/`、`ViewModels/Post/`、`Models/Post.cs`、`PostImage.cs`、`PostTag.cs`、`wwwroot/js/meguri/`、`wwwroot/css/meguri/components/post-card.css` |
 | コメント | `Controllers/CommentController.cs` | `Views/Comment/`、`Views/Shared/_CommentThread.cshtml`、`ViewModels/Comment/`、`Models/Comment.cs`、`CommentImage.cs`、`wwwroot/js/meguri/comment-reply.js` |
 | 界隈 | `Controllers/FandomController.cs` | `Views/Fandom/`、`ViewModels/Fandom/`、`Models/Fandom.cs`、`FandomTranslation.cs`、`FandomUser.cs` |
 | タグ・シソーラス | `Controllers/TagController.cs`、`Services/TagService.cs` | `Views/Tag/`、`ViewModels/Tag/`、`Models/Tag.cs`、`TagConcept.cs`、`TagRelationship.cs` |
@@ -81,8 +81,9 @@ meguri は .NET 10 / ASP.NET Core MVC の単一アプリケーションです。
 | アカウント・認証 | `Controllers/AccountController.cs`、`Controllers/ManageController.cs` | `Views/Account/`、`Views/Manage/`、`Models/ApplicationUser.cs`、`Validation/`、`wwwroot/js/passkey.js` |
 | プロフィール | `Controllers/ProfileController.cs` | `Views/Profile/`、`ViewModels/Profile/`、`Models/ApplicationUser.cs`、プロフィール用画像・Markdown 処理 |
 | リアクション | `Controllers/ReactionController.cs` | `Models/Reaction.cs`、`ReactionType.cs`、`Extensions/ReactionTypeExtensions.cs`、`wwwroot/js/meguri/reactions.js` |
+| 通知 | `Controllers/ManageController.cs`、`Services/NotificationService.cs` | `Views/Manage/Notifications.cshtml`、`Views/Shared/_Header.cshtml`、`ViewModels/Manage/NotificationsViewModel.cs`、`Models/Notification.cs`、`NotificationType.cs`、`wwwroot/css/meguri/components/notification.css` |
 
-機能をまたぐ共通 UI は `Views/Shared/`、共通の表示用データは `ViewModels/Shared/`、日本語・英語の画面文言は `Resources/SharedResource.ja.resx` と `SharedResource.en.resx` を確認します。CSS は `wwwroot/css/meguri/page/`（ページ単位）と `parts/`（部品単位）、JavaScript は `wwwroot/js/meguri/` を起点に探します。フロントエンドのビルド工程はなく、これらの静的ファイルを直接編集します。
+機能をまたぐ共通 UI は `Views/Shared/`、共通の表示用データは `ViewModels/Shared/`、日本語・英語の画面文言は `Resources/SharedResource.ja.resx` と `SharedResource.en.resx` を確認します。CSS は `wwwroot/css/meguri/` 配下に `@layer`（`tokens.css`、`base.css`、`layout.css`、`components/*.css`、`utilities.css`）で部品単位に整理されており、JavaScript は `wwwroot/js/meguri/` を起点に探します。フロントエンドのビルド工程はなく、これらの静的ファイルを直接編集します。
 
 **調査のコツ:** View のフォームやリンクから `asp-controller` / `asp-action` を探し、該当 Controller の Action、ViewModel、DbContext / Service、対応する View と静的ファイルの順に追います。新しい画面の変更では GET 表示だけでなく、POST 成功・入力エラー・権限不足時の経路も確認します。
 
@@ -119,7 +120,7 @@ meguri は .NET 10 / ASP.NET Core MVC の単一アプリケーションです。
 
 ### CSS・JavaScript を変更する
 
-対象 View から読み込まれるファイルと、ページ用・共通部品用 CSS のどちらが責務を持つか確認して編集します。JavaScript が有効な場合と無効な場合の基本操作、画像添付・並べ替え、Markdown プレビューなど関連 UI も確認します。ライブラリ配下の `wwwroot/lib/` はベンダー資産なので、meguri 固有の処理は `wwwroot/js/meguri/` や `wwwroot/css/meguri/` に置きます。
+パネル・余白・フォームなどの共通部品クラス（`.panel`、`.panel-title`、`.panel-body`、`.stack`、`.form-field` など）を優先して再利用し、変更が必要な場合は `wwwroot/css/meguri/` 配下のどのレイヤー・コンポーネント CSS が責務を持つか確認して編集します。JavaScript が有効な場合と無効な場合の基本操作、モバイル／PC 表示、画像添付・並べ替え、Markdown プレビューなど関連 UI も確認します。ライブラリ配下の `wwwroot/lib/` はベンダー資産なので、meguri 固有の処理は `wwwroot/js/meguri/` や `wwwroot/css/meguri/` に置きます。
 
 ### 画像・Markdown・外部連携を変更する
 

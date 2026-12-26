@@ -2282,4 +2282,82 @@ meguri - 『好き』がめぐるSNS</value>
 ※ファイルサイズ上限に達したため、古いデータの一部を除外しています。詳細は管理ページまたは ZIP 内の README.txt をご確認ください。
 </value>
   </data>
+  <data name="Header_NotificationsTitle" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Header_NotificationsUnreadTitle" xml:space="preserve">
+    <value>通知（新しい通知があります）</value>
+  </data>
+  <data name="Manage_Nav_Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Manage_Notifications_Title" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="Manage_Notifications_FilterLabel" xml:space="preserve">
+    <value>通知の絞り込み</value>
+  </data>
+  <data name="Manage_Notifications_FilterUnread" xml:space="preserve">
+    <value>未読のみ</value>
+  </data>
+  <data name="Manage_Notifications_MarkAllRead" xml:space="preserve">
+    <value>すべて既読にする</value>
+  </data>
+  <data name="Manage_Notifications_MarkedAllRead" xml:space="preserve">
+    <value>すべての通知を既読にしました。</value>
+  </data>
+  <data name="Manage_Notifications_Empty" xml:space="preserve">
+    <value>まだ通知はありません。</value>
+  </data>
+  <data name="Manage_Notifications_EmptyUnread" xml:space="preserve">
+    <value>未読の通知はありません。</value>
+  </data>
+  <data name="Manage_Notifications_UnreadBadge" xml:space="preserve">
+    <value>未読</value>
+  </data>
+  <data name="Manage_Notifications_TargetUnavailable" xml:space="preserve">
+    <value>対象のコンテンツは削除されたか、現在表示できません。</value>
+  </data>
+  <data name="Notification_Summary_NewMessage" xml:space="preserve">
+    <value>{0}さんから新しいメッセージが届きました</value>
+  </data>
+  <data name="Notification_Summary_NewGroupMessage" xml:space="preserve">
+    <value>{0}さんが「{1}」にメッセージを送信しました</value>
+  </data>
+  <data name="Notification_Summary_MessageReply" xml:space="preserve">
+    <value>{0}さんがあなたのメッセージに返信しました</value>
+  </data>
+  <data name="Notification_Summary_PostComment" xml:space="preserve">
+    <value>{0}さんがあなたの投稿にコメントしました</value>
+  </data>
+  <data name="Notification_Summary_PostCommentWithTitle" xml:space="preserve">
+    <value>{0}さんがあなたの投稿「{1}」にコメントしました</value>
+  </data>
+  <data name="Notification_Summary_CommentReply" xml:space="preserve">
+    <value>{0}さんがあなたのコメントに返信しました</value>
+  </data>
+  <data name="Notification_Summary_PostReaction" xml:space="preserve">
+    <value>{0}さんがあなたの投稿に「{1}」とリアクションしました</value>
+  </data>
+  <data name="Notification_Summary_CommentReaction" xml:space="preserve">
+    <value>{0}さんがあなたのコメントに「{1}」とリアクションしました</value>
+  </data>
+  <data name="Notification_Summary_MessageReaction" xml:space="preserve">
+    <value>{0}さんがあなたのメッセージに「{1}」とリアクションしました</value>
+  </data>
+  <data name="Notification_Preview_ZoningHidden" xml:space="preserve">
+    <value>コンテンツ表示設定により非表示</value>
+  </data>
+  <data name="Manage_Options_Notifications" xml:space="preserve">
+    <value>通知設定</value>
+  </data>
+  <data name="Manage_Options_NotifyMessages" xml:space="preserve">
+    <value>新しいメッセージ・メッセージへの返信を通知する</value>
+  </data>
+  <data name="Manage_Options_NotifyReplies" xml:space="preserve">
+    <value>自分の投稿へのコメント・コメントへの返信を通知する</value>
+  </data>
+  <data name="Manage_Options_NotifyReactions" xml:space="preserve">
+    <value>投稿・コメント・メッセージへのリアクションを通知する</value>
+  </data>
 </root>

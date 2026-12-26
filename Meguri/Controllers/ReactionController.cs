@@ -8,15 +8,21 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Services;
 
 namespace Meguri.Controllers {
     public class ReactionController : Controller {
         private readonly ApplicationDbContext _context;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly INotificationService _notificationService;
 
-        public ReactionController(ApplicationDbContext context, IStringLocalizer<SharedResource> localizer) {
+        public ReactionController(
+            ApplicationDbContext context,
+            IStringLocalizer<SharedResource> localizer,
+            INotificationService? notificationService = null) {
             _context = context;
             _localizer = localizer;
+            _notificationService = notificationService ?? new NotificationService(context);
         }
 
         // POST: /Reaction/Toggle
@@ -73,6 +79,7 @@ namespace Meguri.Controllers {
             }
 
             await _context.SaveChangesAsync();
+            await _notificationService.NotifyReactionToggledAsync(userId, targetType, targetId, type, hasReacted);
 
             // 新しいリアクション件数を取得
             int count;

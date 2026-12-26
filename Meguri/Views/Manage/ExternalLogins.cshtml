@@ -4,30 +4,30 @@
 	ViewData.AddActivePage(ManageNavPages.ExternalLogins);
 }
 
-<h2>@ViewData["Title"]</h2>
-@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
-@if (Model.CurrentLogins?.Count > 0) {
-	<h3>@SharedLocalizer["Manage_ExternalLogins_Registered"]</h3>
-	<div class="account-stack">
-		@foreach (var login in Model.CurrentLogins) {
-			<form asp-action="RemoveLogin" method="post" class="account">
-				<div class="inline-actions">
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
+	@if (Model.CurrentLogins?.Count > 0) {
+		<div class="panel-body panel-body--narrow stack">
+			<h3>@SharedLocalizer["Manage_ExternalLogins_Registered"]</h3>
+			@foreach (var login in Model.CurrentLogins) {
+				<form asp-action="RemoveLogin" method="post" class="inline-actions">
 					<strong>@login.LoginProvider</strong>
 					@if (Model.ShowRemoveButton) {
 						<input asp-for="@login.LoginProvider" name="LoginProvider" type="hidden" />
 						<input asp-for="@login.ProviderKey" name="ProviderKey" type="hidden" />
 						<button type="submit" class="btn-sm" aria-label="@SharedLocalizer["Manage_ExternalLogins_Remove"]" title="@string.Format(SharedLocalizer["Manage_ExternalLogins_RemoveButtonTitle"].Value, login.LoginProvider)"><img src="~/icons/trash.svg" class="icon" alt="" aria-hidden="true" /></button>
 					}
-				</div>
-			</form>
-		}
-	</div>
-}
-@if (Model.OtherLogins?.Count > 0) {
-	<h3>@SharedLocalizer["Manage_ExternalLogins_AddService"]</h3>
-	<form asp-action="LinkLogin" method="post" class="account">
-		@foreach (var provider in Model.OtherLogins) {
-			<button type="submit" name="provider" value="@provider.Name" title="@string.Format(SharedLocalizer["Manage_ExternalLogins_ProviderButtonTitle"].Value, provider.DisplayName)">@provider.DisplayName</button>
-		}
-	</form>
-}
+				</form>
+			}
+		</div>
+	}
+	@if (Model.OtherLogins?.Count > 0) {
+		<form asp-action="LinkLogin" method="post" class="panel-body panel-body--narrow stack">
+			<h3>@SharedLocalizer["Manage_ExternalLogins_AddService"]</h3>
+			@foreach (var provider in Model.OtherLogins) {
+				<button type="submit" name="provider" value="@provider.Name" title="@string.Format(SharedLocalizer["Manage_ExternalLogins_ProviderButtonTitle"].Value, provider.DisplayName)">@provider.DisplayName</button>
+			}
+		</form>
+	}
+</section>

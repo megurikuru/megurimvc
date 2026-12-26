@@ -25,34 +25,42 @@
 }
 
 @if (Model.Users.Any()) {
-	<h1>@SharedLocalizer["Home_UsersHeading"]</h1>
-	<div id="user-list">
-		<ul>
-			@foreach (var u in Model.Users) {
-				<li class="button-like">
-					@if (!u.IsProfilePublic && User.Identity?.IsAuthenticated != true) {
-						@if (u.ActiveAvatarImageId.HasValue) {
-							<img src="/Image/File/@u.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
-						}
-						@u.UserName
-					} else {
-						<a asp-controller="Profile" asp-action="Details" asp-route-id="@u.UserName">
+	<section class="panel">
+		@if (Model.Posts.Any()) {
+			<h2 class="panel-title">@SharedLocalizer["Home_UsersHeading"]</h2>
+		} else {
+			<h1 class="panel-title">@SharedLocalizer["Home_UsersHeading"]</h1>
+		}
+		<div id="user-list" class="panel-body">
+			<ul class="user-list">
+				@foreach (var u in Model.Users) {
+					<li class="button-like">
+						@if (!u.IsProfilePublic && User.Identity?.IsAuthenticated != true) {
 							@if (u.ActiveAvatarImageId.HasValue) {
 								<img src="/Image/File/@u.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
 							}
 							@u.UserName
-						</a>
-					}
-				</li>
-			}
-		</ul>
-	</div>
+						} else {
+							<a asp-controller="Profile" asp-action="Details" asp-route-id="@u.UserName">
+								@if (u.ActiveAvatarImageId.HasValue) {
+									<img src="/Image/File/@u.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
+								}
+								@u.UserName
+							</a>
+						}
+					</li>
+				}
+			</ul>
+		</div>
+	</section>
 }
 
 @* 新着投稿一覧 *@
 @if (Model.Posts.Any()) {
-	<h1>@SharedLocalizer["Home_LatestPostsHeading"]</h1>
-	<div id="post-list" class="content-list">
+	<section class="panel">
+		<h1 class="panel-title">@SharedLocalizer["Home_LatestPostsHeading"]</h1>
+	</section>
+	<div id="post-list" class="panel-list">
 		@* 投稿リストをループして描画 *@
 		@foreach (var post in Model.Posts) {
 			<partial name="_PostItem" model="new PostItemViewModel {

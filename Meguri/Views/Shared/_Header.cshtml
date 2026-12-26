@@ -1,12 +1,29 @@
-﻿@inject UserManager<ApplicationUser> UserManager
+@inject UserManager<ApplicationUser> UserManager
+@inject Meguri.Services.INotificationService NotificationService
 @{
 	ApplicationUser? currentUser = null;
+	var hasUnreadNotifications = false;
 	if (User.Identity?.IsAuthenticated == true) {
 		currentUser = await UserManager.GetUserAsync(User);
+		if (currentUser != null) {
+			hasUnreadNotifications = await NotificationService.HasUnreadAsync(currentUser.Id);
+		}
 	}
+	var notificationTitle = hasUnreadNotifications
+		? SharedLocalizer["Header_NotificationsUnreadTitle"].Value
+		: SharedLocalizer["Header_NotificationsTitle"].Value;
 }
 <header>
-	<span></span>
+	<span class="header-notification">
+		@if (User.Identity?.IsAuthenticated == true) {
+			<a asp-area="" asp-controller="Manage" asp-action="Notifications" class="header-notification-link" title="@notificationTitle" aria-label="@notificationTitle">
+				<img src="~/icons/bell.svg" asp-append-version="true" alt="" class="header-notification-icon" aria-hidden="true" />
+				@if (hasUnreadNotifications) {
+					<span class="notification-dot" aria-hidden="true"></span>
+				}
+			</a>
+		}
+	</span>
 	<span class="top-link">
 		<a asp-area="" asp-controller="Home" asp-action="Index"><img src="~/icons/meguri.svg" asp-append-version="true" alt="" class="top-icon" />meguri</a>
 	</span>

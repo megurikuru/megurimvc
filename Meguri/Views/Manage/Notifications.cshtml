@@ -1,0 +1,81 @@
+@model NotificationsViewModel
+@{
+	ViewData["Title"] = SharedLocalizer["Manage_Notifications_Title"];
+	ViewData.AddActivePage(ManageNavPages.Notifications);
+}
+
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
+
+	<div class="panel-body notification-toolbar">
+		<div class="notification-filters" role="group" aria-label="@SharedLocalizer["Manage_Notifications_FilterLabel"]">
+			<a asp-action="Notifications"
+			   class="button-like btn-sm @(!Model.UnreadOnly ? "is-active" : "")"
+			   aria-current="@(!Model.UnreadOnly ? "page" : null)">
+				@SharedLocalizer["Common_All"]
+			</a>
+			<a asp-action="Notifications"
+			   asp-route-unreadOnly="true"
+			   class="button-like btn-sm notification-filter-unread @(Model.UnreadOnly ? "is-active" : "")"
+			   aria-current="@(Model.UnreadOnly ? "page" : null)">
+				<span>@SharedLocalizer["Manage_Notifications_FilterUnread"]</span>
+				@if (Model.UnreadCount > 0) {
+					<span class="notification-dot-inline" aria-hidden="true"></span>
+				}
+			</a>
+		</div>
+
+		@if (Model.UnreadCount > 0) {
+			<form asp-action="MarkAllNotificationsRead" method="post" class="notification-mark-all-form">
+				<input type="hidden" name="unreadOnly" value="@(Model.UnreadOnly ? "true" : "false")" />
+				<button type="submit" class="btn-sm">@SharedLocalizer["Manage_Notifications_MarkAllRead"]</button>
+			</form>
+		}
+	</div>
+
+	@if (Model.Notifications.Count == 0) {
+		<div class="panel-body">
+			<p class="description">
+				@(Model.UnreadOnly
+					? SharedLocalizer["Manage_Notifications_EmptyUnread"]
+					: SharedLocalizer["Manage_Notifications_Empty"])
+			</p>
+		</div>
+	} else {
+		<ul class="notification-list">
+			@foreach (var item in Model.Notifications) {
+				<li class="notification-item @(!item.IsRead ? "is-unread" : "")">
+					<a asp-action="OpenNotification" asp-route-id="@item.Id" class="notification-link">
+						<span class="notification-indicator" aria-hidden="true">
+							@if (!item.IsRead) {
+								<span class="notification-dot-inline"></span>
+							}
+						</span>
+						<span class="notification-avatar" aria-hidden="true">
+							@if (item.ActorAvatarImageId.HasValue) {
+								<img src="/Image/File/@item.ActorAvatarImageId" alt="" class="user-avatar-sm" />
+							} else {
+								<img src="~/icons/user.svg" asp-append-version="true" alt="" class="icon" />
+							}
+						</span>
+						<span class="notification-content">
+							<span class="notification-summary">
+								@if (!item.IsRead) {
+									<span class="visually-hidden">@SharedLocalizer["Manage_Notifications_UnreadBadge"] </span>
+								}
+								@item.SummaryText
+							</span>
+							@if (!string.IsNullOrEmpty(item.PreviewText)) {
+								<span class="notification-preview">@item.PreviewText</span>
+							}
+							<time class="notification-time" datetime="@item.CreatedAt.ToString("O")">@LocalTimeExtensions.ToLocalTime(item.CreatedAt)</time>
+						</span>
+					</a>
+				</li>
+			}
+		</ul>
+	}
+</section>
+
+<partial name="_Pagination" model="Model.Pagination" />

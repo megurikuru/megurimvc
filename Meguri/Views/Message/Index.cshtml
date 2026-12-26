@@ -21,8 +21,8 @@
 	};
 }
 
-<div>
-	<h1>@SharedLocalizer["Message_Title"]</h1>
+<section class="panel">
+	<h1 class="panel-title">@SharedLocalizer["Message_Title"]</h1>
 	<nav class="nav-grid">
 		<ul>
 			<li>
@@ -30,46 +30,50 @@
 			</li>
 		</ul>
 	</nav>
-</div>
+</section>
 
-<form asp-action="Index" method="get" class="date-search">
-	<div class="input-group">
-		<input type="date" class="form-control" name="date" value="@dateValue" />
-		<button type="submit">@SharedLocalizer["Common_Filter"]</button>
-		<a asp-action="Index" class="button-like">@SharedLocalizer["Common_Clear"]</a>
-	</div>
-	<span class="description">@SharedLocalizer["Message_DateFilterHint"]</span>
-</form>
+<section class="panel">
+	<form asp-action="Index" method="get" class="panel-body stack date-search">
+		<div class="input-group">
+			<input type="date" class="form-control" name="date" value="@dateValue" />
+			<button type="submit">@SharedLocalizer["Common_Filter"]</button>
+			<a asp-action="Index" class="button-like">@SharedLocalizer["Common_Clear"]</a>
+		</div>
+		<span class="description">@SharedLocalizer["Message_DateFilterHint"]</span>
+	</form>
+</section>
 
 @if (!Model.Conversations.Any()) {
-	<article class="no-message">
-		<h2>@SharedLocalizer["Message_NoConversations"]</h2>
-		<p>@SharedLocalizer["Message_NoConversationsHint"]</p>
-		<div class="button-wrap">
-			<a asp-action="Create" class="button-like icon-wrap">@SharedLocalizer["Message_NewConversation"]</a>
+	<section class="panel">
+		<h2 class="panel-title">@SharedLocalizer["Message_NoConversations"]</h2>
+		<div class="panel-body stack">
+			<p>@SharedLocalizer["Message_NoConversationsHint"]</p>
+			<div class="button-wrap">
+				<a asp-action="Create" class="button-like icon-wrap">@SharedLocalizer["Message_NewConversation"]</a>
+			</div>
 		</div>
-	</article>
+	</section>
 } else {
-	<div class="conversation-list">
+	<div class="panel-list">
 		@foreach (var c in Model.Conversations) {
-			<article>
-				<a asp-action="Details" asp-route-id="@c.Id">
-					<div class="article-header">
-						<h2>
-							@if (!c.IsGroup && c.AvatarImageId.HasValue) {
-								<img src="/Image/File/@c.AvatarImageId" class="user-avatar-sm" alt="" />
-							} else {
-								<img src="~/icons/@(c.IsGroup ? "users.svg" : "user.svg")" class="icon" />
-							}
-							@c.Title
-							@if (c.IsGroup) {
-								<span>@SharedLocalizer["Message_GroupBadge"]</span>
-							}
-						</h2>
-					</div>
+			<article class="panel" data-href="@Url.Action("Details", "Message", new { id = c.Id })">
+				<h2 class="panel-title">
+					<a asp-action="Details" asp-route-id="@c.Id">
+						@if (!c.IsGroup && c.AvatarImageId.HasValue) {
+							<img src="/Image/File/@c.AvatarImageId" class="user-avatar-sm" alt="" />
+						} else {
+							<img src="~/icons/@(c.IsGroup ? "users.svg" : "user.svg")" class="icon" alt="" />
+						}
+						@c.Title
+						@if (c.IsGroup) {
+							<span>@SharedLocalizer["Message_GroupBadge"]</span>
+						}
+					</a>
+				</h2>
+				<div class="panel-body conversation-summary">
 					<p>@(c.LastMessageText.Length > 100 ? c.LastMessageText.Substring(0, 100) + "..." : c.LastMessageText)</p>
 					<small>@LocalTimeExtensions.ToLocalTime(c.LastMessageTime)</small>
-				</a>
+				</div>
 			</article>
 		}
 	</div>

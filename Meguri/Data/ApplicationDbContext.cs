@@ -1,4 +1,4 @@
-﻿using Meguri.Models;
+using Meguri.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -34,6 +34,7 @@ namespace Meguri.Data {
         public DbSet<MessageImage> MessageImages { get; set; } = null!;
         public DbSet<Reaction> Reactions { get; set; } = null!;
         public DbSet<BackupRequest> BackupRequests { get; set; } = null!;
+        public DbSet<Notification> Notifications { get; set; } = null!;
 
         public override int SaveChanges() {
             ApplyAuditFields();
@@ -345,7 +346,56 @@ namespace Meguri.Data {
                     .HasForeignKey(u => u.HeaderImageId)
                     .OnDelete(DeleteBehavior.SetNull);
 
+                entity.Property(u => u.NotifyMessages).HasDefaultValue(true);
+                entity.Property(u => u.NotifyReplies).HasDefaultValue(true);
+                entity.Property(u => u.NotifyReactions).HasDefaultValue(true);
+
                 entity.HasIndex(u => u.IsProfilePublic);
+            });
+
+            builder.Entity<Notification>(entity => {
+                entity.HasOne(n => n.RecipientUser)
+                    .WithMany(u => u.Notifications)
+                    .HasForeignKey(n => n.RecipientUserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(n => n.ActorUser)
+                    .WithMany()
+                    .HasForeignKey(n => n.ActorUserId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(n => n.Post)
+                    .WithMany()
+                    .HasForeignKey(n => n.PostId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(n => n.Comment)
+                    .WithMany()
+                    .HasForeignKey(n => n.CommentId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(n => n.Conversation)
+                    .WithMany()
+                    .HasForeignKey(n => n.ConversationId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(n => n.Message)
+                    .WithMany()
+                    .HasForeignKey(n => n.MessageId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasIndex(n => new { n.RecipientUserId, n.IsRead, n.CreatedAt });
+                entity.HasIndex(n => new { n.RecipientUserId, n.CreatedAt });
+                entity.HasIndex(n => new { n.RecipientUserId, n.Type, n.ActorUserId });
+                entity.HasIndex(n => n.PostId);
+                entity.HasIndex(n => n.CommentId);
+                entity.HasIndex(n => n.ConversationId);
+                entity.HasIndex(n => n.MessageId);
             });
 
             builder.Entity<BackupRequest>(entity => {

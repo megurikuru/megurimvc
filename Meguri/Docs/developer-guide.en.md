@@ -64,7 +64,7 @@ meguri is a single .NET 10 / ASP.NET Core MVC application. A browser URL is matc
 | DbContext | EF Core entities, relationships, and indexes | `Meguri/Data/ApplicationDbContext.cs` |
 | Service | Shared feature logic and external-service integrations | `Meguri/Services/` |
 | View | Razor HTML and partial views | `Meguri/Views/` |
-| Static files | Page-specific CSS and vanilla JavaScript | `Meguri/wwwroot/` |
+| Static files | Component-based CSS and vanilla JavaScript | `Meguri/wwwroot/` |
 
 `Program.cs` wires together configuration, dependency injection, middleware such as authentication, localization, and rate limiting, the default route, and startup initialization. Middleware ordering and service registration can affect the whole application, so avoid changing them for a page-level change unless necessary.
 
@@ -72,7 +72,7 @@ meguri is a single .NET 10 / ASP.NET Core MVC application. A browser URL is matc
 
 | Feature | Start here | Related views, data, and services |
 | --- | --- | --- |
-| Posts | `Controllers/PostController.cs` | `Views/Post/`, `ViewModels/Post/`, `Models/Post.cs`, `PostImage.cs`, `PostTag.cs`, `wwwroot/js/meguri/`, `wwwroot/css/meguri/page/post.css` |
+| Posts | `Controllers/PostController.cs` | `Views/Post/`, `ViewModels/Post/`, `Models/Post.cs`, `PostImage.cs`, `PostTag.cs`, `wwwroot/js/meguri/`, `wwwroot/css/meguri/components/post-card.css` |
 | Comments | `Controllers/CommentController.cs` | `Views/Comment/`, `Views/Shared/_CommentThread.cshtml`, `ViewModels/Comment/`, `Models/Comment.cs`, `CommentImage.cs`, `wwwroot/js/meguri/comment-reply.js` |
 | Fandoms | `Controllers/FandomController.cs` | `Views/Fandom/`, `ViewModels/Fandom/`, `Models/Fandom.cs`, `FandomTranslation.cs`, `FandomUser.cs` |
 | Tags and thesaurus | `Controllers/TagController.cs`, `Services/TagService.cs` | `Views/Tag/`, `ViewModels/Tag/`, `Models/Tag.cs`, `TagConcept.cs`, `TagRelationship.cs` |
@@ -81,8 +81,9 @@ meguri is a single .NET 10 / ASP.NET Core MVC application. A browser URL is matc
 | Accounts and authentication | `Controllers/AccountController.cs`, `Controllers/ManageController.cs` | `Views/Account/`, `Views/Manage/`, `Models/ApplicationUser.cs`, `Validation/`, `wwwroot/js/passkey.js` |
 | Profiles | `Controllers/ProfileController.cs` | `Views/Profile/`, `ViewModels/Profile/`, `Models/ApplicationUser.cs`, profile image and Markdown handling |
 | Reactions | `Controllers/ReactionController.cs` | `Models/Reaction.cs`, `ReactionType.cs`, `Extensions/ReactionTypeExtensions.cs`, `wwwroot/js/meguri/reactions.js` |
+| Notifications | `Controllers/ManageController.cs`, `Services/NotificationService.cs` | `Views/Manage/Notifications.cshtml`, `Views/Shared/_Header.cshtml`, `ViewModels/Manage/NotificationsViewModel.cs`, `Models/Notification.cs`, `NotificationType.cs`, `wwwroot/css/meguri/components/notification.css` |
 
-For shared UI used across features, look in `Views/Shared/`; shared display data is in `ViewModels/Shared/`. Shared Japanese and English UI strings are in `Resources/SharedResource.ja.resx` and `SharedResource.en.resx`. CSS is organized under `wwwroot/css/meguri/page/` (pages) and `parts/` (components); start looking for JavaScript in `wwwroot/js/meguri/`. There is no frontend build step, so edit these static files directly.
+For shared UI used across features, look in `Views/Shared/`; shared display data is in `ViewModels/Shared/`. Shared Japanese and English UI strings are in `Resources/SharedResource.ja.resx` and `SharedResource.en.resx`. CSS is organized by `@layer` and reusable components under `wwwroot/css/meguri/` (`tokens.css`, `base.css`, `layout.css`, `components/*.css`, `utilities.css`); start looking for JavaScript in `wwwroot/js/meguri/`. There is no frontend build step, so edit these static files directly.
 
 **Tracing a request:** Start from a form or link in a view and look for `asp-controller` / `asp-action`. Then follow the controller action to its ViewModel, DbContext or service, view, and related static files. For a page change, check not only the GET display but also successful POSTs, validation errors, and insufficient-permission paths.
 
@@ -119,7 +120,7 @@ For shared UI text, update the same key in `Resources/SharedResource.ja.resx` an
 
 ### Changing CSS or JavaScript
 
-Edit the file loaded by the target view, and determine whether the responsibility belongs to page CSS or shared component CSS. Check related UI behavior such as basic operation with and without JavaScript, image attachment and reordering, and Markdown preview. Files under `wwwroot/lib/` are vendor assets; put meguri-specific code in `wwwroot/js/meguri/` or `wwwroot/css/meguri/` instead.
+Prefer reusing shared component classes (`.panel`, `.panel-title`, `.panel-body`, `.stack`, `.form-field`, etc.), and when CSS edits are needed, determine which layer or component file under `wwwroot/css/meguri/` owns the responsibility. Check related UI behavior across mobile and PC viewports, basic operation with and without JavaScript, image attachment and reordering, and Markdown preview. Files under `wwwroot/lib/` are vendor assets; put meguri-specific code in `wwwroot/js/meguri/` or `wwwroot/css/meguri/` instead.
 
 ### Changing Images, Markdown, or External Integrations
 

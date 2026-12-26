@@ -15,62 +15,60 @@
 	ViewData["Title"] = SharedLocalizer["Account_Login_Title"];
 }
 
-<article>
-	<h2>@ViewData["Title"]</h2>
-	<section>
-		<form class="account" asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
-			<div asp-validation-summary="All"></div>
-			<input type="hidden" name="credentialJson" />
+<section class="panel">
+	<h1 class="panel-title">@ViewData["Title"]</h1>
+	<form asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]" method="post" class="panel-body panel-body--narrow stack">
+		<div asp-validation-summary="All"></div>
+		<input type="hidden" name="credentialJson" />
 
-			<div id="authMethodSelector">
-				<label class="option-row">
-					<input type="radio" name="authMethod" id="authMethodPasskey" value="passkey" checked />
-					<span>@SharedLocalizer["Account_Login_MethodPasskey"]</span>
-				</label>
-				<label class="option-row">
-					<input type="radio" name="authMethod" id="authMethodPassword" value="password" />
-					<span>@SharedLocalizer["Account_Login_MethodPassword"]</span>
-				</label>
-			</div>
-
-			<div>
-				<label asp-for="UserName"></label>
-				<input asp-for="UserName" class="form-control" />
-				<span asp-validation-for="UserName"></span>
-			</div>
-
-			<div id="passwordSection" hidden>
-				<div>
-					<label asp-for="Password"></label>
-					<div class="input-group">
-						<input asp-for="Password" class="form-control" disabled />
-						<button type="button" class="password-toggle" data-toggle-password aria-pressed="false" aria-label="@SharedLocalizer["Account_Password_Show"]" title="@SharedLocalizer["Account_Password_Show"]" data-label-show="@SharedLocalizer["Account_Password_Show"]" data-label-hide="@SharedLocalizer["Account_Password_Hide"]" data-icon-show="@Url.Content("~/icons/eye.svg")" data-icon-hide="@Url.Content("~/icons/eye-off.svg")">
-							<img src="~/icons/eye.svg" class="icon" alt="" aria-hidden="true" />
-						</button>
-					</div>
-					<span asp-validation-for="Password"></span>
-				</div>
-			</div>
-
-			<label asp-for="RememberMe" class="check-row">
-				<input asp-for="RememberMe" />
-				@Html.DisplayNameFor(m => m.RememberMe)
+		<div id="authMethodSelector" class="stack-sm">
+			<label class="option-row">
+				<input type="radio" name="authMethod" id="authMethodPasskey" value="passkey" checked />
+				<span>@SharedLocalizer["Account_Login_MethodPasskey"]</span>
 			</label>
+			<label class="option-row">
+				<input type="radio" name="authMethod" id="authMethodPassword" value="password" />
+				<span>@SharedLocalizer["Account_Login_MethodPassword"]</span>
+			</label>
+		</div>
 
-			@if (TurnstileOptions.Value.Enabled) {
-				<div class="cf-turnstile" data-sitekey="@TurnstileOptions.Value.SiteKey" data-action="login"></div>
-			}
+		<div class="form-field">
+			<label asp-for="UserName"></label>
+			<input asp-for="UserName" class="form-control" />
+			<span asp-validation-for="UserName"></span>
+		</div>
 
-			<div id="passkeySection">
-				<button type="button" data-passkey="login" data-options-url="@Url.Action("PasskeyRequestOptions", "Account")" data-submit-url="@Url.Action("PasskeyLogin", "Account", new { returnUrl = ViewData["ReturnUrl"] })" data-error-text="@SharedLocalizer["Account_Login_PasskeyFailed"]">@SharedLocalizer["Account_Login_PasskeyButton"]</button>
-				<span data-passkey-message></span>
+		<div id="passwordSection" class="form-field" hidden>
+			<label asp-for="Password"></label>
+			<div class="input-group">
+				<input asp-for="Password" class="form-control" disabled />
+				<button type="button" class="password-toggle" data-toggle-password aria-pressed="false" aria-label="@SharedLocalizer["Account_Password_Show"]" title="@SharedLocalizer["Account_Password_Show"]" data-label-show="@SharedLocalizer["Account_Password_Show"]" data-label-hide="@SharedLocalizer["Account_Password_Hide"]" data-icon-show="@Url.Content("~/icons/eye.svg")" data-icon-hide="@Url.Content("~/icons/eye-off.svg")">
+					<img src="~/icons/eye.svg" class="icon" alt="" aria-hidden="true" />
+				</button>
 			</div>
-			<button type="submit" id="passwordSubmitButton" hidden disabled>@SharedLocalizer["Account_Login_Button"]</button>
+			<span asp-validation-for="Password"></span>
+		</div>
+
+		<label asp-for="RememberMe" class="check-row">
+			<input asp-for="RememberMe" />
+			@Html.DisplayNameFor(m => m.RememberMe)
+		</label>
+
+		@if (TurnstileOptions.Value.Enabled) {
+			<div class="cf-turnstile" data-sitekey="@TurnstileOptions.Value.SiteKey" data-action="login"></div>
+		}
+
+		<div id="passkeySection" class="stack">
+			<button type="button" data-passkey="login" data-options-url="@Url.Action("PasskeyRequestOptions", "Account")" data-submit-url="@Url.Action("PasskeyLogin", "Account", new { returnUrl = ViewData["ReturnUrl"] })" data-error-text="@SharedLocalizer["Account_Login_PasskeyFailed"]">@SharedLocalizer["Account_Login_PasskeyButton"]</button>
+			<span data-passkey-message></span>
+		</div>
+		<button type="submit" id="passwordSubmitButton" hidden disabled>@SharedLocalizer["Account_Login_Button"]</button>
+		<div class="form-links">
 			<a asp-action="ForgotPassword">@SharedLocalizer["Account_Login_ForgotPassword"]</a>
 			<a asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]">@SharedLocalizer["Account_Login_RegisterNewUser"]</a>
-		</form>
-	</section>
-</article>
+		</div>
+	</form>
+</section>
 
 @section Scripts {
 	@if (TurnstileOptions.Value.Enabled) {

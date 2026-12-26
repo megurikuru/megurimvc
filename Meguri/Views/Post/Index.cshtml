@@ -3,58 +3,56 @@
 	ViewData["Title"] = SharedLocalizer["Post_Title"];
 }
 
-<div class="button-area">
-	<div>
-		<h2><img src="~/icons/file-text.svg" class="icon" />@SharedLocalizer["Post_Title"]</h2>
+<section class="panel">
+	<h1 class="panel-title"><img src="~/icons/file-text.svg" class="icon" alt="" />@SharedLocalizer["Post_Title"]</h1>
+	<div class="panel-body stack">
 		<p>@SharedLocalizer["Post_SubTitle"]</p>
-	</div>
-	@if (Model.CanPostToCurrentFandom) {
-		<div class="button-wrap form-actions">
-			<a asp-action="Create" asp-route-fandomId="@Model.CurrentFandom?.Id" class="button-like icon-wrap">
-				<img src="~/icons/square-pen.svg" class="icon" />@SharedLocalizer["Post_CreateNew"]
-			</a>
-		</div>
-	}
-</div>
-
-
-<div>
-	<div class="form-inset">
-		<form asp-action="Index" method="get" class="attribute-wrap">
-			<div>
-				<select class="form-control" name="fandomId" data-auto-submit>
-					<option value="">@SharedLocalizer["Fandom_AllOption"]</option>
-					@foreach (var f in Model.Fandoms) {
-						<!option value="@f.Id" @(Model.CurrentFandom?.Id == f.Id ? "selected" : "")>@f.GetLocalizedName()</!option>
-					}
-				</select>
-			</div>
-			<div class="input-group">
-				<input type="text" class="form-control" name="search" value="@Model.CurrentSearch" placeholder="@SharedLocalizer["Post_SearchPlaceholder"]" />
-				<button type="submit">@SharedLocalizer["Common_Search"]</button>
-			</div>
-		</form>
-	</div>
-</div>
-
-@if (!string.IsNullOrEmpty(Model.CurrentTag)) {
-	<div class="inline-actions">
-		<span>@Html.Raw(string.Format(SharedLocalizer["Post_ShowingTagFormat"].Value, $"<strong>{Model.CurrentTag}</strong>"))</span>
-		<a asp-action="Index" class="button-like btn-sm">@SharedLocalizer["Common_All"]</a>
-	</div>
-}
-
-@if (!Model.Posts.Any()) {
-	<div class="empty-list">
-		<p>@SharedLocalizer["Common_NoItems"]</p>
 		@if (Model.CanPostToCurrentFandom) {
 			<div class="button-wrap">
-				<a asp-action="Create" class="button-like">@SharedLocalizer["Post_CreateNew"]</a>
+				<a asp-action="Create" asp-route-fandomId="@Model.CurrentFandom?.Id" class="button-like icon-wrap">
+					<img src="~/icons/square-pen.svg" class="icon" alt="" />@SharedLocalizer["Post_CreateNew"]
+				</a>
 			</div>
 		}
 	</div>
+</section>
+
+<section class="panel">
+	<form asp-action="Index" method="get" class="panel-body stack">
+		<div class="form-field">
+			<select class="form-control" name="fandomId" data-auto-submit>
+				<option value="">@SharedLocalizer["Fandom_AllOption"]</option>
+				@foreach (var f in Model.Fandoms) {
+					<!option value="@f.Id" @(Model.CurrentFandom?.Id == f.Id ? "selected" : "")>@f.GetLocalizedName()</!option>
+				}
+			</select>
+		</div>
+		<div class="input-group">
+			<input type="text" class="form-control" name="search" value="@Model.CurrentSearch" placeholder="@SharedLocalizer["Post_SearchPlaceholder"]" />
+			<button type="submit">@SharedLocalizer["Common_Search"]</button>
+		</div>
+	</form>
+	@if (!string.IsNullOrEmpty(Model.CurrentTag)) {
+		<div class="panel-body inline-actions">
+			<span>@Html.Raw(string.Format(SharedLocalizer["Post_ShowingTagFormat"].Value, $"<strong>{Model.CurrentTag}</strong>"))</span>
+			<a asp-action="Index" class="button-like btn-sm">@SharedLocalizer["Common_All"]</a>
+		</div>
+	}
+</section>
+
+@if (!Model.Posts.Any()) {
+	<section class="panel">
+		<div class="panel-body stack">
+			<p>@SharedLocalizer["Common_NoItems"]</p>
+			@if (Model.CanPostToCurrentFandom) {
+				<div class="button-wrap">
+					<a asp-action="Create" class="button-like">@SharedLocalizer["Post_CreateNew"]</a>
+				</div>
+			}
+		</div>
+	</section>
 } else {
-	<div id="post-list" class="content-list">
+	<div id="post-list" class="panel-list">
 		@foreach (var post in Model.Posts) {
 			<partial name="_PostItem" model="new PostItemViewModel {
 				Post = post,

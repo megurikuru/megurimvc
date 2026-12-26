@@ -4,76 +4,79 @@
 	ViewData["Title"] = SharedLocalizer["Tag_Title"];
 }
 
-<div>
-	<h1>@SharedLocalizer["Tag_Title"]</h1>
+<section class="panel">
+	<h1 class="panel-title">@SharedLocalizer["Tag_Title"]</h1>
+</section>
 
-	@* タグ検索フォームエリア	*@
-	@{
-		var searchForm = new SearchFormViewModel {
-			Controller = "Tag",
-			Action = "Index",
-			ParameterName = "q",
-			Value = Model.SearchQuery,
-			PlaceholderKey = "Tag_SearchPlaceholder"
-		};
-	}
-	<partial name="_SearchForm" model="searchForm" />
-</div>
+@* タグ検索フォームエリア *@
+@{
+	var searchForm = new SearchFormViewModel {
+		Controller = "Tag",
+		Action = "Index",
+		ParameterName = "q",
+		Value = Model.SearchQuery,
+		PlaceholderKey = "Tag_SearchPlaceholder"
+	};
+}
+<partial name="_SearchForm" model="searchForm" />
 
 @* タグ一覧表示エリア *@
-<div class="tag-wrap">
-	<div class="tag-list">
-		@* タグ概念（TagConcept）一覧のループ表示 *@
-		@{
-			var searchQuery = Model.SearchQuery?.Trim();
-			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-			var isJapanese = string.Equals(currentLanguage, "ja", StringComparison.OrdinalIgnoreCase);
-			const int maxDisplaySynonyms = 3;
-		}
-		@foreach (var concept in Model.Concepts) {
-			// 代表タグ名の取得（現在カルチャ・IsCanonical=true 優先、存在しない場合はConcept IDでフォールバック）
-			var tagText = concept.GetPrimaryTagText();
-			// 代表タグ以外の同義語一覧（現在言語の別名のみ。検索時は検索にヒットした他言語タグも含める）
-			var synonyms = concept.Tags
-				.Where(t => !string.Equals(t.TagText, tagText, StringComparison.Ordinal)
-					&& (string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase)
-						|| (!string.IsNullOrEmpty(searchQuery) && t.TagText.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))))
-				.OrderByDescending(t => !string.IsNullOrEmpty(searchQuery) && t.TagText.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))
-				.ThenByDescending(t => string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase))
-				.Select(t => t.TagText)
-				.Distinct(StringComparer.Ordinal)
-				.ToList();
-			var displaySynonyms = synonyms.Take(maxDisplaySynonyms).ToList();
-			var remainingSynonymCount = synonyms.Count - displaySynonyms.Count;
-			// 紐づく投稿数（同一投稿の重複を除く）と画像数の合計カウント
-			var count = concept.PostTags.Select(pt => pt.PostId).Distinct().Count() + concept.ImageTags.Count;
-			var canEdit = Model.EditableConceptIds.Contains(concept.Id);
-			<div class="tag-item">
-				@* タグ詳細ページへのリンク（代表タグ名・同義語） *@
-				<a asp-action="Details" asp-route-conceptId="@concept.Id" class="tag-item-link">
-					<div class="tag-item-main">
-						<div class="tag-item-name">@tagText</div>
-						@if (displaySynonyms.Count > 0) {
-							<div class="tag-item-synonyms">
-								@(isJapanese ? "（" : "(")@string.Join(", ", displaySynonyms)@(remainingSynonymCount > 0 ? $" (+{remainingSynonymCount})" : "")@(isJapanese ? "）" : ")")
+<section class="panel">
+	<div class="panel-body stack">
+		@if (Model.Concepts.Any()) {
+			<div class="tag-list">
+				@* タグ概念（TagConcept）一覧のループ表示 *@
+				@{
+					var searchQuery = Model.SearchQuery?.Trim();
+					var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+					var isJapanese = string.Equals(currentLanguage, "ja", StringComparison.OrdinalIgnoreCase);
+					const int maxDisplaySynonyms = 3;
+				}
+				@foreach (var concept in Model.Concepts) {
+					// 代表タグ名の取得（現在カルチャ・IsCanonical=true 優先、存在しない場合はConcept IDでフォールバック）
+					var tagText = concept.GetPrimaryTagText();
+					// 代表タグ以外の同義語一覧（現在言語の別名のみ。検索時は検索にヒットした他言語タグも含める）
+					var synonyms = concept.Tags
+						.Where(t => !string.Equals(t.TagText, tagText, StringComparison.Ordinal)
+							&& (string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase)
+								|| (!string.IsNullOrEmpty(searchQuery) && t.TagText.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))))
+						.OrderByDescending(t => !string.IsNullOrEmpty(searchQuery) && t.TagText.Contains(searchQuery, StringComparison.OrdinalIgnoreCase))
+						.ThenByDescending(t => string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase))
+						.Select(t => t.TagText)
+						.Distinct(StringComparer.Ordinal)
+						.ToList();
+					var displaySynonyms = synonyms.Take(maxDisplaySynonyms).ToList();
+					var remainingSynonymCount = synonyms.Count - displaySynonyms.Count;
+					// 紐づく投稿数（同一投稿の重複を除く）と画像数の合計カウント
+					var count = concept.PostTags.Select(pt => pt.PostId).Distinct().Count() + concept.ImageTags.Count;
+					var canEdit = Model.EditableConceptIds.Contains(concept.Id);
+					<div class="tag-item">
+						@* タグ詳細ページへのリンク（代表タグ名・同義語） *@
+						<a asp-action="Details" asp-route-conceptId="@concept.Id" class="tag-item-link">
+							<div class="tag-item-main">
+								<div class="tag-item-name">@tagText</div>
+								@if (displaySynonyms.Count > 0) {
+									<div class="tag-item-synonyms">
+										@(isJapanese ? "（" : "(")@string.Join(", ", displaySynonyms)@(remainingSynonymCount > 0 ? $" (+{remainingSynonymCount})" : "")@(isJapanese ? "）" : ")")
+									</div>
+								}
 							</div>
-						}
+						</a>
+						<div class="tag-item-meta">
+							@if (canEdit) {
+								<a asp-action="Disambiguation" asp-route-id="@concept.Id">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
+							}
+							<span>@count</span>
+						</div>
 					</div>
-				</a>
-				<div class="tag-item-meta">
-					@if (canEdit) {
-						<a asp-action="Disambiguation" asp-route-id="@concept.Id">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
-					}
-					<span>@count</span>
-				</div>
+				}
 			</div>
+		} else {
+			@* タグが1件も見つからなかった場合のメッセージ *@
+			<p>@SharedLocalizer["Tag_NoTagsFound"]</p>
 		}
 	</div>
-	@* タグが1件も見つからなかった場合のメッセージ *@
-	@if (!Model.Concepts.Any()) {
-		<p>@SharedLocalizer["Tag_NoTagsFound"]</p>
-	}
-</div>
+</section>
 
 @* ページネーションエリア *@
 <partial name="_Pagination" model="Model.Pagination" />

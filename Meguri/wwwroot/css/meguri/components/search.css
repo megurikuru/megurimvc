@@ -1,12 +1,15 @@
-﻿/* 検索フォーム */
+/* キーワード検索フォーム */
+
 .search {
-	display: block flex; /* 自身：ブロック要素として改行 / 子：Flexbox（横並び）で配置 */
+	display: flex;
 	flex-direction: row;
 	flex-wrap: wrap;
 	align-items: stretch;
+	gap: var(--space-2);
 
 	& input[type="text"] {
-		flex: 1 1 8rem; /* 残りの横幅いっぱいに広がる */
+		flex: 1 1 8rem;
+		width: auto;
 		min-width: 0;
 		min-height: var(--control-height);
 		font-size: 1rem;
@@ -20,21 +23,21 @@
 		text-decoration: none;
 	}
 
-	& button, & a {
-		margin-left: 0.5rem;
+	& button,
+	& a {
 		width: max-content;
 		min-height: var(--control-height);
-		white-space: nowrap; /* テキストの意図しない改行を防止 */
+		white-space: nowrap;
 		padding: var(--button-padding);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
-		background-color: white;
+		background-color: var(--color-bg-control);
 		color: var(--color-text);
 		box-sizing: border-box;
 
 		&:hover {
 			background-color: var(--color-nav-main-hover);
-			color: white;
+			color: #FFFFFF;
 		}
 	}
 }

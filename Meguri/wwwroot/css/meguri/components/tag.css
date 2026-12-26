@@ -1,22 +1,12 @@
-﻿/* タグ一覧・タグバッジ部品 */
-.tag-wrap {
-	display: block;
-	padding: 0.5rem;
-
-	& > :not([hidden]):not(:empty) ~ :not([hidden]):not(:empty) {
-		margin-top: 0.5rem;
-	}
-}
+/* タグ一覧・タグバッジ・同義語チップ部品 */
 
 .tag-list {
-	display: block;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
 
 	& > a {
 		display: block;
-	}
-
-	& > * + * {
-		margin-top: 0.5rem;
 	}
 }
 
@@ -24,31 +14,27 @@
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
+	gap: var(--space-2);
 	min-height: var(--control-height);
-	padding: 0.5rem;
+	padding: var(--space-2);
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius-md);
-	background-color: white;
+	background-color: var(--color-bg-control);
 	box-sizing: border-box;
 
-	& > * + * {
-		margin-left: 0.5rem;
+	& a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--control-height-sm);
 	}
-}
 
-.tag-item a {
-	display: inline-flex;
-	align-items: center;
-	min-height: var(--control-height-sm);
-}
-
-.tag-item span {
-	margin-left: 0.5rem;
-	padding: 0.125rem 0.5rem;
-	border-radius: var(--radius-full);
-	background: var(--color-bg-title);
-	font-size: 0.85rem;
-	flex-shrink: 0;
+	& span {
+		padding: 0.125rem var(--space-2);
+		border-radius: var(--radius-full);
+		background: var(--color-bg-title);
+		font-size: 0.85rem;
+		flex-shrink: 0;
+	}
 }
 
 .tag-item-main {
@@ -66,12 +52,8 @@
 .tag-item-meta {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	flex-shrink: 0;
-
-	& > span {
-		margin-left: 0;
-	}
 }
 
 .tag-item-name {
@@ -84,11 +66,27 @@
 	overflow-wrap: anywhere;
 }
 
-/* 選択済みタグバッジ一覧 */
+.tag-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+
+	& > .button-like {
+		width: auto;
+	}
+}
+
+.tag-chip {
+	padding: var(--space-2);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+	background-color: var(--color-bg-control);
+}
+
 #selectedTagsContainer {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: var(--space-2);
 
 	&:empty {
 		display: none;
@@ -99,7 +97,7 @@
 		align-items: center;
 		width: max-content;
 		max-width: 100%;
-		padding: 0.25rem 0.5rem;
+		padding: var(--space-1) var(--space-2);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm);
 		background-color: var(--color-bg-title);
@@ -107,7 +105,7 @@
 		white-space: nowrap;
 
 		& > button {
-			margin-left: 0.5rem;
+			margin-left: var(--space-2);
 			width: max-content;
 			flex-shrink: 0;
 		}
@@ -117,7 +115,7 @@
 #tagSuggestions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: var(--space-2);
 	z-index: 1000;
 	max-height: 200px;
 	overflow-y: auto;
@@ -126,4 +124,3 @@
 		display: none;
 	}
 }
-

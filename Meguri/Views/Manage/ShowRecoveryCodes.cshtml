@@ -4,20 +4,20 @@
 	ViewData.AddActivePage(ManageNavPages.TwoFactorAuthentication);
 }
 
-<article class="manage-section-layout">
-	<h2>@ViewData["Title"]</h2>
-	<div class="account">
-		<div role="alert">
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	<div class="panel-body panel-body--narrow stack">
+		<div role="alert" class="stack">
 			<p>
-				<img src="~/icons/triangle-alert.svg" class="icon" />
+				<img src="~/icons/triangle-alert.svg" class="icon" alt="" />
 				<strong>@SharedLocalizer["Manage_ShowRecoveryCodes_Warning"]</strong>
 			</p>
 			<p>@SharedLocalizer["Manage_ShowRecoveryCodes_Description"]</p>
 		</div>
-		<div>
+		<div class="inline-actions">
 			@foreach (var code in Model.RecoveryCodes) {
 				<code>@code</code>
 			}
 		</div>
 	</div>
-</article>
+</section>

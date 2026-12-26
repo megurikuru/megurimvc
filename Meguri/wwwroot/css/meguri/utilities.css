@@ -1,0 +1,35 @@
+/* ユーティリティクラス */
+
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.stack-sm {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+.icon-wrap {
+	display: inline-flex;
+	align-items: center;
+}
+
+.truncate-text {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+	.truncate-text {
+		max-width: none;
+		overflow: visible;
+		text-overflow: clip;
+		white-space: normal;
+	}
+}

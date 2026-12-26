@@ -4,59 +4,93 @@
 	ViewData.AddActivePage(ManageNavPages.Options);
 }
 
-<h2>@ViewData["Title"]</h2>
-@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
 
-<article>
-	<form method="post" id="optionsForm" class="account">
+	<form method="post" id="optionsForm" class="panel-body panel-body--narrow stack">
 		<div asp-validation-summary="All"></div>
-		<label asp-for="Culture">@SharedLocalizer["Manage_Options_Language"]</label>
-		<div class="option-row">
-			<input type="radio" asp-for="Culture" id="cultureJa" value="ja">
-			<label for="cultureJa">
-				@SharedLocalizer["Manage_Options_Language_Ja"]
-			</label>
-		</div>
-		<div class="option-row">
-			<input type="radio" asp-for="Culture" id="cultureEn" value="en">
-			<label for="cultureEn">
-				@SharedLocalizer["Manage_Options_Language_En"]
-			</label>
+		<div class="form-field">
+			<label asp-for="Culture">@SharedLocalizer["Manage_Options_Language"]</label>
+			<div class="stack-sm">
+				<div class="option-row">
+					<input type="radio" asp-for="Culture" id="cultureJa" value="ja">
+					<label for="cultureJa">
+						@SharedLocalizer["Manage_Options_Language_Ja"]
+					</label>
+				</div>
+				<div class="option-row">
+					<input type="radio" asp-for="Culture" id="cultureEn" value="en">
+					<label for="cultureEn">
+						@SharedLocalizer["Manage_Options_Language_En"]
+					</label>
+				</div>
+			</div>
 		</div>
 
-		<label>@SharedLocalizer["Manage_Options_ContentDisplay"]</label>
-		@if (Model.IsAdult) {
-			<div class="option-row">
-				<input type="checkbox" asp-for="ShowSexual" id="showSexual">
-				<label for="showSexual">
-					@SharedLocalizer["Manage_Options_ShowSexual"]
-				</label>
+		<div class="form-field">
+			<label>@SharedLocalizer["Manage_Options_ContentDisplay"]</label>
+			@if (Model.IsAdult) {
+				<div class="stack-sm">
+					<div class="option-row">
+						<input type="checkbox" asp-for="ShowSexual" id="showSexual">
+						<label for="showSexual">
+							@SharedLocalizer["Manage_Options_ShowSexual"]
+						</label>
+					</div>
+					<div class="option-row">
+						<input type="checkbox" asp-for="ShowViolence" id="showViolence">
+						<label for="showViolence">
+							@SharedLocalizer["Manage_Options_ShowViolence"]
+						</label>
+					</div>
+				</div>
+			} else {
+				<div class="stack-sm">
+					<div class="option-row">
+						<input type="checkbox" id="showSexual" disabled>
+						<label for="showSexual">
+							@SharedLocalizer["Manage_Options_ShowSexual"]
+						</label>
+					</div>
+					<div class="option-row">
+						<input type="checkbox" id="showViolence" disabled>
+						<label for="showViolence">
+							@SharedLocalizer["Manage_Options_ShowViolence"]
+						</label>
+					</div>
+				</div>
+				<p class="description">@SharedLocalizer["Manage_Options_UnderageNotice"]</p>
+			}
+		</div>
+
+		<div class="form-field">
+			<label>@SharedLocalizer["Manage_Options_Notifications"]</label>
+			<div class="stack-sm">
+				<div class="option-row">
+					<input type="checkbox" asp-for="NotifyMessages" id="notifyMessages">
+					<label for="notifyMessages">
+						@SharedLocalizer["Manage_Options_NotifyMessages"]
+					</label>
+				</div>
+				<div class="option-row">
+					<input type="checkbox" asp-for="NotifyReplies" id="notifyReplies">
+					<label for="notifyReplies">
+						@SharedLocalizer["Manage_Options_NotifyReplies"]
+					</label>
+				</div>
+				<div class="option-row">
+					<input type="checkbox" asp-for="NotifyReactions" id="notifyReactions">
+					<label for="notifyReactions">
+						@SharedLocalizer["Manage_Options_NotifyReactions"]
+					</label>
+				</div>
 			</div>
-			<div class="option-row">
-				<input type="checkbox" asp-for="ShowViolence" id="showViolence">
-				<label for="showViolence">
-					@SharedLocalizer["Manage_Options_ShowViolence"]
-				</label>
-			</div>
-		} else {
-			<div class="option-row">
-				<input type="checkbox" id="showSexual" disabled>
-				<label for="showSexual">
-					@SharedLocalizer["Manage_Options_ShowSexual"]
-				</label>
-			</div>
-			<div class="option-row">
-				<input type="checkbox" id="showViolence" disabled>
-				<label for="showViolence">
-					@SharedLocalizer["Manage_Options_ShowViolence"]
-				</label>
-			</div>
-			<p class="description">@SharedLocalizer["Manage_Options_UnderageNotice"]</p>
-		}
+		</div>
 
 		<button type="submit">@SharedLocalizer["Manage_Options_Save"]</button>
 	</form>
-</article>
+</section>
 
 @section Scripts {
 	@await Html.PartialAsync("_ValidationScriptsPartial")

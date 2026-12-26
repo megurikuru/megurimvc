@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,6 +12,8 @@ namespace Meguri.Views.Manage
         public static string ActivePageKey => "ActivePage";
 
         public static string Index => "Index";
+
+        public static string Notifications => "Notifications";
 
         public static string ChangePassword => "ChangePassword";
 
@@ -28,6 +30,8 @@ namespace Meguri.Views.Manage
         public static string Withdraw => "Withdraw";
 
         public static string IndexNavClass(ViewContext viewContext) => PageNavClass(viewContext, Index);
+
+        public static string NotificationsNavClass(ViewContext viewContext) => PageNavClass(viewContext, Notifications);
 
         public static string ChangePasswordNavClass(ViewContext viewContext) => PageNavClass(viewContext, ChangePassword);
 

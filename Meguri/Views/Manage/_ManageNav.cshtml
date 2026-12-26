@@ -1,25 +1,35 @@
-﻿@using System.Security.Claims
+@using System.Security.Claims
 @using Meguri
 @using Meguri.Models
 @using Meguri.ViewModels.Account
 @using Meguri.ViewModels.Manage
 @using Meguri.Views.Manage
 @inject UserManager<ApplicationUser> UserManager
+@inject Meguri.Services.INotificationService NotificationService
 @{
 	var isPasskeyLogin = User.HasClaim(c => (c.Type == ClaimTypes.AuthenticationMethod || c.Type == "amr") && c.Value == "passkey");
-	if (!isPasskeyLogin) {
-		var currentUser = await UserManager.GetUserAsync(User);
-		if (currentUser != null
-			&& !await UserManager.HasPasswordAsync(currentUser)
-			&& (await UserManager.GetPasskeysAsync(currentUser)).Count > 0) {
-			isPasskeyLogin = true;
-		}
+	var currentUser = await UserManager.GetUserAsync(User);
+	if (!isPasskeyLogin
+		&& currentUser != null
+		&& !await UserManager.HasPasswordAsync(currentUser)
+		&& (await UserManager.GetPasskeysAsync(currentUser)).Count > 0) {
+		isPasskeyLogin = true;
 	}
+	var hasUnreadNotifications = currentUser != null
+		&& await NotificationService.HasUnreadAsync(currentUser.Id);
 }
 
 <nav class="nav-grid">
 	<ul>
 		<li><a asp-action="Index">@SharedLocalizer["Manage_Nav_Profile"]</a></li>
+		<li>
+			<a asp-action="Notifications" class="manage-nav-notification">
+				<span>@SharedLocalizer["Manage_Nav_Notifications"]</span>
+				@if (hasUnreadNotifications) {
+					<span class="notification-dot-inline" aria-hidden="true"></span>
+				}
+			</a>
+		</li>
 		<li>
 			@if (isPasskeyLogin) {
 				<button type="button" disabled>@SharedLocalizer["Manage_Nav_Password"]</button>
@@ -38,7 +48,6 @@
 		<li><a asp-action="Options">@SharedLocalizer["Manage_Nav_Options"]</a></li>
 		<li><a asp-action="Backup">@SharedLocalizer["Manage_Nav_Backup"]</a></li>
 		<li><a asp-action="Withdraw">@SharedLocalizer["Manage_Nav_Withdraw"]</a></li>
-		<li></li>
 		<li></li>
 	</ul>
 </nav>

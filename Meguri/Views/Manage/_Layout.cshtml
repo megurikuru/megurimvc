@@ -2,11 +2,10 @@
 	Layout = "/Views/Shared/_Layout.cshtml";
 }
 
-<div>
-	<h1>@SharedLocalizer["Manage_AccountManagement_Title"]</h1>
-
+<section class="panel">
+	<h1 class="panel-title">@SharedLocalizer["Manage_AccountManagement_Title"]</h1>
 	@await Html.PartialAsync("_ManageNav")
-</div>
+</section>
 @RenderBody()
 
 @section Scripts {

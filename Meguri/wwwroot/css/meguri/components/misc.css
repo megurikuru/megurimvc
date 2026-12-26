@@ -1,0 +1,94 @@
+/* ヘッダー装飾・運営者情報・QRコード・バックアップ詳細テーブル等 */
+
+.in-develop {
+	padding-top: var(--space-1);
+	font-size: 0.5rem;
+	text-align: center;
+	color: #0069B7;
+}
+
+.top-link {
+	display: block;
+	width: fit-content;
+	margin: 0 auto;
+	color: #E4007F;
+
+	& a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	& .top-icon {
+		width: 1.1rem;
+		height: 1.1rem;
+		transform: translateY(0.1rem);
+	}
+}
+
+#qrCode {
+	display: block;
+	width: fit-content;
+	margin: var(--space-2) auto 0 auto;
+	padding: 1.5rem;
+	background-color: var(--color-bg-control);
+	border: 1px solid var(--color-border);
+}
+
+.backup-details {
+	width: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+
+	& th,
+	& td {
+		padding: var(--space-2);
+		border: 1px solid var(--color-border);
+		text-align: left;
+		vertical-align: top;
+		overflow-wrap: anywhere;
+	}
+
+	& th {
+		width: 30%;
+		background-color: var(--color-bg-title);
+		font-weight: normal;
+	}
+}
+
+.operator-info {
+	& > div + div {
+		margin-top: var(--space-2);
+	}
+
+	& dt {
+		font-weight: bold;
+	}
+
+	& dd {
+		margin-top: var(--space-2);
+	}
+
+	& a {
+		color: var(--color-link);
+		padding: var(--space-1) 0;
+
+		&:hover {
+			color: var(--color-link-hover);
+			text-decoration: underline;
+		}
+	}
+
+	& .icon-external {
+		margin-left: var(--space-1);
+		margin-right: 0;
+		width: 1rem;
+		height: 1rem;
+	}
+}
+
+@media (min-width: 768px) {
+	.in-develop {
+		font-size: 0.8rem;
+	}
+}

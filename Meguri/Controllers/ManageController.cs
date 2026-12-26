@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Buffers.Text;
@@ -16,8 +16,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Meguri.Data;
+using Meguri.Extensions;
 using Meguri.Models;
 using Meguri.ViewModels.Manage;
+using Meguri.ViewModels.Shared;
 using Meguri.Services;
 using Meguri.Validation;
 
@@ -25,6 +27,8 @@ namespace Meguri.Controllers {
     [Authorize]
     [Route("[controller]/[action]")]
     public class ManageController : Controller {
+        private const int NotificationsPageSize = 30;
+
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IAppEmailSender _emailSender;
@@ -35,6 +39,8 @@ namespace Meguri.Controllers {
         private readonly IR2StorageService _r2StorageService;
         private readonly IImageProcessingService _imageProcessingService;
         private readonly BackupConf _backupConf;
+        private readonly IMarkdownService _markdownService;
+        private readonly INotificationService _notificationService;
 
         private const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
         private const string RecoveryCodesKey = nameof(RecoveryCodesKey);
@@ -49,7 +55,9 @@ namespace Meguri.Controllers {
           ApplicationDbContext context,
           IR2StorageService r2StorageService,
           IImageProcessingService imageProcessingService,
-          IOptions<BackupConf>? backupOptions = null) {
+          IOptions<BackupConf>? backupOptions = null,
+          IMarkdownService? markdownService = null,
+          INotificationService? notificationService = null) {
             _imageProcessingService = imageProcessingService;
             _context = context;
             _r2StorageService = r2StorageService;
@@ -60,6 +68,8 @@ namespace Meguri.Controllers {
             _urlEncoder = urlEncoder;
             _localizer = localizer;
             _backupConf = backupOptions?.Value ?? new BackupConf();
+            _markdownService = markdownService ?? new MarkdownService();
+            _notificationService = notificationService ?? new NotificationService(context);
         }
 
         [TempData]
@@ -728,6 +738,9 @@ namespace Meguri.Controllers {
                 IsAdult = isAdult,
                 ShowSexual = isAdult && user.ShowSexual,
                 ShowViolence = isAdult && user.ShowViolence,
+                NotifyMessages = user.NotifyMessages,
+                NotifyReplies = user.NotifyReplies,
+                NotifyReactions = user.NotifyReactions,
                 StatusMessage = StatusMessage
             };
 
@@ -761,9 +774,16 @@ namespace Meguri.Controllers {
             var isAdult = user.IsAdult();
             var newShowSexual = isAdult && model.ShowSexual;
             var newShowViolence = isAdult && model.ShowViolence;
-            if (user.ShowSexual != newShowSexual || user.ShowViolence != newShowViolence) {
+            if (user.ShowSexual != newShowSexual
+                || user.ShowViolence != newShowViolence
+                || user.NotifyMessages != model.NotifyMessages
+                || user.NotifyReplies != model.NotifyReplies
+                || user.NotifyReactions != model.NotifyReactions) {
                 user.ShowSexual = newShowSexual;
                 user.ShowViolence = newShowViolence;
+                user.NotifyMessages = model.NotifyMessages;
+                user.NotifyReplies = model.NotifyReplies;
+                user.NotifyReactions = model.NotifyReactions;
                 var updateResult = await _userManager.UpdateAsync(user);
                 if (!updateResult.Succeeded) {
                     AddErrors(updateResult);
@@ -774,6 +794,245 @@ namespace Meguri.Controllers {
 
             StatusMessage = _localizer["Manage_Options_Updated"];
             return RedirectToAction(nameof(Options));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Notifications(bool unreadOnly = false, int? skip = null) {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) {
+                return await SignOutAndRedirectToLoginAsync();
+            }
+
+            await _notificationService.PruneOldNotificationsAsync(user.Id);
+
+            var unreadCount = await _context.Notifications
+                .AsNoTracking()
+                .CountAsync(n => n.RecipientUserId == user.Id && !n.IsRead);
+
+            IQueryable<Notification> baseQuery = _context.Notifications
+                .AsNoTracking()
+                .Where(n => n.RecipientUserId == user.Id);
+
+            if (unreadOnly) {
+                baseQuery = baseQuery.Where(n => !n.IsRead);
+            }
+
+            var totalCount = await baseQuery.CountAsync();
+            var resolvedSkip = Math.Max(0, skip ?? 0);
+            if (totalCount > 0 && resolvedSkip >= totalCount) {
+                resolvedSkip = ((totalCount - 1) / NotificationsPageSize) * NotificationsPageSize;
+            }
+
+            var entities = await baseQuery
+                .OrderByDescending(n => n.CreatedAt)
+                .ThenByDescending(n => n.Id)
+                .Skip(resolvedSkip)
+                .Take(NotificationsPageSize)
+                .Include(n => n.ActorUser)
+                .Include(n => n.Post)
+                .Include(n => n.Comment)
+                    .ThenInclude(c => c!.CommentImages)
+                .Include(n => n.Conversation)
+                .Include(n => n.Message)
+                    .ThenInclude(m => m!.MessageImages)
+                .ToListAsync();
+
+            var isAdult = user.IsAdult();
+            var isAdmin = User.IsInRole("Admin");
+
+            var items = entities.Select(n => BuildNotificationItemViewModel(n, user, isAdult, isAdmin)).ToList();
+
+            var routeValues = new Dictionary<string, string>();
+            if (unreadOnly) {
+                routeValues["unreadOnly"] = "true";
+            }
+
+            var viewModel = new NotificationsViewModel {
+                Notifications = items,
+                UnreadOnly = unreadOnly,
+                UnreadCount = unreadCount,
+                StatusMessage = StatusMessage,
+                Pagination = new PaginationViewModel {
+                    Controller = "Manage",
+                    Action = nameof(Notifications),
+                    HasPrevious = resolvedSkip > 0,
+                    HasNext = resolvedSkip + items.Count < totalCount,
+                    TotalCount = totalCount,
+                    Skip = resolvedSkip,
+                    PreviousSkip = Math.Max(0, resolvedSkip - NotificationsPageSize),
+                    NextSkip = resolvedSkip + NotificationsPageSize,
+                    CurrentCount = items.Count,
+                    PageSize = NotificationsPageSize,
+                    RouteValues = routeValues
+                }
+            };
+
+            return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> OpenNotification(long id) {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) {
+                return await SignOutAndRedirectToLoginAsync();
+            }
+
+            var isAdmin = User.IsInRole("Admin");
+            var targetUrl = await _notificationService.MarkReadAndResolveTargetUrlAsync(id, user.Id, isAdmin);
+            if (!string.IsNullOrEmpty(targetUrl) && Url.IsLocalUrl(targetUrl)) {
+                return LocalRedirect(targetUrl);
+            }
+
+            StatusMessage = _localizer["Manage_Notifications_TargetUnavailable"];
+            return RedirectToAction(nameof(Notifications));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkAllNotificationsRead(bool unreadOnly = false) {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null) {
+                return await SignOutAndRedirectToLoginAsync();
+            }
+
+            await _notificationService.MarkAllReadAsync(user.Id);
+            StatusMessage = _localizer["Manage_Notifications_MarkedAllRead"];
+            return unreadOnly
+                ? RedirectToAction(nameof(Notifications), new { unreadOnly = true })
+                : RedirectToAction(nameof(Notifications));
+        }
+
+        private NotificationItemViewModel BuildNotificationItemViewModel(
+            Notification notification,
+            ApplicationUser currentUser,
+            bool isAdult,
+            bool isAdmin) {
+
+            var actorName = notification.ActorUser == null
+                ? _localizer["Common_UnknownUser"].Value
+                : notification.ActorUser.IsWithdrawn
+                    ? $"{notification.ActorUser.UserName}({_localizer["Common_WithdrawnUser"].Value})"
+                    : (notification.ActorUser.UserName ?? _localizer["Common_UnknownUser"].Value);
+
+            var actorAvatarId = notification.ActorUser is { IsWithdrawn: false }
+                ? notification.ActorUser.ActiveAvatarImageId
+                : null;
+
+            var isZoningRestricted = false;
+            if (notification.Post != null
+                && notification.Post.UserId != currentUser.Id
+                && !isAdmin
+                && ((notification.Post.IsSexual && !(isAdult && currentUser.ShowSexual))
+                    || (notification.Post.IsViolence && !(isAdult && currentUser.ShowViolence)))) {
+                isZoningRestricted = true;
+            }
+
+            var reactionLabel = notification.ReactionType?.GetDisplayName() ?? string.Empty;
+            string summaryText = notification.Type switch {
+                NotificationType.NewMessage when notification.Conversation?.IsGroup == true && !string.IsNullOrWhiteSpace(notification.Conversation.Title)
+                    => string.Format(_localizer["Notification_Summary_NewGroupMessage"].Value, actorName, TruncateText(notification.Conversation.Title, 30)),
+                NotificationType.NewMessage
+                    => string.Format(_localizer["Notification_Summary_NewMessage"].Value, actorName),
+                NotificationType.MessageReply
+                    => string.Format(_localizer["Notification_Summary_MessageReply"].Value, actorName),
+                NotificationType.PostComment when !isZoningRestricted && notification.Post != null && !string.IsNullOrWhiteSpace(notification.Post.Subject)
+                    => string.Format(_localizer["Notification_Summary_PostCommentWithTitle"].Value, actorName, TruncateText(notification.Post.Subject, 30)),
+                NotificationType.PostComment
+                    => string.Format(_localizer["Notification_Summary_PostComment"].Value, actorName),
+                NotificationType.CommentReply
+                    => string.Format(_localizer["Notification_Summary_CommentReply"].Value, actorName),
+                NotificationType.PostReaction
+                    => string.Format(_localizer["Notification_Summary_PostReaction"].Value, actorName, reactionLabel),
+                NotificationType.CommentReaction
+                    => string.Format(_localizer["Notification_Summary_CommentReaction"].Value, actorName, reactionLabel),
+                NotificationType.MessageReaction
+                    => string.Format(_localizer["Notification_Summary_MessageReaction"].Value, actorName, reactionLabel),
+                _ => actorName
+            };
+
+            string? previewText = null;
+            bool isTargetAvailable;
+
+            if (isZoningRestricted) {
+                previewText = _localizer["Notification_Preview_ZoningHidden"].Value;
+                isTargetAvailable = false;
+            } else {
+                switch (notification.Type) {
+                    case NotificationType.NewMessage:
+                    case NotificationType.MessageReply:
+                    case NotificationType.MessageReaction:
+                        isTargetAvailable = notification.ConversationId != null && notification.Conversation != null;
+                        if (notification.Message != null) {
+                            if (notification.Message.IsDeleted) {
+                                previewText = _localizer["Message_Deleted"].Value;
+                            } else if (!string.IsNullOrWhiteSpace(notification.Message.Body)) {
+                                previewText = TruncateText(notification.Message.Body, 80);
+                            } else if (!string.IsNullOrWhiteSpace(notification.Message.Subject)) {
+                                previewText = TruncateText(notification.Message.Subject, 80);
+                            } else if (notification.Message.MessageImages.Count > 0) {
+                                previewText = _localizer["Message_ImageAttachLabel"].Value;
+                            }
+                        }
+                        break;
+
+                    case NotificationType.PostComment:
+                    case NotificationType.CommentReply:
+                    case NotificationType.CommentReaction:
+                        isTargetAvailable = notification.PostId != null && notification.Post != null;
+                        if (notification.Comment != null) {
+                            if (notification.Comment.IsDeleted) {
+                                previewText = _localizer["Comment_DeletedText"].Value;
+                            } else if (!string.IsNullOrWhiteSpace(notification.Comment.Text)) {
+                                var plain = notification.Comment.UseMarkdown
+                                    ? _markdownService.ToPlainText(notification.Comment.Text)
+                                    : notification.Comment.Text;
+                                previewText = TruncateText(plain, 80);
+                            } else if (notification.Comment.CommentImages.Count > 0) {
+                                previewText = _localizer["Message_ImageAttachLabel"].Value;
+                            }
+                        }
+                        break;
+
+                    case NotificationType.PostReaction:
+                        isTargetAvailable = notification.PostId != null && notification.Post != null;
+                        if (notification.Post != null) {
+                            if (!string.IsNullOrWhiteSpace(notification.Post.Subject)) {
+                                previewText = TruncateText(notification.Post.Subject, 80);
+                            } else if (!string.IsNullOrWhiteSpace(notification.Post.Body)) {
+                                var plain = notification.Post.UseMarkdown
+                                    ? _markdownService.ToPlainText(notification.Post.Body)
+                                    : notification.Post.Body;
+                                previewText = TruncateText(plain, 80);
+                            }
+                        }
+                        break;
+
+                    default:
+                        isTargetAvailable = false;
+                        break;
+                }
+            }
+
+            return new NotificationItemViewModel {
+                Id = notification.Id,
+                Type = notification.Type,
+                ReactionType = notification.ReactionType,
+                IsRead = notification.IsRead,
+                CreatedAt = notification.CreatedAt,
+                ActorDisplayName = actorName,
+                ActorAvatarImageId = actorAvatarId,
+                SummaryText = summaryText,
+                PreviewText = previewText,
+                IsTargetAvailable = isTargetAvailable
+            };
+        }
+
+        private static string TruncateText(string text, int maxLength) {
+            if (string.IsNullOrWhiteSpace(text)) {
+                return string.Empty;
+            }
+            var normalized = text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ').Trim();
+            return normalized.Length <= maxLength ? normalized : normalized.Substring(0, maxLength) + "...";
         }
 
 
@@ -1015,6 +1274,11 @@ namespace Meguri.Controllers {
                 backup.ArchiveStorageKey = null;
             }
 
+            var recipientNotifications = await _context.Notifications
+                .Where(n => n.RecipientUserId == user.Id)
+                .ToListAsync();
+
+            _context.Notifications.RemoveRange(recipientNotifications);
             _context.Posts.RemoveRange(posts);            _context.Images.RemoveRange(images);
 
             // 論理削除（ユーザー名は残し、メールアドレスは再利用可能にする）

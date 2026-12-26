@@ -4,102 +4,100 @@
 	ViewData.AddActivePage(ManageNavPages.Index);
 }
 
-<article>
-<h2>@ViewData["Title"]</h2>
-@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
-<form method="post" enctype="multipart/form-data" class="account">
-	<div asp-validation-summary="All"></div>
-	<div>
-		<label asp-for="Username">@SharedLocalizer["Manage_Profile_Username"]</label>
-		<input asp-for="Username" class="form-control" aria-describedby="usernameHint" />
-		<p id="usernameHint" class="field-hint">@SharedLocalizer["Validation_UserNamePolicy"]</p>
-		<span asp-validation-for="Username"></span>
-	</div>
-	<div>
-		<label asp-for="Email">@SharedLocalizer["Manage_Profile_Email"]</label>
-		<div class="input-group">
-			<input asp-for="Email" class="form-control" />
-			@if (Model.IsEmailConfirmed) {
-				<img src="~/icons/check.svg" class="icon" aria-hidden="true" />
-			}
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+	@await Html.PartialAsync("_StatusMessage", Model.StatusMessage)
+	<form method="post" enctype="multipart/form-data" class="panel-body panel-body--narrow stack">
+		<div asp-validation-summary="All"></div>
+		<div class="form-field">
+			<label asp-for="Username">@SharedLocalizer["Manage_Profile_Username"]</label>
+			<input asp-for="Username" class="form-control" aria-describedby="usernameHint" />
+			<p id="usernameHint" class="field-hint">@SharedLocalizer["Validation_UserNamePolicy"]</p>
+			<span asp-validation-for="Username"></span>
 		</div>
-		@if (!Model.IsEmailConfirmed) {
-			<button asp-action="SendVerificationEmail" class="btn-sm" formnovalidate>@SharedLocalizer["Manage_Profile_SendVerificationEmail"]</button>
-		}
-		<span asp-validation-for="Email"></span>
-	</div>
-	<div>
-		<label asp-for="PhoneNumber">@SharedLocalizer["Manage_Profile_PhoneNumber"]</label>
-		<input asp-for="PhoneNumber" class="form-control" />
-		<span asp-validation-for="PhoneNumber"></span>
-	</div>
-	<div>
-		<label asp-for="DateOfBirth">@SharedLocalizer["Manage_Profile_DateOfBirth"]</label>
-		<input asp-for="DateOfBirth" class="form-control" type="date" readonly disabled />
-	</div>
-	<div>
-		<label asp-for="Bio">@SharedLocalizer["Manage_Profile_Bio"]</label>
+		<div class="form-field">
+			<label asp-for="Email">@SharedLocalizer["Manage_Profile_Email"]</label>
+			<div class="input-group">
+				<input asp-for="Email" class="form-control" />
+				@if (Model.IsEmailConfirmed) {
+					<img src="~/icons/check.svg" class="icon" aria-hidden="true" />
+				}
+			</div>
+			@if (!Model.IsEmailConfirmed) {
+				<button asp-action="SendVerificationEmail" class="btn-sm" formnovalidate>@SharedLocalizer["Manage_Profile_SendVerificationEmail"]</button>
+			}
+			<span asp-validation-for="Email"></span>
+		</div>
+		<div class="form-field">
+			<label asp-for="PhoneNumber">@SharedLocalizer["Manage_Profile_PhoneNumber"]</label>
+			<input asp-for="PhoneNumber" class="form-control" />
+			<span asp-validation-for="PhoneNumber"></span>
+		</div>
+		<div class="form-field">
+			<label asp-for="DateOfBirth">@SharedLocalizer["Manage_Profile_DateOfBirth"]</label>
+			<input asp-for="DateOfBirth" class="form-control" type="date" readonly disabled />
+		</div>
+		<div class="form-field">
+			<label asp-for="Bio">@SharedLocalizer["Manage_Profile_Bio"]</label>
+			@{
+				var bioMarkdownEditor = new MarkdownEditorViewModel {
+					InputId = "Bio",
+					InputName = "Bio",
+					Value = Model.Bio,
+					Placeholder = SharedLocalizer["Manage_Profile_BioPlaceholder"].Value,
+					Rows = 4,
+					MaxLength = 1000,
+					ToggleInputId = "UseMarkdownBio",
+					ToggleInputName = "UseMarkdownBio",
+					UseMarkdown = Model.UseMarkdownBio
+				};
+			}
+			<partial name="_MarkdownEditor" model="bioMarkdownEditor" />
+			<span asp-validation-for="Bio"></span>
+		</div>
 		@{
-			var bioMarkdownEditor = new MarkdownEditorViewModel {
-				InputId = "Bio",
-				InputName = "Bio",
-				Value = Model.Bio,
-				Placeholder = SharedLocalizer["Manage_Profile_BioPlaceholder"].Value,
-				Rows = 4,
-				MaxLength = 1000,
-				ToggleInputId = "UseMarkdownBio",
-				ToggleInputName = "UseMarkdownBio",
-				UseMarkdown = Model.UseMarkdownBio
+			var avatarUpload = new FileUploadViewModel {
+				InputId = "AvatarFile",
+				InputName = "AvatarFile",
+				LabelText = SharedLocalizer["Manage_Profile_AvatarLabel"].Value,
+				Accept = "image/*",
+				MaxImages = 1,
+				PreviewContainerId = "avatarPreviewContainer",
+				PreviewVariant = "avatar",
+				ExistingImageUrl = Model.AvatarImageId.HasValue ? $"/Image/File/{Model.AvatarImageId}" : null,
+				RemoveCheckboxId = "RemoveAvatar",
+				RemoveCheckboxName = "RemoveAvatar",
+				RemoveCheckboxChecked = Model.RemoveAvatar,
+				RemoveLabelText = SharedLocalizer["Manage_Profile_RemoveImage"].Value
+			};
+			var headerUpload = new FileUploadViewModel {
+				InputId = "HeaderFile",
+				InputName = "HeaderFile",
+				LabelText = SharedLocalizer["Manage_Profile_HeaderLabel"].Value,
+				Accept = "image/*",
+				MaxImages = 1,
+				PreviewContainerId = "headerPreviewContainer",
+				PreviewVariant = "wide",
+				ExistingImageUrl = Model.HeaderImageId.HasValue ? $"/Image/File/{Model.HeaderImageId}" : null,
+				RemoveCheckboxId = "RemoveHeader",
+				RemoveCheckboxName = "RemoveHeader",
+				RemoveCheckboxChecked = Model.RemoveHeader,
+				RemoveLabelText = SharedLocalizer["Manage_Profile_RemoveImage"].Value
 			};
 		}
-		<partial name="_MarkdownEditor" model="bioMarkdownEditor" />
-		<span asp-validation-for="Bio"></span>
-	</div>
-	@{
-		var avatarUpload = new FileUploadViewModel {
-			InputId = "AvatarFile",
-			InputName = "AvatarFile",
-			LabelText = SharedLocalizer["Manage_Profile_AvatarLabel"].Value,
-			Accept = "image/*",
-			MaxImages = 1,
-			PreviewContainerId = "avatarPreviewContainer",
-			PreviewVariant = "avatar",
-			ExistingImageUrl = Model.AvatarImageId.HasValue ? $"/Image/File/{Model.AvatarImageId}" : null,
-			RemoveCheckboxId = "RemoveAvatar",
-			RemoveCheckboxName = "RemoveAvatar",
-			RemoveCheckboxChecked = Model.RemoveAvatar,
-			RemoveLabelText = SharedLocalizer["Manage_Profile_RemoveImage"].Value
-		};
-		var headerUpload = new FileUploadViewModel {
-			InputId = "HeaderFile",
-			InputName = "HeaderFile",
-			LabelText = SharedLocalizer["Manage_Profile_HeaderLabel"].Value,
-			Accept = "image/*",
-			MaxImages = 1,
-			PreviewContainerId = "headerPreviewContainer",
-			PreviewVariant = "wide",
-			ExistingImageUrl = Model.HeaderImageId.HasValue ? $"/Image/File/{Model.HeaderImageId}" : null,
-			RemoveCheckboxId = "RemoveHeader",
-			RemoveCheckboxName = "RemoveHeader",
-			RemoveCheckboxChecked = Model.RemoveHeader,
-			RemoveLabelText = SharedLocalizer["Manage_Profile_RemoveImage"].Value
-		};
-	}
-	<partial name="_FileUpload" model="avatarUpload" />
-	<partial name="_FileUpload" model="headerUpload" />
-	<div>
-		<label>@SharedLocalizer["Manage_Profile_ExternalUrlsLabel"]</label>
-		@for (var i = 0; i < 5; i++) {
-			<input type="url" class="form-control" name="ExternalUrls[@i]" value="@Model.ExternalUrls[i]" maxlength="500" placeholder="https://" />
-		}
-		<span asp-validation-for="ExternalUrls"></span>
-	</div>
-	<div>
+		<partial name="_FileUpload" model="avatarUpload" />
+		<partial name="_FileUpload" model="headerUpload" />
+		<div class="form-field">
+			<label>@SharedLocalizer["Manage_Profile_ExternalUrlsLabel"]</label>
+			@for (var i = 0; i < 5; i++) {
+				<input type="url" class="form-control" name="ExternalUrls[@i]" value="@Model.ExternalUrls[i]" maxlength="500" placeholder="https://" />
+			}
+			<span asp-validation-for="ExternalUrls"></span>
+		</div>
 		<label class="check-row"><input type="checkbox" asp-for="IsProfilePublic" /> @SharedLocalizer["Manage_Profile_IsProfilePublicLabel"]</label>
-	</div>
-	<button type="submit">@SharedLocalizer["Manage_Profile_Save"]</button>
-</form>
-</article>
+		<button type="submit">@SharedLocalizer["Manage_Profile_Save"]</button>
+	</form>
+</section>
 
 @section Scripts {
 	@await Html.PartialAsync("_ValidationScriptsPartial")

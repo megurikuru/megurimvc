@@ -31,6 +31,7 @@
 }
 
 @* コントローラーで親子順に並べたメッセージをスレッド単位で表示する。 *@
+<div class="panel">
 <div id="messageContainer">
 	@if (!Model.Messages.Any()) {
 		<p>@SharedLocalizer["Message_NoMessagesForDate"]</p>
@@ -143,4 +144,5 @@
 			</div>
 		}
 	}
+</div>
 </div>

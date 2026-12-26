@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -24,6 +24,7 @@ namespace Meguri.Controllers {
         private readonly IImageProcessingService _imageProcessingService;
         private readonly IMarkdownService _markdownService;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly INotificationService _notificationService;
 
         public MessageController(
             ApplicationDbContext context,
@@ -31,13 +32,15 @@ namespace Meguri.Controllers {
             IR2StorageService r2StorageService,
             IImageProcessingService imageProcessingService,
             IMarkdownService markdownService,
-            IStringLocalizer<SharedResource> localizer) {
+            IStringLocalizer<SharedResource> localizer,
+            INotificationService? notificationService = null) {
             _context = context;
             _userManager = userManager;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _markdownService = markdownService;
             _localizer = localizer;
+            _notificationService = notificationService ?? new NotificationService(context);
         }
 
         // GET: /Message
@@ -158,7 +161,7 @@ namespace Meguri.Controllers {
         }
 
         // GET: /Message/Details/5
-        public async Task<IActionResult> Details(long id, DateTime? date, int? skip) {
+        public async Task<IActionResult> Details(long id, DateTime? date, int? skip, long? messageId = null) {
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(currentUserId)) return Challenge();
 
@@ -173,6 +176,8 @@ namespace Meguri.Controllers {
                 .FirstOrDefaultAsync(c => c.Id == id);
 
             if (conversation == null) return NotFound();
+
+            await _notificationService.MarkConversationReadAsync(currentUserId, id);
 
             string displayTitle = conversation.Title;
             if (!conversation.IsGroup || string.IsNullOrEmpty(displayTitle)) {
@@ -190,14 +195,14 @@ namespace Meguri.Controllers {
 
             var rootOf = new Dictionary<long, long>();
             var byId = headers.ToDictionary(h => h.Id);
-            long FindRoot(long messageId) {
-                if (rootOf.TryGetValue(messageId, out var cached)) return cached;
-                var current = messageId;
+            long FindRoot(long msgId) {
+                if (rootOf.TryGetValue(msgId, out var cached)) return cached;
+                var current = msgId;
                 var guard = 0;
                 while (byId[current].ParentMessageId is long p && byId.ContainsKey(p) && guard++ < 10000) {
                     current = p;
                 }
-                rootOf[messageId] = current;
+                rootOf[msgId] = current;
                 return current;
             }
             var threads = headers
@@ -210,6 +215,10 @@ namespace Meguri.Controllers {
             int resolvedSkip;
             if (skip.HasValue) {
                 resolvedSkip = skip.Value;
+            } else if (messageId.HasValue && byId.ContainsKey(messageId.Value)) {
+                var targetRootId = FindRoot(messageId.Value);
+                var threadIndex = threads.FindIndex(t => t.RootId == targetRootId);
+                resolvedSkip = threadIndex >= 0 ? (threadIndex / pageSize) * pageSize : 0;
             } else if (date.HasValue) {
                 var anchorUtc = DateTime.SpecifyKind(date.Value.Date, DateTimeKind.Utc).AddDays(1);
                 var newerCount = threads.Count(t => t.Latest >= anchorUtc);
@@ -449,6 +458,7 @@ namespace Meguri.Controllers {
                 _context.Reactions.RemoveRange(message.Reactions);
             }
             await _context.SaveChangesAsync();
+            await _notificationService.HandleMessageDeletedAsync(message.Id);
 
             return RedirectToAction(nameof(Details), new { id = conversationId });
         }
@@ -613,6 +623,7 @@ namespace Meguri.Controllers {
             }
 
             await _context.SaveChangesAsync();
+            await _notificationService.NotifyMessageSentAsync(message);
         }
     }
 }

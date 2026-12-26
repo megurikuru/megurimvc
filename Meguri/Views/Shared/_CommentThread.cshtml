@@ -49,17 +49,17 @@
 	}
 }
 
-<div class="comment-thread-layout">
+<div class="panel-list comment-thread-layout">
 	@if (!Model.IsLocked && User.Identity?.IsAuthenticated == true) {
 		<!-- コメント投稿フォーム -->
-		<div id="commentForm" class="message-composer">
+		<section id="commentForm" class="panel message-composer">
 			@if (TempData["CommentError"] is string commentError && !string.IsNullOrEmpty(commentError)) {
-				<div role="alert">
+				<div class="panel-body" role="alert">
 					<ul><li>@commentError</li></ul>
 				</div>
 			}
 
-			<form asp-controller="Comment" asp-action="Create" method="post" enctype="multipart/form-data" autocomplete="off" class="form-field-stack">
+			<form asp-controller="Comment" asp-action="Create" method="post" enctype="multipart/form-data" autocomplete="off" class="panel-sections">
 				@Html.AntiForgeryToken()
 				<input type="hidden" name="returnUrl" value="@Context.Request.Path" />
 				<input type="hidden" id="replyParentId" name="parentId" value="" autocomplete="off" />
@@ -75,7 +75,7 @@
 					<button type="button" class="btn-sm" data-cancel-reply aria-label="@SharedLocalizer["Message_CancelReply"]" title="@SharedLocalizer["Message_CancelReply"]"><img src="~/icons/x.svg" class="icon" alt="" aria-hidden="true" /></button>
 				</div>
 
-				<div class="attribute-wrap">
+				<div class="panel-body stack">
 					@{
 						var commentMarkdownEditor = new MarkdownEditorViewModel {
 							InputId = "commentTextInput",
@@ -106,14 +106,15 @@
 				}
 				<partial name="_FileUpload" model="commentImageUpload" />
 
-				<div class="button-wrap">
+				<div class="panel-body button-wrap">
 					<button type="submit" class="btn-block">@SharedLocalizer["Comment_Submit"]</button>
 				</div>
 			</form>
-		</div>
+		</section>
 	}
 
-	<div id="messageContainer">
+	<div class="panel">
+		<div id="messageContainer">
 		@if (!orderedComments.Any()) {
 			<p>@SharedLocalizer["Comment_NoCommentsYet"]</p>
 		} else {
@@ -232,5 +233,6 @@
 				</div>
 			}
 		}
+		</div>
 	</div>
 </div>

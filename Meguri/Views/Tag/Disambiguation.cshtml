@@ -11,32 +11,28 @@
 	};
 }
 
-@* ヘッダーエリア（パンくずリスト・見出し・戻るボタン） *@
-
-@* パンくずリスト *@
-<partial name="_Breadcrumb" model="breadcrumbs" />
-@* 曖昧さ回避ページの見出し *@
-<h1>@string.Format(SharedLocalizer["Tag_DisambiguationTitle"].Value, Model.PrimaryTagText)</h1>
-
-@* ナビゲーション（タグ詳細ページへ戻る） *@
-<nav class="nav-grid">
-	<ul>
-		<li>
-			<a asp-action="Details" asp-route-conceptId="@Model.TagConceptId" class="button-like">
-				@SharedLocalizer["Common_Back"]
-			</a>
-		</li>
-	</ul>
-</nav>
-
-<article class="paragraph-layout">
-	@* 編集権限がない場合（作成者以外）の注意メッセージ *@
-	@if (!Model.CanEdit) {	
-		<p>@SharedLocalizer["Tag_OnlyOwnerCanEdit"]</p>
-	}
-	@* 曖昧さ回避・シソーラス設定の説明文 *@
-	<p>@string.Format(SharedLocalizer["Tag_DisambiguationIntroFormat"].Value, Model.PrimaryTagText)</p>
-</article>
+@* ヘッダーエリア（パンくずリスト・見出し・戻るボタン・案内文） *@
+<section class="panel">
+	<partial name="_Breadcrumb" model="breadcrumbs" />
+	<h1 class="panel-title">@string.Format(SharedLocalizer["Tag_DisambiguationTitle"].Value, Model.PrimaryTagText)</h1>
+	<nav class="nav-grid">
+		<ul>
+			<li>
+				<a asp-action="Details" asp-route-conceptId="@Model.TagConceptId" class="button-like">
+					@SharedLocalizer["Common_Back"]
+				</a>
+			</li>
+		</ul>
+	</nav>
+	<div class="panel-body stack">
+		@* 編集権限がない場合（作成者以外）の注意メッセージ *@
+		@if (!Model.CanEdit) {
+			<p>@SharedLocalizer["Tag_OnlyOwnerCanEdit"]</p>
+		}
+		@* 曖昧さ回避・シソーラス設定の説明文 *@
+		<p>@string.Format(SharedLocalizer["Tag_DisambiguationIntroFormat"].Value, Model.PrimaryTagText)</p>
+	</div>
+</section>
 
 @* 同義語・別名・表記揺れ (Synonyms) セクション *@
 <partial name="_Synonyms" model="Model" />

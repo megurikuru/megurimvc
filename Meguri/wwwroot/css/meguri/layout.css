@@ -1,15 +1,24 @@
-﻿/* レイアウト要素 */
-header {
-	display: block grid; /* 外部：block（改行する） / 内部：grid（Gridレイアウト） */
-	grid-template-columns: repeat(3, 1fr); /* 3等分 */
-	padding: 0.5rem 0.5rem 0 0.5rem;
+﻿/* サイト骨格レイアウト（ヘッダー・メイン・サイドバー・フッター） */
+
+body {
+	display: block grid;
+	font-family: system-ui, -apple-system, "BlinkMacSystemFont", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+	font-size: 1rem;
+	color: var(--color-text);
+	background-color: var(--color-bg-base);
+}
+
+body > header {
+	display: block grid;
+	grid-template-columns: repeat(3, 1fr);
+	padding: var(--space-2) var(--space-2) 0 var(--space-2);
 
 	& > :first-child {
-		padding-right: 0.5rem;
+		padding-right: var(--space-2);
 	}
 
 	& > :nth-child(3) {
-		padding-left: 0.5rem;
+		padding-left: var(--space-2);
 	}
 
 	& > .in-develop {
@@ -17,98 +26,96 @@ header {
 	}
 }
 
-body {
-	display: block grid; /* 自身：ブロック要素として改行 / 子：Gridレイアウト（縦1列）で配置 */
-	font-family: system-ui, -apple-system, "BlinkMacSystemFont", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-	font-size: 1rem;
-	background-color: var(--color-bg-base);
-}
-
-main :is(h1, h2),
-.nav-sub > :is(h1, h2) {
-	border-top: 1px solid var(--color-border);
+/* ホーム画面（モバイル）：ヘッダー直下のメインナビに余白を付け、続くmainの上余白を0にする */
+body > header + :where(#nav-main) {
+	margin-top: var(--space-2);
 }
 
 main {
-	display: block grid; /* 自身：ブロック要素として改行 / 子：Gridレイアウト（縦1列）で配置 */
-	margin-top: 0.5rem;
+	display: block grid;
+	margin-top: var(--space-2);
 	min-width: 0;
-
-	.page-section,
-	.content-list {
-		min-width: 0;
-	}
-
-	.account {
-		padding-block: 0.5rem 0;
-	}
-
-	& > .page-section + .page-section {
-		border-top: 1px solid var(--color-border);
-	}
-
-	.content-list {
-		display: block flex; /* 自身：ブロック要素として改行 / 子：Flexbox（縦並び column）で配置 */
-		flex-direction: column;
-
-		& > article {
-			padding-bottom: 0.5rem;
-		}
-
-		& > p {
-			padding: 0.5rem 0.5rem 0 0.5rem;
-		}
-	}
 }
 
-.account-stack {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-
-	& > .account + .account {
-		padding-top: 0;
-	}
+:where(#nav-main) + main {
+	margin-top: 0;
 }
 
-#search-box {
-	padding: 0.5rem 0.5rem 0 0.5rem;
+body > footer {
 	border-top: 1px solid var(--color-border);
-
-	& > p {
-		margin-top: 0.5rem;
-		padding: 0;
-	}
-}
-
-footer {
-	border-top: 1px solid var(--color-border);
-
-	:where(nav.nav-grid) + & {
-		margin-top: 0;
-	}
-
 	font-size: 0.8rem;
-	padding: 0.5rem;
+	padding: var(--space-2);
 	text-align: center;
 
 	.footer-links {
 		display: block grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3等分で各列の最小幅を0に */
-		gap: 0.5rem;
-		margin-bottom: 0.5rem;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-2);
+		margin-bottom: var(--space-2);
 
 		> p {
-			min-width: 0; /* Grid子要素のはみ出し・縮小制限を解除 */
+			min-width: 0;
 			margin: 0;
 		}
 	}
+}
 
-	.truncate-text {
-		display: block;
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+@media (min-width: 768px) {
+	body {
+		grid-template-columns: minmax(0, 1fr) calc(var(--sidebar-width) + var(--space-2));
+		align-items: start;
+		max-width: var(--container-max-width);
+		margin: 0 auto;
+	}
+
+	body > header {
+		grid-column: 1 / -1;
+	}
+
+	body > footer {
+		grid-column: 1 / -1;
+		margin-top: var(--space-2);
+	}
+
+	main {
+		grid-column: 1;
+		grid-row: 2;
+		margin-top: var(--space-2);
+		width: 100%;
+		min-width: 0;
+	}
+
+	/* サブナビを持たない画面：右カラムにメインナビをSticky配置 */
+	body:not(:has(> .nav-sub)) > #nav-main {
+		grid-column: 2;
+		grid-row: 2;
+		margin-top: var(--space-2);
+		margin-left: var(--space-2);
+		position: sticky;
+		top: var(--space-4);
+	}
+
+	/* サブナビを持つ画面（ホーム）：2行目に横幅いっぱいのメインナビ、3行目にメインとサブナビを配置 */
+	body:has(> .nav-sub) {
+		& > #nav-main {
+			grid-column: 1 / -1;
+			grid-row: 2;
+			margin-top: var(--space-2);
+		}
+
+		& > main {
+			grid-column: 1;
+			grid-row: 3;
+			margin-top: var(--space-2);
+		}
+
+		& > .nav-sub {
+			grid-column: 2;
+			grid-row: 3;
+			margin-top: var(--space-2);
+			margin-left: var(--space-2);
+			position: sticky;
+			top: var(--space-4);
+		}
 	}
 }

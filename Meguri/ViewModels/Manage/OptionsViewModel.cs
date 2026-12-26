@@ -14,6 +14,15 @@ namespace Meguri.ViewModels.Manage {
         [Display(Name = "Manage_Options_ShowViolence")]
         public bool ShowViolence { get; set; }
 
+        [Display(Name = "Manage_Options_NotifyMessages")]
+        public bool NotifyMessages { get; set; } = true;
+
+        [Display(Name = "Manage_Options_NotifyReplies")]
+        public bool NotifyReplies { get; set; } = true;
+
+        [Display(Name = "Manage_Options_NotifyReactions")]
+        public bool NotifyReactions { get; set; } = true;
+
         public bool IsAdult { get; set; }
 
         public string StatusMessage { get; set; }

@@ -19,17 +19,20 @@ namespace Meguri.Controllers {
         private readonly IR2StorageService _r2StorageService;
         private readonly IImageProcessingService _imageProcessingService;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly INotificationService _notificationService;
         private const int MaxReplyDepth = 2;
 
         public CommentController(
             ApplicationDbContext context,
             IR2StorageService r2StorageService,
             IImageProcessingService imageProcessingService,
-            IStringLocalizer<SharedResource> localizer) {
+            IStringLocalizer<SharedResource> localizer,
+            INotificationService? notificationService = null) {
             _context = context;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _localizer = localizer;
+            _notificationService = notificationService ?? new NotificationService(context);
         }
 
         // POST: /Comment/Create
@@ -151,6 +154,7 @@ namespace Meguri.Controllers {
             }
 
             await _context.SaveChangesAsync();
+            await _notificationService.NotifyCommentCreatedAsync(comment);
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
                 return Redirect(returnUrl);
@@ -224,6 +228,7 @@ namespace Meguri.Controllers {
                     comment.IsDeleted = true;
                     comment.Text = string.Empty;
                     await _context.SaveChangesAsync();
+                    await _notificationService.HandleCommentDeletedAsync(comment.Id);
                 }
             }
 

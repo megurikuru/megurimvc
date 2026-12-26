@@ -43,5 +43,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Constants\" />
+    <Folder Include="wwwroot\css\meguri\parts\" />
   </ItemGroup>
 </Project>

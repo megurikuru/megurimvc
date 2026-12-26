@@ -1,0 +1,262 @@
+/* フォーム・入力コントロール部品 */
+
+.form-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	min-width: 0;
+}
+
+.validation-summary-valid,
+.field-validation-valid,
+#hiddenTagsInputs,
+#hiddenRecipientInputs {
+	display: none;
+}
+
+.form-control,
+:where(form, .form-field) :is(
+	input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="button"], [type="submit"], [type="reset"]),
+	select,
+	textarea
+) {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: var(--control-height);
+	padding: var(--space-2) var(--space-3);
+	font-size: 1rem;
+	line-height: 1.5;
+	background-color: var(--color-bg-control);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+}
+
+textarea.form-control,
+:where(form, .form-field) textarea {
+	min-height: 6rem;
+	resize: vertical;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+	margin-right: var(--space-2);
+	width: 1.35rem;
+	height: 1.35rem;
+	vertical-align: middle;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+/* 入力欄＋ボタンの横並びグループ */
+.input-group {
+	display: flex;
+	align-items: stretch;
+	gap: var(--space-2);
+
+	& > input:not([type="hidden"]),
+	& > select {
+		flex: 1;
+		width: auto;
+		min-width: 0;
+		border: 1px solid var(--color-border);
+	}
+
+	& > button,
+	& > .button-like {
+		flex-shrink: 0;
+		width: max-content;
+	}
+
+	& > img.icon {
+		flex-shrink: 0;
+		align-self: center;
+		margin-right: 0;
+	}
+
+	& > button.password-toggle {
+		min-width: var(--control-height);
+		padding: var(--space-2);
+		background-color: var(--color-button-main);
+
+		&:hover:not(:disabled) {
+			background-color: var(--color-button-main-hover);
+		}
+	}
+
+	&:has(.password-toggle) > input[type="password"]::-ms-reveal,
+	&:has(.password-toggle) > input[type="password"]::-ms-clear {
+		display: none;
+	}
+}
+
+.check-row {
+	display: flex;
+	margin: 0;
+	align-items: center;
+	cursor: pointer;
+
+	& > img.icon:last-child {
+		margin-right: 0;
+	}
+
+	& input[type="checkbox"],
+	& input[type="radio"] {
+		width: 1.25rem;
+		height: 1.25rem;
+		margin-right: var(--space-2);
+		flex-shrink: 0;
+	}
+}
+
+.option-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: var(--control-height);
+	padding: 0;
+	cursor: pointer;
+
+	& input[type="checkbox"],
+	& input[type="radio"] {
+		margin: 0;
+	}
+
+	& label,
+	& > span {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin: 0;
+		line-height: 1.2;
+		cursor: pointer;
+	}
+}
+
+.checkbox-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.birth {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+
+	& input {
+		flex: 1;
+		width: auto;
+		min-width: 0;
+		text-align: center;
+	}
+}
+
+.description {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.field-hint {
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--color-text-muted);
+}
+
+.form-links {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-1);
+
+	& a {
+		display: block;
+		width: fit-content;
+		line-height: 2rem;
+		color: var(--color-link);
+
+		&:hover {
+			color: var(--color-link-hover);
+		}
+	}
+}
+
+.panel-body--narrow {
+	& > a:not(.inline-link, .button-like) {
+		display: block;
+		width: fit-content;
+		margin-inline: auto;
+		line-height: 2rem;
+		color: var(--color-link);
+
+		&:hover {
+			color: var(--color-link-hover);
+		}
+	}
+
+	& .inline-link {
+		color: var(--color-link);
+
+		&:hover {
+			color: var(--color-link-hover);
+		}
+	}
+
+	& :is(code, kbd) {
+		display: inline-block;
+		padding: var(--space-1) var(--space-2);
+		background-color: var(--color-bg-title);
+		border-radius: var(--radius-sm);
+		overflow-wrap: anywhere;
+	}
+}
+
+[data-passkey-message] {
+	text-align: center;
+
+	&:empty {
+		display: none;
+	}
+}
+
+.terms-box {
+	max-height: 32rem;
+	overflow-y: auto;
+	padding: var(--space-3);
+	background-color: var(--color-bg-control);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-sm);
+	font-size: 0.9rem;
+	line-height: 1.6;
+
+	& h3 {
+		font-size: 0.95rem;
+	}
+}
+
+.date-search {
+	input[type="date"] {
+		position: relative;
+		-webkit-appearance: none;
+		appearance: none;
+		padding-right: 2.25rem;
+		line-height: normal;
+		background-image: url("/icons/calendar.svg");
+		background-repeat: no-repeat;
+		background-position: right 0.6rem center;
+		background-size: 1.25rem 1.25rem;
+
+		&::-webkit-calendar-picker-indicator {
+			position: absolute;
+			right: 0;
+			width: 2.25rem;
+			height: 100%;
+			margin: 0;
+			padding: 0;
+			opacity: 0;
+			cursor: pointer;
+		}
+	}
+}

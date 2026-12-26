@@ -1,0 +1,84 @@
+/* パネル（枠線・見出し・余白の共通コンテナ） */
+
+.panel {
+	min-width: 0;
+	border-top: 1px solid var(--color-border);
+
+	/* 直下の可視要素間に自動で 1px の区切り線を付与 */
+	& > :not([hidden], [type="hidden"], script, template, .validation-summary-valid) ~ :not([hidden], [type="hidden"], script, template, .validation-summary-valid) {
+		border-top: 1px solid var(--color-border);
+	}
+}
+
+/* フォーム等がパネル直下に置かれ、内部が複数の区切りセクションを持つ場合 */
+.panel-sections {
+	min-width: 0;
+
+	& > :not([hidden], [type="hidden"], script, template, .validation-summary-valid) ~ :not([hidden], [type="hidden"], script, template, .validation-summary-valid) {
+		border-top: 1px solid var(--color-border);
+	}
+}
+
+.panel-list {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.panel-title {
+	padding: var(--space-2);
+	font-size: 1.1rem;
+	font-weight: normal;
+	line-height: 1.35;
+	text-align: center;
+	background-color: var(--color-bg-title);
+	overflow-wrap: anywhere;
+
+	& > a {
+		display: block;
+		margin: calc(var(--space-2) * -1);
+		padding: var(--space-2);
+	}
+}
+
+.panel-body {
+	padding: var(--space-2);
+	min-width: 0;
+}
+
+@media (min-width: 768px) {
+	.panel {
+		border: 1px solid var(--color-border);
+	}
+
+	/* 連続するパネル間の二重ボーダーを解消 */
+	.panel + .panel,
+	.panel + .panel-list > .panel:first-child,
+	.panel-list:has(> .panel) + .panel,
+	.panel-list:has(> .panel) + .panel-list > .panel:first-child {
+		border-top: none;
+	}
+
+	/* フォーム・案内画面向けの中央寄せナローボディ */
+	.panel-body--narrow {
+		width: 100%;
+		padding-inline: max(var(--space-2), calc((100% - var(--form-narrow-width)) / 2));
+
+		& > .button-like:not(.btn-sm) {
+			display: flex;
+			width: min(100%, var(--button-action-width));
+			margin-inline: auto;
+		}
+
+		& button:not([hidden], .btn-sm, .image-preview-remove, .password-toggle, .markdown-editor-tab, .markdown-toolbar-btn, .md-image-picker-close, .md-image-picker-item):not(.inline-actions button, .input-group button, .button-wrap button) {
+			display: flex;
+			width: min(100%, var(--button-action-width));
+			margin-inline: auto;
+			background-color: var(--color-button-main);
+
+			&:hover:not(:disabled) {
+				background-color: var(--color-button-main-hover);
+			}
+		}
+	}
+}

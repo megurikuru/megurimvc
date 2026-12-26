@@ -6,6 +6,9 @@ namespace Meguri.ViewModels.Shared {
         /// <summary>対象の投稿データ</summary>
         public required Meguri.Models.Post Post { get; init; }
 
+        /// <summary>対象ページの文脈に応じた見出しレベル（既定は2、h2配下の一覧では3）</summary>
+        public int HeadingLevel { get; init; } = 2;
+
         /// <summary>本文プレビューの最大文字数（0以下の場合は本文非表示）</summary>
         public int BodyMaxLength { get; init; } = 120;
 

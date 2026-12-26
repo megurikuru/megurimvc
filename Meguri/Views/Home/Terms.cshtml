@@ -2,9 +2,9 @@
 	ViewData["Title"] = SharedLocalizer["Terms_Title"];
 }
 
-<article>
-	<h2>@ViewData["Title"]</h2>
-	<section class="terms">
+<article class="panel">
+	<h1 class="panel-title">@ViewData["Title"]</h1>
+	<section class="panel-body">
 		@await Html.PartialAsync("_TermsContent")
 	</section>
 </article>

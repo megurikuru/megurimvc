@@ -2,17 +2,11 @@
 	ViewData["Title"] = SharedLocalizer["Account_RegisterConfirmation_Title"];
 }
 
-<article>
-	<h1>@ViewData["Title"]</h1>
-	<div class="paragraph-layout account-confirmation-body">
-		<p>
-			@SharedLocalizer["Account_RegisterConfirmation_Thanks"]
-		</p>
-		<p>
-			@SharedLocalizer["Account_RegisterConfirmation_EmailSent"]
-		</p>
-		<p>
-			@SharedLocalizer["Account_RegisterConfirmation_CheckSpam"]
-		</p>
+<section class="panel">
+	<h1 class="panel-title">@ViewData["Title"]</h1>
+	<div class="panel-body panel-body--narrow stack">
+		<p>@SharedLocalizer["Account_RegisterConfirmation_Thanks"]</p>
+		<p>@SharedLocalizer["Account_RegisterConfirmation_EmailSent"]</p>
+		<p>@SharedLocalizer["Account_RegisterConfirmation_CheckSpam"]</p>
 	</div>
-</article>
+</section>

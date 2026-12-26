@@ -14,15 +14,15 @@
 	var passwordUniqueChars = IdentityOptions.Value.Password.RequiredUniqueChars;
 }
 
-<article>
-	<h1>@ViewData["Title"]</h1>
+<section class="panel">
+	<h1 class="panel-title">@ViewData["Title"]</h1>
 
-	<form class="account" asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+	<form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="panel-body panel-body--narrow stack">
 		<p>@SharedLocalizer["Account_Register_CreateNewAccount"]</p>
 		<div asp-validation-summary="All"></div>
 		<input type="hidden" name="credentialJson" />
 
-		<div id="authMethodSelector">
+		<div id="authMethodSelector" class="stack-sm">
 			<label class="option-row">
 				<input type="radio" name="authMethod" id="authMethodPasskey" value="passkey" checked="@(!isPasswordMode)" />
 				<span>@SharedLocalizer["Account_Register_MethodPasskey"]</span>
@@ -33,31 +33,29 @@
 			</label>
 		</div>
 
-		<div>
+		<div class="form-field">
 			<label asp-for="UserName">@SharedLocalizer["Account_Field_UserName"]</label>
 			<input asp-for="UserName" class="form-control" maxlength="15" aria-describedby="usernameHint" />
 			<p id="usernameHint" class="field-hint">@SharedLocalizer["Validation_UserNamePolicy"]</p>
 			<span asp-validation-for="UserName"></span>
 		</div>
-		<div>
+		<div class="form-field">
 			<label asp-for="Email">@SharedLocalizer["Account_Field_Email"]</label>
 			<input asp-for="Email" class="form-control" />
 			<span asp-validation-for="Email"></span>
 		</div>
-		<div id="passwordSection" hidden>
-			<div>
-				<label asp-for="Password">@SharedLocalizer["Account_Field_Password"]</label>
-				<div class="input-group">
-					<input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="passwordHint" disabled />
-					<button type="button" class="password-toggle" data-toggle-password aria-pressed="false" aria-label="@SharedLocalizer["Account_Password_Show"]" title="@SharedLocalizer["Account_Password_Show"]" data-label-show="@SharedLocalizer["Account_Password_Show"]" data-label-hide="@SharedLocalizer["Account_Password_Hide"]" data-icon-show="@Url.Content("~/icons/eye.svg")" data-icon-hide="@Url.Content("~/icons/eye-off.svg")">
-						<img src="~/icons/eye.svg" class="icon" alt="" aria-hidden="true" />
-					</button>
-				</div>
-				<p id="passwordHint" class="field-hint">@SharedLocalizer["Account_Password_Hint", passwordMinLength, passwordMaxLength, passwordUniqueChars]</p>
-				<span asp-validation-for="Password"></span>
+		<div id="passwordSection" class="form-field" hidden>
+			<label asp-for="Password">@SharedLocalizer["Account_Field_Password"]</label>
+			<div class="input-group">
+				<input asp-for="Password" class="form-control" autocomplete="new-password" aria-describedby="passwordHint" disabled />
+				<button type="button" class="password-toggle" data-toggle-password aria-pressed="false" aria-label="@SharedLocalizer["Account_Password_Show"]" title="@SharedLocalizer["Account_Password_Show"]" data-label-show="@SharedLocalizer["Account_Password_Show"]" data-label-hide="@SharedLocalizer["Account_Password_Hide"]" data-icon-show="@Url.Content("~/icons/eye.svg")" data-icon-hide="@Url.Content("~/icons/eye-off.svg")">
+					<img src="~/icons/eye.svg" class="icon" alt="" aria-hidden="true" />
+				</button>
 			</div>
+			<p id="passwordHint" class="field-hint">@SharedLocalizer["Account_Password_Hint", passwordMinLength, passwordMaxLength, passwordUniqueChars]</p>
+			<span asp-validation-for="Password"></span>
 		</div>
-		<div>
+		<div class="form-field">
 			<label>@SharedLocalizer["Account_Field_DateOfBirth"]</label>
 			<div class="birth">
 				<input asp-for="BirthYear" class="form-control" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="@SharedLocalizer["Account_Field_DateOfBirth_YearPlaceholder"]" autocomplete="bday-year" />
@@ -71,14 +69,12 @@
 			<span asp-validation-for="BirthMonth"></span>
 			<span asp-validation-for="BirthDay"></span>
 		</div>
-		<div id="passkeySection">
-			<div>
-				<label asp-for="PasskeyName">@SharedLocalizer["Manage_Passkeys_Name"]</label>
-				<input asp-for="PasskeyName" class="form-control" maxlength="100" />
-				<span asp-validation-for="PasskeyName"></span>
-			</div>
+		<div id="passkeySection" class="form-field">
+			<label asp-for="PasskeyName">@SharedLocalizer["Manage_Passkeys_Name"]</label>
+			<input asp-for="PasskeyName" class="form-control" maxlength="100" />
+			<span asp-validation-for="PasskeyName"></span>
 		</div>
-		<div>
+		<div class="form-field">
 			<label>@SharedLocalizer["Account_Register_Terms"]</label>
 			<div class="terms-box">
 				@await Html.PartialAsync("_TermsContent")
@@ -96,7 +92,7 @@
 		<button type="button" data-passkey="create" data-options-url="@Url.Action("PasskeyRegisterOptions", "Account")" data-submit-url="@Url.Action("PasskeyRegister", "Account", new { returnUrl = ViewData["ReturnUrl"] })" data-error-text="@SharedLocalizer["Account_Register_PasskeyFailed"]" hidden="@isPasswordMode" disabled="@isPasswordMode">@SharedLocalizer["Account_Register_PasskeyButton"]</button>
 		<span data-passkey-message></span>
 	</form>
-</article>
+</section>
 
 @section Scripts {
 	@if (TurnstileOptions.Value.Enabled) {

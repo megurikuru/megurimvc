@@ -6,14 +6,14 @@
 		: Url.Action("Index", "Home");
 }
 
-<article>
-	<h1>@SharedLocalizer["Common_Edit"]</h1>
-	<form asp-controller="Comment" asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-field-stack">
+<section class="panel">
+	<h1 class="panel-title">@SharedLocalizer["Common_Edit"]</h1>
+	<form asp-controller="Comment" asp-action="Edit" asp-route-id="@Model.Id" method="post" class="panel-body stack">
 		<input type="hidden" asp-for="Id" />
 		<input type="hidden" asp-for="ReturnUrl" />
 		<div asp-validation-summary="ModelOnly"></div>
 
-		<div class="attribute-wrap">
+		<div class="form-field">
 			<label asp-for="Text">@SharedLocalizer["Comment_Header"] <span>*</span></label>
 			@{
 				var editCommentMarkdownEditor = new MarkdownEditorViewModel {
@@ -37,7 +37,7 @@
 			<button type="submit">@SharedLocalizer["Common_Save"]</button>
 		</div>
 	</form>
-</article>
+</section>
 
 @section Scripts {
 	<partial name="_ValidationScriptsPartial" />

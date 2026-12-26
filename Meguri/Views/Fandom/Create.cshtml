@@ -3,42 +3,34 @@
 		ViewData["Title"] = SharedLocalizer["Fandom_CreateNew"];
 }
 
-<div>
-		<div>
-				<div>
-						<div>
-								<h4 ><img src="~/icons/landmark.svg" class="icon" />@SharedLocalizer["Fandom_CreateNew"]</h4>
-						</div>
-						<div>
-								<form asp-action="Create" method="post" class="form-field-stack">
-										<div asp-validation-summary="ModelOnly" ></div>
+<section class="panel">
+	<h1 class="panel-title"><img src="~/icons/landmark.svg" class="icon" alt="" />@SharedLocalizer["Fandom_CreateNew"]</h1>
+	<form asp-action="Create" method="post" class="panel-body panel-body--narrow stack">
+		<div asp-validation-summary="ModelOnly"></div>
 
-										<div class="attribute-wrap">
-												<label asp-for="Name" >@SharedLocalizer["Fandom_Name"] <span >*</span></label>
-												<input asp-for="Name" class="form-control" placeholder="@SharedLocalizer["Fandom_NamePlaceholder"]" required />
-												<span asp-validation-for="Name" ></span>
-										</div>
-
-										<div class="attribute-wrap">
-												<label asp-for="ParentFandomId" >@SharedLocalizer["Fandom_Parent"]</label>
-												<select asp-for="ParentFandomId" class="form-control">
-														<option value="">-- @SharedLocalizer["Fandom_NoParent"] --</option>
-														@foreach (var p in Model.ParentFandoms) {
-																<option value="@p.Id">@p.GetLocalizedName()</option>
-														}
-												</select>
-												<div class="description">@SharedLocalizer["Fandom_ParentHelp"]</div>
-										</div>
-
-										<div class="button-wrap">
-												<a asp-action="Index" class="button-like">@SharedLocalizer["Common_Back"]</a>
-												<button type="submit" >@SharedLocalizer["Common_Create"]</button>
-										</div>
-								</form>
-						</div>
-				</div>
+		<div class="form-field">
+			<label asp-for="Name">@SharedLocalizer["Fandom_Name"] <span>*</span></label>
+			<input asp-for="Name" class="form-control" placeholder="@SharedLocalizer["Fandom_NamePlaceholder"]" required />
+			<span asp-validation-for="Name"></span>
 		</div>
-</div>
+
+		<div class="form-field">
+			<label asp-for="ParentFandomId">@SharedLocalizer["Fandom_Parent"]</label>
+			<select asp-for="ParentFandomId" class="form-control">
+				<option value="">-- @SharedLocalizer["Fandom_NoParent"] --</option>
+				@foreach (var p in Model.ParentFandoms) {
+					<option value="@p.Id">@p.GetLocalizedName()</option>
+				}
+			</select>
+			<p class="field-hint">@SharedLocalizer["Fandom_ParentHelp"]</p>
+		</div>
+
+		<div class="button-wrap">
+			<a asp-action="Index" class="button-like">@SharedLocalizer["Common_Back"]</a>
+			<button type="submit">@SharedLocalizer["Common_Create"]</button>
+		</div>
+	</form>
+</section>
 
 @section Scripts {
 		<partial name="_ValidationScriptsPartial" />

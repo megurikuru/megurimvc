@@ -10,12 +10,12 @@
 	};
 }
 
-@* タグ基本情報 & シソーラスエリア *@
-<section class="page-section breadcrumb-layout">
+@* タグ基本情報 *@
+<section class="panel">
 	@* パンくずリスト *@
 	<partial name="_Breadcrumb" model="breadcrumbs" />
 	@* 代表タグ名見出し *@
-	<h1>@Model.PrimaryTag</h1>
+	<h1 class="panel-title">@Model.PrimaryTag</h1>
 
 	@* ナビゲーション（曖昧さ回避ページへのリンク：編集権限がある場合のみ表示） *@
 	@if (Model.CanEdit) {
@@ -29,63 +29,69 @@
 			</ul>
 		</nav>
 	}
+</section>
 
-	@* シソーラス情報（上位語・下位語・関連語・同義語） *@
-	<div class="thesaurus-sections">
-		@* 同義語（現在言語における代表タグ以外の別名タグ一覧） *@
-		@{
-			var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-			var synonyms = Model.Concept.Tags
-				.Where(t => !string.Equals(t.TagText, Model.PrimaryTag, StringComparison.Ordinal)
-					&& string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase))
-				.ToList();
-		}
-		@if (synonyms.Count > 0) {
-			<article class="synonyms">
-				<h2>@SharedLocalizer["Tag_SynonymTerms"]</h2>
-				<p>
-					@for (var i = 0; i < synonyms.Count; i++) {
-						<span class="icon-wrap">@synonyms[i].TagText</span>@if (i < synonyms.Count - 1) {
+@* シソーラス情報（同義語・上位語・下位語・関連語） *@
+@{
+	var currentLanguage = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+	var synonyms = Model.Concept.Tags
+		.Where(t => !string.Equals(t.TagText, Model.PrimaryTag, StringComparison.Ordinal)
+			&& string.Equals(t.LanguageCode, currentLanguage, StringComparison.OrdinalIgnoreCase))
+		.ToList();
+}
+@if (synonyms.Count > 0) {
+	<section class="panel">
+		<h2 class="panel-title">@SharedLocalizer["Tag_SynonymTerms"]</h2>
+		<div class="panel-body">
+			<p>
+				@for (var i = 0; i < synonyms.Count; i++) {
+					<span class="icon-wrap">@synonyms[i].TagText</span>@if (i < synonyms.Count - 1) {
 						<text>, </text>
 					}
 				}
 			</p>
-		</article>
-	}
+		</div>
+	</section>
+}
 
-	@* 上位語（このタグがSubjectでPredicate=="broader"のObjectConcept） *@
-	@if (Model.Concept.SubjectRelationships.Any(r => r.Predicate == "broader")) {
-		<article class="broader">
-			<h2><img src="~/icons/arrow-up.svg" class="icon" />@SharedLocalizer["Tag_BroaderTerms"]</h2>
-			<p class="tag tag-buttons">
+@* 上位語（このタグがSubjectでPredicate=="broader"のObjectConcept） *@
+@if (Model.Concept.SubjectRelationships.Any(r => r.Predicate == "broader")) {
+	<section class="panel">
+		<h2 class="panel-title"><img src="~/icons/arrow-up.svg" class="icon" alt="" />@SharedLocalizer["Tag_BroaderTerms"]</h2>
+		<div class="panel-body">
+			<div class="tag-buttons">
 				@foreach (var r in Model.Concept.SubjectRelationships.Where(r => r.Predicate == "broader")) {
 					// 上位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
 					var text = r.ObjectConcept.GetPrimaryTagText();
 					<a class="button-like btn-sm" asp-action="Details" asp-route-conceptId="@r.ObjectConceptId">@text</a>
 				}
-			</p>
-		</article>
-	}
+			</div>
+		</div>
+	</section>
+}
 
-	@* 下位語（このタグがObjectでPredicate=="broader"のSubjectConcept） *@
-	@if (Model.Concept.ObjectRelationships.Any(r => r.Predicate == "broader")) {
-		<article class="broader">
-			<h2><img src="~/icons/arrow-down.svg" class="icon" />@SharedLocalizer["Tag_NarrowerTerms"]</h2>
-			<p class="tag-buttons">
+@* 下位語（このタグがObjectでPredicate=="broader"のSubjectConcept） *@
+@if (Model.Concept.ObjectRelationships.Any(r => r.Predicate == "broader")) {
+	<section class="panel">
+		<h2 class="panel-title"><img src="~/icons/arrow-down.svg" class="icon" alt="" />@SharedLocalizer["Tag_NarrowerTerms"]</h2>
+		<div class="panel-body">
+			<div class="tag-buttons">
 				@foreach (var r in Model.Concept.ObjectRelationships.Where(r => r.Predicate == "broader")) {
 					// 下位概念の代表タグ名を取得（未設定時はConcept IDでフォールバック）
 					var text = r.SubjectConcept.GetPrimaryTagText();
 					<a class="button-like btn-sm" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>
 				}
-			</p>
-		</article>
-	}
+			</div>
+		</div>
+	</section>
+}
 
-	@* 関連語（双方向のPredicate=="related"の関連概念） *@
-	@if (Model.Concept.SubjectRelationships.Any(r => r.Predicate == "related") || Model.Concept.ObjectRelationships.Any(r => r.Predicate == "related")) {
-		<article class="related">
-			<h2><img src="~/icons/link.svg" class="icon" />@SharedLocalizer["Tag_RelatedTerms"]</h2>
-			<p class="tag-buttons">
+@* 関連語（双方向のPredicate=="related"の関連概念） *@
+@if (Model.Concept.SubjectRelationships.Any(r => r.Predicate == "related") || Model.Concept.ObjectRelationships.Any(r => r.Predicate == "related")) {
+	<section class="panel">
+		<h2 class="panel-title"><img src="~/icons/link.svg" class="icon" alt="" />@SharedLocalizer["Tag_RelatedTerms"]</h2>
+		<div class="panel-body">
+			<div class="tag-buttons">
 				@* このタグがSubject側の関連概念 *@
 				@foreach (var r in Model.Concept.SubjectRelationships.Where(r => r.Predicate == "related")) {
 					var text = r.ObjectConcept.GetPrimaryTagText();
@@ -96,23 +102,25 @@
 					var text = r.SubjectConcept.GetPrimaryTagText();
 					<a class="button-like btn-sm" asp-action="Details" asp-route-conceptId="@r.SubjectConceptId">@text</a>
 				}
-			</p>
-		</article>
-	}
-</div>
-</section>
+			</div>
+		</div>
+	</section>
+}
 
 @* 関連投稿一覧エリア *@
-<div id="post-list" class="page-section content-list">
-	@* 関連投稿の総件数付き見出し *@
-	<h1>@string.Format(SharedLocalizer["Tag_RelatedPostsTitleFormat"].Value, Model.PostTagsTotalCount)</h1>
-	@if (!Model.PostTags.Any()) {
-		@* 関連投稿が存在しない場合のメッセージ *@
-		<article class="empty-post-list">
-			<p>@SharedLocalizer["Post_NoPostsFound"]</p>
-		</article>
-	} else {
-		@* 関連投稿リストの描画（タイトル・投稿者・日付のみ表示し、本文・画像は非表示） *@
+<section id="post-list" class="panel-list">
+	<div class="panel">
+		@* 関連投稿の総件数付き見出し *@
+		<h2 class="panel-title">@string.Format(SharedLocalizer["Tag_RelatedPostsTitleFormat"].Value, Model.PostTagsTotalCount)</h2>
+		@if (!Model.PostTags.Any()) {
+			@* 関連投稿が存在しない場合のメッセージ *@
+			<div class="panel-body">
+				<p>@SharedLocalizer["Post_NoPostsFound"]</p>
+			</div>
+		}
+	</div>
+	@if (Model.PostTags.Any()) {
+		@* 関連投稿リストの描画（タイトル・投稿者・日付のみ表示） *@
 		@foreach (var pt in Model.PostTags) {
 			<partial name="_PostItem" model="new PostItemViewModel {
 								 Post = pt.Post,
@@ -120,11 +128,12 @@
 								 MaxImages = 1,
 								 ShowFandom = false,
 								 ShowStats = false,
-								 DateOnly = true
+								 DateOnly = true,
+								 HeadingLevel = 3
 							 }" />
 		}
 	}
-</div>
+</section>
 
 @* 投稿用ページネーション *@
 @if (Model.PostTagsTotalCount > 0) {
