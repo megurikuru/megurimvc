@@ -340,6 +340,17 @@ using (var scope = app.Services.CreateScope()) {
         scope.ServiceProvider.GetService<Meguri.Services.IR2StorageService>(),
         app.Environment.ContentRootPath);
 
+    var tagCleanupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("TagCleanup");
+    try {
+        var tagService = scope.ServiceProvider.GetRequiredService<Meguri.Services.ITagService>();
+        var purgedCount = await tagService.PurgeInvalidPlaceholderTagsAsync();
+        if (purgedCount > 0) {
+            tagCleanupLogger.LogInformation("Purged {PurgedCount} invalid placeholder tag(s) on startup.", purgedCount);
+        }
+    } catch (Exception ex) {
+        tagCleanupLogger.LogError(ex, "Failed to purge invalid placeholder tags on startup.");
+    }
+
     if (app.Configuration.GetValue<bool>("Sitemap:GenerateOnStartup")) {
         var sitemapLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SitemapGenerator");
         try {

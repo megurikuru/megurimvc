@@ -1060,5 +1060,76 @@ namespace Meguri.Controllers {
             }
             return RedirectToAction(nameof(Disambiguation), new { id = tagConceptId });
         }
+
+        // POST: /Tag/DeleteConcept
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConcept(long tagConceptId) {
+            var concept = await _context.TagConcepts
+                .Include(tc => tc.Tags)
+                .FirstOrDefaultAsync(tc => tc.Id == tagConceptId);
+
+            if (concept == null) {
+                return NotFound();
+            }
+
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId)) {
+                return Challenge();
+            }
+
+            var isAdmin = User.IsInRole("Admin");
+            if (concept.UserId != currentUserId && !isAdmin) {
+                return Forbid();
+            }
+
+            if (!isAdmin) {
+                var usedByOtherPosts = await _context.PostTags
+                    .AnyAsync(pt => pt.TagConceptId == tagConceptId && pt.Post.UserId != currentUserId);
+                var usedByOtherImages = await _context.ImageTags
+                    .AnyAsync(it => it.TagConceptId == tagConceptId && it.Image.UserId != currentUserId);
+
+                if (usedByOtherPosts || usedByOtherImages) {
+                    TempData["DeleteError"] = _localizer["Tag_DeleteUsedByOthers"].Value;
+                    return RedirectToAction(nameof(Disambiguation), new { id = tagConceptId });
+                }
+            }
+
+            await using var transaction = _context.Database.IsRelational()
+                ? await _context.Database.BeginTransactionAsync()
+                : null;
+
+            var rels = await _context.TagRelationships
+                .Where(r => r.SubjectConceptId == tagConceptId || r.ObjectConceptId == tagConceptId)
+                .ToListAsync();
+            if (rels.Count > 0) {
+                _context.TagRelationships.RemoveRange(rels);
+            }
+
+            var postTags = await _context.PostTags
+                .Where(pt => pt.TagConceptId == tagConceptId)
+                .ToListAsync();
+            if (postTags.Count > 0) {
+                _context.PostTags.RemoveRange(postTags);
+            }
+
+            var imageTags = await _context.ImageTags
+                .Where(it => it.TagConceptId == tagConceptId)
+                .ToListAsync();
+            if (imageTags.Count > 0) {
+                _context.ImageTags.RemoveRange(imageTags);
+            }
+
+            _context.Tags.RemoveRange(concept.Tags);
+            _context.TagConcepts.Remove(concept);
+            await _context.SaveChangesAsync();
+
+            if (transaction != null) {
+                await transaction.CommitAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

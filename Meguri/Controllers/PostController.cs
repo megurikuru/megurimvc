@@ -477,13 +477,13 @@ namespace Meguri.Controllers {
                 IsLocked = post.IsLocked,
                 Tags = orderedPostTags
                     .Select(pt => pt.Tag?.TagText ?? pt.TagConcept.GetPrimaryTagTextOrNull())
-                    .Where(t => !string.IsNullOrEmpty(t))
+                    .Where(t => !string.IsNullOrEmpty(t) && !TagService.IsInvalidPlaceholderTagText(t))
                     .Select(t => t!)
                     .ToList(),
                 TagItems = orderedPostTags
                     .Select(pt => {
                         var text = pt.TagConcept?.GetPrimaryTagTextOrNull() ?? pt.Tag?.TagText;
-                        if (string.IsNullOrEmpty(text)) return null;
+                        if (string.IsNullOrEmpty(text) || TagService.IsInvalidPlaceholderTagText(text)) return null;
                         var hint = !string.IsNullOrWhiteSpace(pt.TagConcept?.Description)
                             ? pt.TagConcept!.Description!.Trim()
                             : (homographConceptIds.Contains(pt.TagConceptId) ? pt.TagConcept?.GetDisambiguationHint(text) : null);
@@ -747,6 +747,40 @@ namespace Meguri.Controllers {
                     });
                     await _context.SaveChangesAsync();
                 }
+            }
+
+            return RedirectToAction(nameof(Details), new { id = post.Id });
+        }
+
+        // POST: /Post/RemoveTag
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveTag(long postId, long tagConceptId) {
+            var post = await _context.Posts
+                .Include(p => p.PostTags)
+                .FirstOrDefaultAsync(p => p.Id == postId);
+
+            if (post == null) {
+                return NotFound();
+            }
+
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId)) {
+                return Challenge();
+            }
+
+            if (post.UserId != currentUserId && !User.IsInRole("Admin")) {
+                return Forbid();
+            }
+
+            var matching = post.PostTags
+                .Where(pt => pt.TagConceptId == tagConceptId)
+                .ToList();
+
+            if (matching.Count > 0) {
+                _context.PostTags.RemoveRange(matching);
+                await _context.SaveChangesAsync();
             }
 
             return RedirectToAction(nameof(Details), new { id = post.Id });

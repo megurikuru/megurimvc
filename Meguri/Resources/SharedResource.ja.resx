@@ -2438,4 +2438,22 @@ meguri - 『好き』がめぐるSNS</value>
   <data name="Js_TagSelectHomographPromptFormat" xml:space="preserve">
     <value>「{0}」には複数のタグがあります。候補から選ぶか、別の意味の新しいタグとして作成してください。</value>
   </data>
+  <data name="Post_RemoveTagConfirm" xml:space="preserve">
+    <value>このタグを投稿から外しますか？</value>
+  </data>
+  <data name="Tag_DeleteSectionTitle" xml:space="preserve">
+    <value>このタグを削除</value>
+  </data>
+  <data name="Tag_DeleteSectionHelp" xml:space="preserve">
+    <value>誤って作成したタグを削除します（作成者本人で他ユーザーの投稿・画像に使われていない場合、または管理者のみ実行可能）。投稿・画像・関連語からの紐づけも解除されます。</value>
+  </data>
+  <data name="Tag_DeleteSubmit" xml:space="preserve">
+    <value>このタグを削除</value>
+  </data>
+  <data name="Tag_DeleteConfirm" xml:space="preserve">
+    <value>このタグを削除しますか？投稿・画像・関連語の紐づけも解除され、元に戻せません。</value>
+  </data>
+  <data name="Tag_DeleteUsedByOthers" xml:space="preserve">
+    <value>他のユーザーの投稿または画像で使用されているため削除できません。</value>
+  </data>
 </root>

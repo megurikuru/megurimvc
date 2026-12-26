@@ -102,6 +102,14 @@
 							</a>
 							<div class="tag-item-meta">
 								<a asp-controller="Tag" asp-action="Disambiguation" asp-route-id="@pt.TagConceptId">@SharedLocalizer["Tag_DisambiguationBtn"]</a>
+								@if (Model.IsAuthor) {
+									<form asp-controller="Post" asp-action="RemoveTag" method="post" data-confirm="@SharedLocalizer["Post_RemoveTagConfirm"]">
+										@Html.AntiForgeryToken()
+										<input type="hidden" name="postId" value="@Model.Post.Id" />
+										<input type="hidden" name="tagConceptId" value="@pt.TagConceptId" />
+										<button type="submit" class="btn-sm" aria-label="@SharedLocalizer["Common_Remove"]" title="@SharedLocalizer["Common_Remove"]"><img src="~/icons/x.svg" class="icon" alt="" /></button>
+									</form>
+								}
 							</div>
 						</div>
 					}

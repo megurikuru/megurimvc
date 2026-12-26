@@ -22,6 +22,7 @@ namespace Meguri.Services {
         Task<List<Tag>> GetOrCreateTagsAsync(IEnumerable<string> tagTexts, string? userId, string? languageCode = null, int? fandomId = null);
         Task<List<TagConcept>> GetOrCreateTagConceptsAsync(IEnumerable<string> tagTexts, string? userId, string? languageCode = null, int? fandomId = null);
         Task<List<TagSearchDto>> SearchTagsAsync(string query, int maxResults = 10, int? fandomId = null);
+        Task<int> PurgeInvalidPlaceholderTagsAsync();
     }
 
     public class TagSearchDto {
@@ -420,6 +421,103 @@ namespace Meguri.Services {
                     ExactMatch = x.ExactMatch
                 })
                 .ToList();
+        }
+
+        public async Task<int> PurgeInvalidPlaceholderTagsAsync() {
+            var invalidTags = await _context.Tags
+                .Where(t => t.NormalizedText == "[object object]")
+                .ToListAsync();
+
+            if (invalidTags.Count == 0) {
+                return 0;
+            }
+
+            var affectedConceptIds = invalidTags
+                .Select(t => t.TagConceptId)
+                .Distinct()
+                .ToList();
+
+            var concepts = await _context.TagConcepts
+                .Include(tc => tc.Tags)
+                .Where(tc => affectedConceptIds.Contains(tc.Id))
+                .ToListAsync();
+
+            await using var transaction = _context.Database.IsRelational()
+                ? await _context.Database.BeginTransactionAsync()
+                : null;
+
+            foreach (var concept in concepts) {
+                var validTags = concept.Tags
+                    .Where(t => !IsInvalidPlaceholderTagText(t.TagText) && t.NormalizedText != "[object object]")
+                    .ToList();
+
+                if (validTags.Count == 0) {
+                    var rels = await _context.TagRelationships
+                        .Where(r => r.SubjectConceptId == concept.Id || r.ObjectConceptId == concept.Id)
+                        .ToListAsync();
+                    if (rels.Count > 0) {
+                        _context.TagRelationships.RemoveRange(rels);
+                    }
+
+                    var postTags = await _context.PostTags
+                        .Where(pt => pt.TagConceptId == concept.Id)
+                        .ToListAsync();
+                    if (postTags.Count > 0) {
+                        _context.PostTags.RemoveRange(postTags);
+                    }
+
+                    var imageTags = await _context.ImageTags
+                        .Where(it => it.TagConceptId == concept.Id)
+                        .ToListAsync();
+                    if (imageTags.Count > 0) {
+                        _context.ImageTags.RemoveRange(imageTags);
+                    }
+
+                    _context.Tags.RemoveRange(concept.Tags);
+                    _context.TagConcepts.Remove(concept);
+                } else {
+                    var fallbackTag = validTags.FirstOrDefault(t => t.IsCanonical) ?? validTags[0];
+                    if (!validTags.Any(t => t.IsCanonical)) {
+                        fallbackTag.IsCanonical = true;
+                    }
+
+                    var invalidTagIds = concept.Tags
+                        .Where(t => IsInvalidPlaceholderTagText(t.TagText) || t.NormalizedText == "[object object]")
+                        .Select(t => t.Id)
+                        .ToHashSet();
+
+                    var affectedPostTags = await _context.PostTags
+                        .Where(pt => invalidTagIds.Contains(pt.TagId))
+                        .ToListAsync();
+
+                    if (affectedPostTags.Count > 0) {
+                        var affectedPostIds = affectedPostTags.Select(pt => pt.PostId).Distinct().ToList();
+                        var postsAlreadyHavingFallback = (await _context.PostTags
+                                .Where(pt => affectedPostIds.Contains(pt.PostId) && pt.TagId == fallbackTag.Id)
+                                .Select(pt => pt.PostId)
+                                .ToListAsync())
+                            .ToHashSet();
+
+                        foreach (var pt in affectedPostTags) {
+                            if (postsAlreadyHavingFallback.Add(pt.PostId)) {
+                                pt.TagId = fallbackTag.Id;
+                            } else {
+                                _context.PostTags.Remove(pt);
+                            }
+                        }
+                    }
+
+                    _context.Tags.RemoveRange(concept.Tags.Where(t => invalidTagIds.Contains(t.Id)));
+                }
+            }
+
+            await _context.SaveChangesAsync();
+
+            if (transaction != null) {
+                await transaction.CommitAsync();
+            }
+
+            return invalidTags.Count;
         }
     }
 }

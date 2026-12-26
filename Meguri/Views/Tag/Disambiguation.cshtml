@@ -152,4 +152,23 @@
 			</form>
 		</div>
 	</section>
+
+	<section class="panel">
+		<h2 class="panel-title">@SharedLocalizer["Tag_DeleteSectionTitle"]</h2>
+		<div class="panel-body stack">
+			<p class="description">@SharedLocalizer["Tag_DeleteSectionHelp"]</p>
+			@if (TempData["DeleteError"] is string deleteError && !string.IsNullOrEmpty(deleteError)) {
+				<div role="alert">
+					<ul><li>@deleteError</li></ul>
+				</div>
+			}
+			<form asp-action="DeleteConcept" method="post" data-confirm="@SharedLocalizer["Tag_DeleteConfirm"]">
+				@Html.AntiForgeryToken()
+				<input type="hidden" name="tagConceptId" value="@Model.TagConceptId" />
+				<div>
+					<button type="submit">@SharedLocalizer["Tag_DeleteSubmit"]</button>
+				</div>
+			</form>
+		</div>
+	</section>
 }

@@ -2180,4 +2180,10 @@ Note: Some older items were excluded because the archive reached the size limit.
   <data name="Js_TagNewDescriptionPlaceholder" xml:space="preserve"><value>Disambiguation note (optional, e.g. Character from Work B)</value></data>
   <data name="Js_TagCreateNewAddBtn" xml:space="preserve"><value>Add as New Tag</value></data>
   <data name="Js_TagSelectHomographPromptFormat" xml:space="preserve"><value>Multiple tags exist for "{0}". Please choose one from the list or create a new tag with a different meaning.</value></data>
+  <data name="Post_RemoveTagConfirm" xml:space="preserve"><value>Remove this tag from the post?</value></data>
+  <data name="Tag_DeleteSectionTitle" xml:space="preserve"><value>Delete This Tag</value></data>
+  <data name="Tag_DeleteSectionHelp" xml:space="preserve"><value>Deletes a tag created by mistake (available to the creator when not used on other users' posts or images, or to administrators). Links from posts, images, and related terms will also be removed.</value></data>
+  <data name="Tag_DeleteSubmit" xml:space="preserve"><value>Delete This Tag</value></data>
+  <data name="Tag_DeleteConfirm" xml:space="preserve"><value>Delete this tag? All links to posts, images, and related terms will be removed and this cannot be undone.</value></data>
+  <data name="Tag_DeleteUsedByOthers" xml:space="preserve"><value>This tag cannot be deleted because it is used on other users' posts or images.</value></data>
 </root>

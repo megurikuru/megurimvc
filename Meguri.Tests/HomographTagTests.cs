@@ -417,6 +417,194 @@ namespace Meguri.Tests {
             Assert.False(await db.Tags.AnyAsync(t => t.NormalizedText == "[object object]"));
         }
 
+        [Fact]
+        public async Task PurgeInvalidPlaceholderTagsAsync_DeletesPlaceholderOnlyConcept_AndReassignsWhenMixedWithValidSynonym() {
+            await using var db = CreateDatabase();
+            var tagService = new TagService(db);
+
+            // 1. Placeholder-only concept (mirrors conceptId=258 "[object Object]" on Post/Details/7)
+            var bogusConcept = new TagConcept { Category = "general", UserId = "owner" };
+            db.TagConcepts.Add(bogusConcept);
+            await db.SaveChangesAsync();
+
+            var bogusTag = new Tag {
+                TagConceptId = bogusConcept.Id,
+                TagText = "[object Object]",
+                NormalizedText = "[object object]",
+                LanguageCode = "ja",
+                IsCanonical = true
+            };
+            db.Tags.Add(bogusTag);
+
+            // 2. Valid concept that also has "[object Object]" mixed in as a non-canonical synonym
+            var validConcept = new TagConcept { Category = "general", UserId = "owner" };
+            db.TagConcepts.Add(validConcept);
+            await db.SaveChangesAsync();
+
+            var validCanonicalTag = new Tag {
+                TagConceptId = validConcept.Id,
+                TagText = "ガブリエル",
+                NormalizedText = "ガブリエル",
+                LanguageCode = "ja",
+                IsCanonical = true
+            };
+            var mixedInvalidSynonym = new Tag {
+                TagConceptId = validConcept.Id,
+                TagText = "[object Object]",
+                NormalizedText = "[object object]",
+                LanguageCode = "ja",
+                IsCanonical = false
+            };
+            db.Tags.AddRange(validCanonicalTag, mixedInvalidSynonym);
+            await db.SaveChangesAsync();
+
+            db.TagRelationships.Add(new TagRelationship {
+                SubjectConceptId = bogusConcept.Id,
+                ObjectConceptId = validConcept.Id,
+                Predicate = "related"
+            });
+
+            var post = new Post {
+                Id = 7,
+                UserId = "owner",
+                FandomId = 1,
+                Subject = "ガブリエル",
+                Body = "本文",
+                IsPublic = true
+            };
+            db.Posts.Add(post);
+            db.PostTags.AddRange(
+                new PostTag { PostId = post.Id, TagConceptId = bogusConcept.Id, TagId = bogusTag.Id, DisplayOrder = 0 },
+                new PostTag { PostId = post.Id, TagConceptId = validConcept.Id, TagId = mixedInvalidSynonym.Id, DisplayOrder = 1 });
+            await db.SaveChangesAsync();
+
+            var purgedCount = await tagService.PurgeInvalidPlaceholderTagsAsync();
+            Assert.Equal(2, purgedCount);
+
+            // Subsequent startup purge is a fast no-op
+            Assert.Equal(0, await tagService.PurgeInvalidPlaceholderTagsAsync());
+
+            // Bogus concept, its tag, PostTag, and relationship are completely gone
+            Assert.False(await db.TagConcepts.AnyAsync(tc => tc.Id == bogusConcept.Id));
+            Assert.False(await db.Tags.AnyAsync(t => t.NormalizedText == "[object object]"));
+            Assert.False(await db.TagRelationships.AnyAsync());
+
+            // Valid concept remains intact and PostTag was safely reassigned to validCanonicalTag
+            Assert.True(await db.TagConcepts.AnyAsync(tc => tc.Id == validConcept.Id));
+            var remainingPostTag = Assert.Single(await db.PostTags.Where(pt => pt.PostId == post.Id).ToListAsync());
+            Assert.Equal(validConcept.Id, remainingPostTag.TagConceptId);
+            Assert.Equal(validCanonicalTag.Id, remainingPostTag.TagId);
+        }
+
+        [Fact]
+        public async Task PostRemoveTag_AllowsAuthorOrAdmin_AndForbidsStranger() {
+            await using var db = CreateDatabase();
+            var tagService = new TagService(db);
+
+            var tags = await tagService.ResolveOrCreateTagsAsync(
+                [
+                    new TagInputItem { Text = "タグA" },
+                    new TagInputItem { Text = "タグB" }
+                ],
+                userId: "owner",
+                languageCode: "ja");
+
+            var post = new Post {
+                Id = 20,
+                UserId = "owner",
+                FandomId = 1,
+                Subject = "テスト",
+                Body = "本文",
+                IsPublic = true
+            };
+            db.Posts.Add(post);
+            db.PostTags.AddRange(
+                new PostTag { PostId = post.Id, TagConceptId = tags[0].TagConceptId, TagId = tags[0].Id, DisplayOrder = 0 },
+                new PostTag { PostId = post.Id, TagConceptId = tags[1].TagConceptId, TagId = tags[1].Id, DisplayOrder = 1 });
+            await db.SaveChangesAsync();
+
+            // Stranger cannot remove tag
+            var strangerController = CreatePostController(db, tagService, "stranger");
+            Assert.IsType<ForbidResult>(await strangerController.RemoveTag(post.Id, tags[0].TagConceptId));
+            Assert.Equal(2, await db.PostTags.CountAsync(pt => pt.PostId == post.Id));
+
+            // Author can remove tag A from post (concept itself remains in dictionary)
+            var ownerController = CreatePostController(db, tagService, "owner");
+            var ownerResult = Assert.IsType<RedirectToActionResult>(
+                await ownerController.RemoveTag(post.Id, tags[0].TagConceptId));
+            Assert.Equal("Details", ownerResult.ActionName);
+            Assert.Equal([tags[1].TagConceptId], await db.PostTags.Where(pt => pt.PostId == post.Id).Select(pt => pt.TagConceptId).ToListAsync());
+            Assert.True(await db.TagConcepts.AnyAsync(tc => tc.Id == tags[0].TagConceptId));
+
+            // Admin can remove tag B even on another user's post
+            var adminController = CreatePostController(db, tagService, "stranger", isAdmin: true);
+            var adminResult = Assert.IsType<RedirectToActionResult>(
+                await adminController.RemoveTag(post.Id, tags[1].TagConceptId));
+            Assert.Equal("Details", adminResult.ActionName);
+            Assert.Empty(await db.PostTags.Where(pt => pt.PostId == post.Id).ToListAsync());
+        }
+
+        [Fact]
+        public async Task TagDeleteConcept_EnforcesPermissionsAndOtherUserUsage_AndAllowsCreatorOrAdminDeletion() {
+            await using var db = CreateDatabase();
+            var tagService = new TagService(db);
+
+            var tags = await tagService.ResolveOrCreateTagsAsync(
+                [
+                    new TagInputItem { Text = "誤作成タグ" },
+                    new TagInputItem { Text = "共有済みタグ" },
+                    new TagInputItem { Text = "関連先タグ" }
+                ],
+                userId: "owner",
+                languageCode: "ja");
+
+            var ownUnusedByOthersConceptId = tags[0].TagConceptId;
+            var usedByOtherConceptId = tags[1].TagConceptId;
+            var relatedConceptId = tags[2].TagConceptId;
+
+            db.TagRelationships.Add(new TagRelationship {
+                SubjectConceptId = ownUnusedByOthersConceptId,
+                ObjectConceptId = relatedConceptId,
+                Predicate = "broader"
+            });
+
+            var ownerPost = new Post { Id = 30, UserId = "owner", FandomId = 1, Subject = "自分", Body = "本文", IsPublic = true };
+            var otherPost = new Post { Id = 31, UserId = "other-user", FandomId = 1, Subject = "他者", Body = "本文", IsPublic = true };
+            db.Posts.AddRange(ownerPost, otherPost);
+            db.PostTags.AddRange(
+                new PostTag { PostId = ownerPost.Id, TagConceptId = ownUnusedByOthersConceptId, TagId = tags[0].Id },
+                new PostTag { PostId = otherPost.Id, TagConceptId = usedByOtherConceptId, TagId = tags[1].Id });
+            await db.SaveChangesAsync();
+
+            // Stranger is forbidden
+            var strangerController = CreateTagController(db, tagService, "stranger");
+            Assert.IsType<ForbidResult>(await strangerController.DeleteConcept(ownUnusedByOthersConceptId));
+
+            // Creator can delete own tag (attached only to creator's own post and a relationship)
+            var ownerController = CreateTagController(db, tagService, "owner");
+            var deleteOwnResult = Assert.IsType<RedirectToActionResult>(
+                await ownerController.DeleteConcept(ownUnusedByOthersConceptId));
+            Assert.Equal("Index", deleteOwnResult.ActionName);
+            Assert.False(await db.TagConcepts.AnyAsync(tc => tc.Id == ownUnusedByOthersConceptId));
+            Assert.False(await db.PostTags.AnyAsync(pt => pt.TagConceptId == ownUnusedByOthersConceptId));
+            Assert.False(await db.TagRelationships.AnyAsync(r => r.SubjectConceptId == ownUnusedByOthersConceptId));
+
+            // Creator CANNOT delete a tag that is used on another user's post
+            var blockedResult = Assert.IsType<RedirectToActionResult>(
+                await ownerController.DeleteConcept(usedByOtherConceptId));
+            Assert.Equal("Disambiguation", blockedResult.ActionName);
+            Assert.Equal("Tag_DeleteUsedByOthers", ownerController.TempData["DeleteError"]);
+            Assert.True(await db.TagConcepts.AnyAsync(tc => tc.Id == usedByOtherConceptId));
+
+            // Admin CAN delete even when used on other users' posts
+            var adminController = CreateTagController(db, tagService, "stranger", isAdmin: true);
+            var adminDeleteResult = Assert.IsType<RedirectToActionResult>(
+                await adminController.DeleteConcept(usedByOtherConceptId));
+            Assert.Equal("Index", adminDeleteResult.ActionName);
+            Assert.False(await db.TagConcepts.AnyAsync(tc => tc.Id == usedByOtherConceptId));
+            Assert.False(await db.PostTags.AnyAsync(pt => pt.TagConceptId == usedByOtherConceptId));
+        }
+
         private static ApplicationDbContext CreateDatabase() {
             var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
@@ -429,26 +617,30 @@ namespace Meguri.Tests {
             return db;
         }
 
-        private static TagController CreateTagController(ApplicationDbContext db, ITagService tagService, string? userId = null) {
-            var httpContext = CreateHttpContext(userId);
+        private static TagController CreateTagController(ApplicationDbContext db, ITagService tagService, string? userId = null, bool isAdmin = false) {
+            var httpContext = CreateHttpContext(userId, isAdmin);
             return new TagController(db, tagService, new StubStringLocalizer<SharedResource>()) {
                 ControllerContext = new ControllerContext(new ActionContext(httpContext, new RouteData(), new Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor())),
                 TempData = new TempDataDictionary(httpContext, new InMemoryTempDataProvider())
             };
         }
 
-        private static PostController CreatePostController(ApplicationDbContext db, ITagService tagService, string? userId = null) {
-            var httpContext = CreateHttpContext(userId);
+        private static PostController CreatePostController(ApplicationDbContext db, ITagService tagService, string? userId = null, bool isAdmin = false) {
+            var httpContext = CreateHttpContext(userId, isAdmin);
             return new PostController(db, tagService, null!, null!, new MarkdownService(), new StubStringLocalizer<SharedResource>()) {
                 ControllerContext = new ControllerContext(new ActionContext(httpContext, new RouteData(), new Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor())),
                 TempData = new TempDataDictionary(httpContext, new InMemoryTempDataProvider())
             };
         }
 
-        private static DefaultHttpContext CreateHttpContext(string? userId) {
+        private static DefaultHttpContext CreateHttpContext(string? userId, bool isAdmin = false) {
             var context = new DefaultHttpContext();
             if (userId != null) {
-                context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, userId)], "test"));
+                var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, userId) };
+                if (isAdmin) {
+                    claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+                }
+                context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "test"));
             }
             return context;
         }
