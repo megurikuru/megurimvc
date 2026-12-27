@@ -1,6 +1,9 @@
 ﻿<!DOCTYPE html>
 @{
-	var themeCookie = Context.Request.Cookies["meguri_theme"] ?? "auto";
+	var rawThemeCookie = Context.Request.Cookies["meguri_theme"];
+	var themeCookie = string.Equals(rawThemeCookie, "light", StringComparison.OrdinalIgnoreCase) ? "light"
+		: string.Equals(rawThemeCookie, "dark", StringComparison.OrdinalIgnoreCase) ? "dark"
+		: "auto";
 	var isHomePage = string.Equals(ViewContext.RouteData.Values["controller"] as string, "Home", StringComparison.OrdinalIgnoreCase)
 		&& string.Equals(ViewContext.RouteData.Values["action"] as string, "Index", StringComparison.OrdinalIgnoreCase);
 }
@@ -12,6 +15,14 @@
 		@await Html.PartialAsync("_NavMain")
 	}
 	<main>
+		@if (TempData["ModerationNotice"] is string moderationNotice && !string.IsNullOrEmpty(moderationNotice)) {
+			<section class="panel">
+				<div class="panel-body inline-actions" role="status">
+					<span>@moderationNotice</span>
+					<button type="button" class="btn-sm" data-dismiss-parent aria-label="@SharedLocalizer["Common_Close"]" title="@SharedLocalizer["Common_Close"]"><img src="~/icons/x.svg" class="icon" alt="" aria-hidden="true" /></button>
+				</div>
+			</section>
+		}
 		@RenderBody()
 	</main>
 	@if (isHomePage) {

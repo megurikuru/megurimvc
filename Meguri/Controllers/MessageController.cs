@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Validation;
 using Meguri.ViewModels.Message;
 using Meguri.Services;
 
@@ -281,8 +282,17 @@ namespace Meguri.Controllers {
             }
 
             var keyword = q.Trim();
-            var users = await _userManager.Users
-                .Where(u => u.Id != currentUserId && !u.IsWithdrawn && u.UserName != null && EF.Functions.ILike(u.UserName, "%" + keyword + "%"))
+            var userQuery = _userManager.Users
+                .Where(u => u.Id != currentUserId && !u.IsWithdrawn && !u.IsSuspended && u.UserName != null);
+
+            if (_context.Database.IsRelational()) {
+                var pattern = SearchQueryHelper.ToContainsPattern(keyword);
+                userQuery = userQuery.Where(u => EF.Functions.ILike(u.UserName!, pattern, SearchQueryHelper.EscapeCharacter));
+            } else {
+                userQuery = userQuery.Where(u => u.UserName!.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+            }
+
+            var users = await userQuery
                 .OrderBy(u => u.UserName)
                 .Take(20)
                 .Select(u => new RecipientUserItemViewModel {
@@ -308,6 +318,8 @@ namespace Meguri.Controllers {
         // POST: /Message/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequestSizeLimit(200L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 200L * 1024 * 1024)]
         public async Task<IActionResult> Create(CreateConversationViewModel model) {
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(currentUserId)) return Challenge();
@@ -320,7 +332,7 @@ namespace Meguri.Controllers {
             List<string> validUserIds = new List<string>();
             if (requestedIds.Count > 0) {
                 var existingIds = await _userManager.Users
-                    .Where(u => requestedIds.Contains(u.Id) && u.Id != currentUserId && !u.IsWithdrawn)
+                    .Where(u => requestedIds.Contains(u.Id) && u.Id != currentUserId && !u.IsWithdrawn && !u.IsSuspended)
                     .Select(u => u.Id)
                     .ToListAsync();
                 var existingSet = existingIds.ToHashSet();
@@ -468,6 +480,8 @@ namespace Meguri.Controllers {
         // POST: /Message/SendMessage
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequestSizeLimit(200L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 200L * 1024 * 1024)]
         public async Task<IActionResult> SendMessage(long conversationId, string? subject, string text, List<IFormFile>? imageFiles, long? parentMessageId = null, bool useMarkdown = false) {
             var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(currentUserId)) return Challenge();

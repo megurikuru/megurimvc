@@ -142,12 +142,15 @@ namespace Meguri.Controllers {
         }
 
         // GET: /Fandom/Join/5
-        // 未ログイン時に「入る」を押してログイン画面経由でリダイレクトされた場合に対応
+        // GETリクエストでの状態変更（CSRF）を防ぐため、界隈詳細画面へ誘導する
         [HttpGet]
         [Authorize]
         [ActionName(nameof(Join))]
-        public Task<IActionResult> JoinGet(int id, string? returnUrl) {
-            return Join(id, returnUrl);
+        public IActionResult JoinGet(int id, string? returnUrl) {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
+                return Redirect(returnUrl);
+            }
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         // POST: /Fandom/Join/5

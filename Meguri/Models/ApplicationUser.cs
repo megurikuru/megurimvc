@@ -22,6 +22,12 @@ namespace Meguri.Models {
         /// 退会フラグ（論理削除）
         public bool IsWithdrawn { get; set; } = false;
 
+        /// 運営によるアカウント凍結フラグ（パスワード失敗ロックアウトと分離）
+        public bool IsSuspended { get; set; } = false;
+
+        /// アカウント凍結日時（UTC）
+        public DateTime? SuspendedAt { get; set; }
+
         /// 現在選択中のアバター（アイコン）画像ID
         public long? ActiveAvatarImageId { get; set; }
         public Image? ActiveAvatarImage { get; set; }

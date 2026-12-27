@@ -21,8 +21,11 @@
 			<img src="/Image/File/@Model.Profile.ActiveAvatarImageId" alt="" class="user-avatar-sm" />
 		}
 		@Model.Profile.UserName
-		@if (Model.IsOwner && !Model.Profile.IsProfilePublic) {
+		@if ((Model.IsOwner || Model.IsViewerAdmin) && !Model.Profile.IsProfilePublic) {
 			<small>@SharedLocalizer["Profile_PrivateBadge"]</small>
+		}
+		@if (Model.Profile.IsSuspended) {
+			<small>@SharedLocalizer["Moderation_SuspendedBadge"]</small>
 		}
 	</h1>
 	@if (hasProfileContent) {
@@ -40,6 +43,30 @@
 						<li class="button-like"><a href="@u" target="_blank" rel="noopener noreferrer nofollow">@u</a></li>
 					}
 				</ul>
+			}
+		</div>
+	}
+	@if (Model.CanSuspendTarget || Model.CanReportProfile) {
+		<div class="panel-body inline-actions">
+			@if (Model.CanReportProfile) {
+				<a asp-controller="Report" asp-action="Create" asp-route-targetType="User" asp-route-targetId="@Model.Profile.Id" asp-route-returnUrl="@Context.Request.Path" class="button-like btn-sm">@SharedLocalizer["Report_ActionLink"]</a>
+			}
+			@if (Model.CanSuspendTarget) {
+				@if (Model.Profile.IsSuspended) {
+					<form asp-controller="Moderation" asp-action="UnsuspendUser" method="post" data-confirm="@SharedLocalizer["Moderation_ConfirmUnsuspend"]">
+						@Html.AntiForgeryToken()
+						<input type="hidden" name="userId" value="@Model.Profile.Id" />
+						<input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+						<button type="submit" class="btn-sm">@SharedLocalizer["Moderation_UnsuspendBtn"]</button>
+					</form>
+				} else {
+					<form asp-controller="Moderation" asp-action="SuspendUser" method="post" data-confirm="@SharedLocalizer["Moderation_ConfirmSuspend"]">
+						@Html.AntiForgeryToken()
+						<input type="hidden" name="userId" value="@Model.Profile.Id" />
+						<input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+						<button type="submit" class="btn-sm">@SharedLocalizer["Moderation_SuspendBtn"]</button>
+					</form>
+				}
 			}
 		</div>
 	}

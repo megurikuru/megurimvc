@@ -1,12 +1,5 @@
 /* ヘッダー装飾・運営者情報・QRコード・バックアップ詳細テーブル等 */
 
-.in-develop {
-	padding-top: var(--space-1);
-	font-size: 0.5rem;
-	text-align: center;
-	color: #0069B7;
-}
-
 .top-link {
 	display: block;
 	width: fit-content;
@@ -86,11 +79,5 @@
 		margin-right: 0;
 		width: 1rem;
 		height: 1rem;
-	}
-}
-
-@media (min-width: 768px) {
-	.in-develop {
-		font-size: 0.8rem;
 	}
 }

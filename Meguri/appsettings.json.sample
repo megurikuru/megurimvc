@@ -16,10 +16,18 @@
     // テストユーザーのパスワードは TestPassword1234! です。
     "SeedTestData": false
   },
-  // サイトマップ（wwwroot/sitemap.xml）自動生成設定
+    // サイトマップ（wwwroot/sitemap.xml）自動生成設定
   "Sitemap": {
     // trueの場合、起動時に公開投稿・公開プロフィールから wwwroot/sitemap.xml を生成します
     "GenerateOnStartup": false
+  },
+  // DataProtection鍵の永続化ディレクトリ（本番環境ではデプロイで消えないディレクトリを指定）
+  "DataProtection": {
+    "KeysDirectory": ""
+  },
+  // モデレーション設定（起動時および登録完了時に Admin ロールを自動付与するユーザー名一覧）
+  "Moderation": {
+    "AdminUserNames": []
   },
   // .NET標準のAddRateLimiterを使用したIPアドレス制限設定
   "IpRateLimiting": {

@@ -1,0 +1,139 @@
+@model Meguri.ViewModels.Moderation.ModerationIndexViewModel
+@{
+	Layout = "/Views/Manage/_Layout.cshtml";
+	ViewData["Title"] = SharedLocalizer["Moderation_PageTitle"];
+	var isOpenOnly = Model.Filter != "all";
+
+	string TargetTypeLabel(ModerationTargetType type) => type switch {
+		ModerationTargetType.Post => SharedLocalizer["Moderation_TargetType_Post"].Value,
+		ModerationTargetType.Comment => SharedLocalizer["Moderation_TargetType_Comment"].Value,
+		ModerationTargetType.User => SharedLocalizer["Moderation_TargetType_User"].Value,
+		_ => type.ToString()
+	};
+
+	string ReasonLabel(ModerationReportReason reason) => reason switch {
+		ModerationReportReason.Spam => SharedLocalizer["Report_Reason_Spam"].Value,
+		ModerationReportReason.ZoningViolation => SharedLocalizer["Report_Reason_ZoningViolation"].Value,
+		ModerationReportReason.IllegalOrRights => SharedLocalizer["Report_Reason_IllegalOrRights"].Value,
+		ModerationReportReason.Harassment => SharedLocalizer["Report_Reason_Harassment"].Value,
+		_ => SharedLocalizer["Report_Reason_Other"].Value
+	};
+
+	string StatusLabel(ModerationReportStatus status) => status switch {
+		ModerationReportStatus.Open => SharedLocalizer["Moderation_Status_Open"].Value,
+		ModerationReportStatus.Resolved => SharedLocalizer["Moderation_Status_Resolved"].Value,
+		ModerationReportStatus.Dismissed => SharedLocalizer["Moderation_Status_Dismissed"].Value,
+		_ => status.ToString()
+	};
+}
+
+<section class="panel">
+	<h2 class="panel-title">@ViewData["Title"]</h2>
+
+	<div class="panel-body notification-toolbar">
+		<div class="notification-filters" role="group" aria-label="@SharedLocalizer["Moderation_FilterLabel"]">
+			<a asp-controller="Moderation"
+				 asp-action="Index"
+				 asp-route-filter="open"
+				 class="button-like btn-sm notification-filter-unread @(isOpenOnly ? "is-active" : "")"
+				 aria-current="@(isOpenOnly ? "page" : null)">
+				<span>@SharedLocalizer["Moderation_Filter_Open"] (@Model.OpenCount)</span>
+				@if (Model.OpenCount > 0) {
+					<span class="notification-dot-inline" aria-hidden="true"></span>
+				}
+			</a>
+			<a asp-controller="Moderation"
+				 asp-action="Index"
+				 asp-route-filter="all"
+				 class="button-like btn-sm @(!isOpenOnly ? "is-active" : "")"
+				 aria-current="@(!isOpenOnly ? "page" : null)">
+				@SharedLocalizer["Common_All"]
+			</a>
+		</div>
+	</div>
+
+	@if (Model.Reports.Count == 0) {
+		<div class="panel-body">
+			<p class="description">@SharedLocalizer["Moderation_EmptyReports"]</p>
+		</div>
+	}
+</section>
+
+@if (Model.Reports.Count > 0) {
+	<div class="panel-list">
+		@foreach (var report in Model.Reports) {
+			var safeTargetUrl = Url.IsLocalUrl(report.TargetUrl) ? report.TargetUrl : "/";
+			<section class="panel">
+				<div class="panel-body stack">
+					<div class="inline-actions">
+						<strong>#@report.Id [@TargetTypeLabel(report.TargetType)]</strong>
+						<span>@StatusLabel(report.Status)</span>
+						<span>— @ReasonLabel(report.Reason)</span>
+						<time class="local-time" datetime="@report.CreatedAt.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")" data-format="datetime">@report.CreatedAt.ToString("yyyy/MM/dd HH:mm") UTC</time>
+					</div>
+
+					<div>
+						<a href="@safeTargetUrl">@(string.IsNullOrWhiteSpace(report.TargetSummary) ? safeTargetUrl : report.TargetSummary)</a>
+					</div>
+
+					@if (!string.IsNullOrWhiteSpace(report.Details)) {
+						<p class="post-plain-body">@report.Details</p>
+					}
+
+					<div class="inline-actions">
+						@if (report.TargetUser != null && !report.TargetUser.IsWithdrawn) {
+							<span>
+								@SharedLocalizer["Moderation_TargetOwnerLabel"]:
+								<a asp-controller="Profile" asp-action="Details" asp-route-id="@report.TargetUser.UserName">@report.TargetUser.UserName</a>
+								@if (report.TargetUser.IsSuspended) {
+									<small>@SharedLocalizer["Moderation_SuspendedBadge"]</small>
+								}
+							</span>
+						}
+						@if (report.ReporterUser != null) {
+							<span>
+								@SharedLocalizer["Moderation_ReporterLabel"]:
+								@report.ReporterUser.UserName
+							</span>
+						}
+					</div>
+
+					<div class="inline-actions">
+						@if (report.Status != ModerationReportStatus.Resolved) {
+							<form asp-controller="Moderation" asp-action="UpdateReportStatus" method="post">
+								@Html.AntiForgeryToken()
+								<input type="hidden" name="id" value="@report.Id" />
+								<input type="hidden" name="status" value="@ModerationReportStatus.Resolved" />
+								<input type="hidden" name="filter" value="@Model.Filter" />
+								<input type="hidden" name="skip" value="@Model.Pagination.Skip" />
+								<button type="submit" class="btn-sm">@SharedLocalizer["Moderation_MarkResolvedBtn"]</button>
+							</form>
+						}
+						@if (report.Status != ModerationReportStatus.Dismissed) {
+							<form asp-controller="Moderation" asp-action="UpdateReportStatus" method="post">
+								@Html.AntiForgeryToken()
+								<input type="hidden" name="id" value="@report.Id" />
+								<input type="hidden" name="status" value="@ModerationReportStatus.Dismissed" />
+								<input type="hidden" name="filter" value="@Model.Filter" />
+								<input type="hidden" name="skip" value="@Model.Pagination.Skip" />
+								<button type="submit" class="btn-sm">@SharedLocalizer["Moderation_MarkDismissedBtn"]</button>
+							</form>
+						}
+						@if (report.Status != ModerationReportStatus.Open) {
+							<form asp-controller="Moderation" asp-action="UpdateReportStatus" method="post">
+								@Html.AntiForgeryToken()
+								<input type="hidden" name="id" value="@report.Id" />
+								<input type="hidden" name="status" value="@ModerationReportStatus.Open" />
+								<input type="hidden" name="filter" value="@Model.Filter" />
+								<input type="hidden" name="skip" value="@Model.Pagination.Skip" />
+								<button type="submit" class="btn-sm">@SharedLocalizer["Moderation_ReopenBtn"]</button>
+							</form>
+						}
+					</div>
+				</div>
+			</section>
+		}
+	</div>
+}
+
+<partial name="_Pagination" model="Model.Pagination" />

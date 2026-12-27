@@ -140,9 +140,16 @@
 	}
 
 	<!-- リアクションボタン -->
+	@{
+		var currentViewerId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+		var canReportPost = User.Identity?.IsAuthenticated == true && currentViewerId != Model.Post.UserId;
+	}
 	<div class="panel-body stack reaction-buttons">
-		<div>
+		<div class="inline-actions">
 			<button type="button" class="btn-sm" data-toggle-panel="reaction-buttons-panel" aria-expanded="false" aria-controls="reaction-buttons-panel">@SharedLocalizer["Reaction_React"]</button>
+			@if (canReportPost) {
+				<a asp-controller="Report" asp-action="Create" asp-route-targetType="Post" asp-route-targetId="@Model.Post.Id" asp-route-returnUrl="@Context.Request.Path" class="button-like btn-sm">@SharedLocalizer["Report_ActionLink"]</a>
+			}
 		</div>
 		<div id="reaction-buttons-panel" hidden>
 			@await Html.PartialAsync("_ReactionButtons", ("Post", Model.Post.Id, Model.Post.Reactions.AsEnumerable()))

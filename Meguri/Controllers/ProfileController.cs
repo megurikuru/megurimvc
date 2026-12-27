@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Services;
 using Meguri.Validation;
 using Meguri.ViewModels.Profile;
 using Meguri.ViewModels.Shared;
@@ -34,6 +35,7 @@ namespace Meguri.Controllers {
             var viewerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var isAuthenticated = User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(viewerId);
             var isOwner = isAuthenticated && viewerId == user.Id;
+            var isAdmin = isAuthenticated && User.IsInRole(ModerationConf.AdminRoleName);
             if (!user.IsProfilePublic && !isAuthenticated) return NotFound();
 
             if (UserNamePolicy.IsValid(user.UserName)) {
@@ -44,8 +46,18 @@ namespace Meguri.Controllers {
                 }
             }
 
+            var isTargetAdmin = false;
+            if (isAdmin && !isOwner) {
+                isTargetAdmin = await (
+                    from ur in _context.UserRoles.AsNoTracking()
+                    join r in _context.Roles.AsNoTracking() on ur.RoleId equals r.Id
+                    where ur.UserId == user.Id && r.NormalizedName == "ADMIN"
+                    select ur.UserId
+                ).AnyAsync();
+            }
+
             var query = _context.Posts.AsNoTracking().Where(p => p.UserId == user.Id);
-            if (!isOwner) {
+            if (!isOwner && !isAdmin) {
                 query = query.Where(p => p.IsPublic);
                 if (!isAuthenticated) {
                     query = query.Where(p => !p.IsSexual && !p.IsViolence);
@@ -81,6 +93,9 @@ namespace Meguri.Controllers {
             var viewModel = new ProfileDetailsViewModel {
                 Profile = user,
                 IsOwner = isOwner,
+                IsViewerAdmin = isAdmin,
+                CanSuspendTarget = isAdmin && !isOwner && !isTargetAdmin,
+                CanReportProfile = isAuthenticated && !isOwner,
                 ExternalUrls = user.ExternalUrls
                     .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Take(5)

@@ -262,27 +262,6 @@
   <data name="Home_RunDeploy_Item3" xml:space="preserve">
     <value>Publish to Microsoft Azure Web Apps</value>
   </data>
-  <data name="About_Title" xml:space="preserve">
-    <value>About</value>
-  </data>
-  <data name="About_Info" xml:space="preserve">
-    <value>Use this area to provide additional information.</value>
-  </data>
-  <data name="Contact_Title" xml:space="preserve">
-    <value>Contact</value>
-  </data>
-  <data name="Contact_Support" xml:space="preserve">
-    <value>Support</value>
-  </data>
-  <data name="Contact_Marketing" xml:space="preserve">
-    <value>Marketing</value>
-  </data>
-  <data name="Controller_About_Message" xml:space="preserve">
-    <value>Your application description page.</value>
-  </data>
-  <data name="Controller_Contact_Message" xml:space="preserve">
-    <value>Your contact page.</value>
-  </data>
   <data name="Account_AccessDenied_Title" xml:space="preserve">
     <value>Access denied</value>
   </data>
@@ -1469,6 +1448,9 @@ meguri - Where Fandom Love Circulates</value>
   <data name="Image_Error_WebpConversionFailed" xml:space="preserve">
     <value>Failed to convert the image to WebP.</value>
   </data>
+  <data name="Image_Error_UploadFailed" xml:space="preserve">
+    <value>Failed to upload the image. Please try again later.</value>
+  </data>
   <data name="Reaction_Like_Label" xml:space="preserve">
     <value>Like</value>
   </data>
@@ -2035,35 +2017,33 @@ If you did not request this, someone may have entered your email address by mist
   <data name="New_Password" xml:space="preserve">
     <value>New password</value>
   </data>
-  <data name="Header_DevelopmentNotice" xml:space="preserve">
-    <value>This service is still under development. Data may be deleted or the service may be suspended without notice.</value>
-  </data>
   <data name="Footer_Privacy" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Footer_Terms" xml:space="preserve"><value>Terms of Service</value></data>
   <data name="Footer_Operator" xml:space="preserve"><value>Operator</value></data>
-  <data name="Contact_PhoneLabel" xml:space="preserve"><value>Phone</value></data>
   <data name="Terms_Title" xml:space="preserve"><value>Terms of Service</value></data>
   <data name="Terms_Intro" xml:space="preserve"><value>These Terms of Service (the "Terms") define the conditions for using this service (meguri).</value></data>
   <data name="Terms_Applicability_Title" xml:space="preserve"><value>Applicability</value></data>
   <data name="Terms_Applicability_Body" xml:space="preserve"><value>These Terms apply to all relationships between users and the operator concerning use of this service.</value></data>
   <data name="Terms_Prohibited_Title" xml:space="preserve"><value>Prohibited Conduct</value></data>
-  <data name="Terms_Prohibited_Body" xml:space="preserve"><value>Users must not engage in conduct that violates laws or public order and morals, infringes the rights of other users or third parties, or interferes with the operation of this service.</value></data>
-  <data name="Terms_ServiceChanges_Title" xml:space="preserve"><value>Changes or Suspension of the Service</value></data>
-  <data name="Terms_ServiceChanges_Body" xml:space="preserve"><value>This service is currently under development. The operator may change, suspend, or terminate its content or availability without prior notice. Data may also be deleted without prior notice for development or operational reasons.</value></data>
+  <data name="Terms_Prohibited_Body" xml:space="preserve"><value>Users must not engage in conduct that violates laws or public order and morals, infringes copyrights, privacy, or other rights of other users or third parties, constitutes harassment, defamation, or spam, or involves unauthorized access or interference with the operation of this service.</value></data>
+  <data name="Terms_Zoning_Title" xml:space="preserve"><value>Content Zoning and Moderation</value></data>
+  <data name="Terms_Zoning_Body" xml:space="preserve"><value>Users must apply the appropriate content zoning flags when posting sexual content (R-18) or graphic violence/gore (R-18G). If violations of these Terms or missing content zoning are identified, the operator may, without prior notice, change visibility or zoning settings, remove posts or comments, or suspend accounts.</value></data>
+  <data name="Terms_ServiceChanges_Title" xml:space="preserve"><value>Changes, Interruption, or Termination of the Service</value></data>
+  <data name="Terms_ServiceChanges_Body" xml:space="preserve"><value>The operator may temporarily suspend or restrict all or part of this service for system maintenance, emergency security or incident response, force majeure, or other unavoidable reasons. The operator may also modify or discontinue this service with reasonable advance notice.</value></data>
   <data name="Terms_Disclaimer_Title" xml:space="preserve"><value>Disclaimer</value></data>
-  <data name="Terms_Disclaimer_Body" xml:space="preserve"><value>The operator assumes no liability for any damages incurred by users through use of this service.</value></data>
+  <data name="Terms_Disclaimer_Body" xml:space="preserve"><value>The operator makes no warranty that this service is free of factual or legal defects and assumes no liability for damages arising from use of this service except in cases of willful misconduct or gross negligence by the operator.</value></data>
   <data name="Terms_Changes_Title" xml:space="preserve"><value>Changes to the Terms</value></data>
-  <data name="Terms_Changes_Body" xml:space="preserve"><value>The operator may change these Terms without notifying users when deemed necessary.</value></data>
+  <data name="Terms_Changes_Body" xml:space="preserve"><value>The operator may amend these Terms when deemed necessary by providing notice on this service or by other appropriate means.</value></data>
   <data name="Privacy_Title" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Privacy_Intro" xml:space="preserve"><value>This service (meguri) establishes the following Privacy Policy regarding the handling of personal information.</value></data>
   <data name="Privacy_Collected_Title" xml:space="preserve"><value>Information Collected</value></data>
-  <data name="Privacy_Collected_Body" xml:space="preserve"><value>When registering or contacting us, this service may request information such as a username, email address, and date of birth.</value></data>
+  <data name="Privacy_Collected_Body" xml:space="preserve"><value>When registering, authenticating, submitting reports, or contacting us, this service collects information such as your username, email address, date of birth, submitted posts/messages, and technical access data including IP addresses.</value></data>
   <data name="Privacy_Purpose_Title" xml:space="preserve"><value>Purpose of Use</value></data>
-  <data name="Privacy_Purpose_Body" xml:space="preserve"><value>Collected information is used to provide, maintain, and improve this service, verify identity, prevent unauthorized use, and respond to inquiries.</value></data>
+  <data name="Privacy_Purpose_Body" xml:space="preserve"><value>Collected information is used to provide, maintain, and improve this service, enforce age-based content zoning, verify identity, address Terms violations and unauthorized access, and respond to inquiries.</value></data>
   <data name="Privacy_Disclosure_Title" xml:space="preserve"><value>Disclosure to Third Parties</value></data>
   <data name="Privacy_Disclosure_Body" xml:space="preserve"><value>Personal information will not be provided to third parties without the individual's consent, except as required by law.</value></data>
-  <data name="Privacy_Cookies_Title" xml:space="preserve"><value>Use of Cookies</value></data>
-  <data name="Privacy_Cookies_Body" xml:space="preserve"><value>This service uses cookies to maintain login status and save language settings.</value></data>
+  <data name="Privacy_Cookies_Title" xml:space="preserve"><value>Use of Cookies and External Services</value></data>
+  <data name="Privacy_Cookies_Body" xml:space="preserve"><value>This service uses cookies to maintain login sessions, protect against CSRF, and save language and theme preferences. It also uses Google Tag Manager to understand usage trends and Cloudflare Turnstile to prevent automated abuse, which may transmit technical browser data to their respective providers.</value></data>
   <data name="Privacy_Contact_Title" xml:space="preserve"><value>Contact</value></data>
   <data name="Privacy_Contact_Body" xml:space="preserve"><value>For inquiries about this policy, please use the contact information listed in the Operator information.</value></data>
   <data name="Operator_Title" xml:space="preserve"><value>Operator</value></data>
@@ -2186,4 +2166,45 @@ Note: Some older items were excluded because the archive reached the size limit.
   <data name="Tag_DeleteSubmit" xml:space="preserve"><value>Delete This Tag</value></data>
   <data name="Tag_DeleteConfirm" xml:space="preserve"><value>Delete this tag? All links to posts, images, and related terms will be removed and this cannot be undone.</value></data>
   <data name="Tag_DeleteUsedByOthers" xml:space="preserve"><value>This tag cannot be deleted because it is used on other users' posts or images.</value></data>
+  <data name="Manage_Nav_Moderation" xml:space="preserve"><value>Moderation</value></data>
+  <data name="Report_ActionLink" xml:space="preserve"><value>Report</value></data>
+  <data name="Report_PageTitle" xml:space="preserve"><value>Report Content or User</value></data>
+  <data name="Report_Description" xml:space="preserve"><value>Report content or accounts that violate the Terms of Service or lack required content zoning.</value></data>
+  <data name="Report_TargetLabel" xml:space="preserve"><value>Target</value></data>
+  <data name="Report_ReasonLabel" xml:space="preserve"><value>Reason</value></data>
+  <data name="Report_Reason_Spam" xml:space="preserve"><value>Spam or solicitation</value></data>
+  <data name="Report_Reason_ZoningViolation" xml:space="preserve"><value>Missing R-18 / R-18G content zoning</value></data>
+  <data name="Report_Reason_IllegalOrRights" xml:space="preserve"><value>Illegal content or rights infringement</value></data>
+  <data name="Report_Reason_Harassment" xml:space="preserve"><value>Harassment or abuse</value></data>
+  <data name="Report_Reason_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Report_DetailsLabel" xml:space="preserve"><value>Additional details (optional, up to 500 characters)</value></data>
+  <data name="Report_DetailsPlaceholder" xml:space="preserve"><value>Describe the issue if additional context is helpful.</value></data>
+  <data name="Report_SubmitBtn" xml:space="preserve"><value>Submit Report</value></data>
+  <data name="Report_Submitted" xml:space="preserve"><value>Your report has been submitted. Thank you.</value></data>
+  <data name="Report_AlreadySubmitted" xml:space="preserve"><value>You already have an open report for this item.</value></data>
+  <data name="Report_CannotReportSelf" xml:space="preserve"><value>You cannot report your own content or account.</value></data>
+  <data name="Moderation_PageTitle" xml:space="preserve"><value>Moderation Reports</value></data>
+  <data name="Moderation_FilterLabel" xml:space="preserve"><value>Filter reports by status</value></data>
+  <data name="Moderation_Filter_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Moderation_EmptyReports" xml:space="preserve"><value>There are no matching reports.</value></data>
+  <data name="Moderation_TargetType_Post" xml:space="preserve"><value>Post</value></data>
+  <data name="Moderation_TargetType_Comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="Moderation_TargetType_User" xml:space="preserve"><value>User</value></data>
+  <data name="Moderation_Status_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Moderation_Status_Resolved" xml:space="preserve"><value>Resolved</value></data>
+  <data name="Moderation_Status_Dismissed" xml:space="preserve"><value>Dismissed</value></data>
+  <data name="Moderation_TargetOwnerLabel" xml:space="preserve"><value>Target user</value></data>
+  <data name="Moderation_ReporterLabel" xml:space="preserve"><value>Reported by</value></data>
+  <data name="Moderation_MarkResolvedBtn" xml:space="preserve"><value>Mark Resolved</value></data>
+  <data name="Moderation_MarkDismissedBtn" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Moderation_ReopenBtn" xml:space="preserve"><value>Reopen</value></data>
+  <data name="Moderation_ReportStatusUpdated" xml:space="preserve"><value>Updated the report status.</value></data>
+  <data name="Moderation_SuspendedBadge" xml:space="preserve"><value>Suspended</value></data>
+  <data name="Moderation_SuspendBtn" xml:space="preserve"><value>Suspend Account</value></data>
+  <data name="Moderation_UnsuspendBtn" xml:space="preserve"><value>Unsuspend Account</value></data>
+  <data name="Moderation_ConfirmSuspend" xml:space="preserve"><value>Suspend this account and revoke its active sessions?</value></data>
+  <data name="Moderation_ConfirmUnsuspend" xml:space="preserve"><value>Unsuspend this account?</value></data>
+  <data name="Moderation_UserSuspended" xml:space="preserve"><value>The user account has been suspended.</value></data>
+  <data name="Moderation_UserUnsuspended" xml:space="preserve"><value>The user account has been unsuspended.</value></data>
+  <data name="Moderation_CannotSuspendAdmin" xml:space="preserve"><value>You cannot suspend yourself or an administrator account.</value></data>
 </root>

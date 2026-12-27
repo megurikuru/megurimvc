@@ -9,9 +9,9 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
-using Microsoft.Data.SqlClient;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Validation;
 using Meguri.ViewModels.Home;
 using Meguri.ViewModels.Shared;
 
@@ -50,28 +50,42 @@ namespace Meguri.Controllers {
             // 1. ベースとなるクエリ（検索キーワードがある場合のみ関連テーブルをJOIN）
             IQueryable<Post> postQuery;
             if (!string.IsNullOrWhiteSpace(search)) {
-                var sql = @"
-                SELECT DISTINCT p.*
-                FROM ""Posts"" p
-                LEFT JOIN ""PostTags"" pt ON p.""Id"" = pt.""PostId""
-                LEFT JOIN ""TagConcepts"" tc ON pt.""TagConceptId"" = tc.""Id""
-                LEFT JOIN ""Tags"" t ON tc.""Id"" = t.""TagConceptId""
-                LEFT JOIN ""PostImages"" pi ON p.""Id"" = pi.""PostId""
-                LEFT JOIN ""Images"" i ON pi.""ImageId"" = i.""Id""
-                LEFT JOIN ""ImageTags"" it ON i.""Id"" = it.""ImageId""
-                LEFT JOIN ""TagConcepts"" itc ON it.""TagConceptId"" = itc.""Id""
-                LEFT JOIN ""Tags"" itg ON itc.""Id"" = itg.""TagConceptId""
-                WHERE (
-                    p.""Subject"" LIKE @search OR
-                    p.""Body"" LIKE @search OR
-                    t.""TagText"" LIKE @search OR
-                    i.""Name"" LIKE @search OR
-                    i.""Alt"" LIKE @search OR
-                    i.""Figcaption"" LIKE @search OR
-                    itg.""TagText"" LIKE @search
-                )";
+                var trimmedSearch = search.Trim();
+                if (_context.Database.IsRelational()) {
+                    var sql = @"
+                    SELECT DISTINCT p.*
+                    FROM ""Posts"" p
+                    LEFT JOIN ""PostTags"" pt ON p.""Id"" = pt.""PostId""
+                    LEFT JOIN ""TagConcepts"" tc ON pt.""TagConceptId"" = tc.""Id""
+                    LEFT JOIN ""Tags"" t ON tc.""Id"" = t.""TagConceptId""
+                    LEFT JOIN ""PostImages"" pi ON p.""Id"" = pi.""PostId""
+                    LEFT JOIN ""Images"" i ON pi.""ImageId"" = i.""Id""
+                    LEFT JOIN ""ImageTags"" it ON i.""Id"" = it.""ImageId""
+                    LEFT JOIN ""TagConcepts"" itc ON it.""TagConceptId"" = itc.""Id""
+                    LEFT JOIN ""Tags"" itg ON itc.""Id"" = itg.""TagConceptId""
+                    WHERE (
+                        p.""Subject"" LIKE @search ESCAPE '\' OR
+                        p.""Body"" LIKE @search ESCAPE '\' OR
+                        t.""TagText"" LIKE @search ESCAPE '\' OR
+                        i.""Name"" LIKE @search ESCAPE '\' OR
+                        i.""Alt"" LIKE @search ESCAPE '\' OR
+                        i.""Figcaption"" LIKE @search ESCAPE '\' OR
+                        itg.""TagText"" LIKE @search ESCAPE '\'
+                    )";
 
-                postQuery = _context.Posts.FromSqlRaw(sql, new Npgsql.NpgsqlParameter("@search", $"%{search}%"));
+                    var escapedPattern = SearchQueryHelper.ToContainsPattern(trimmedSearch);
+                    postQuery = _context.Posts.FromSqlRaw(sql, new Npgsql.NpgsqlParameter("@search", escapedPattern));
+                } else {
+                    postQuery = _context.Posts.Where(p =>
+                        p.Subject.Contains(trimmedSearch) ||
+                        p.Body.Contains(trimmedSearch) ||
+                        p.PostTags.Any(pt => pt.TagConcept != null && pt.TagConcept.Tags.Any(t => t.TagText.Contains(trimmedSearch))) ||
+                        p.PostImages.Any(pi => pi.Image != null && (
+                            pi.Image.Name.Contains(trimmedSearch) ||
+                            pi.Image.Alt.Contains(trimmedSearch) ||
+                            pi.Image.Figcaption.Contains(trimmedSearch) ||
+                            pi.Image.ImageTags.Any(it => it.TagConcept != null && it.TagConcept.Tags.Any(t => t.TagText.Contains(trimmedSearch))))));
+                }
             } else {
                 postQuery = _context.Posts;
             }
@@ -125,9 +139,18 @@ namespace Meguri.Controllers {
             var users = new List<ApplicationUser>();
             if (!string.IsNullOrWhiteSpace(search)) {
                 var keyword = search.Trim();
-                users = await _context.Users
+                var baseUsersQuery = _context.Users
                     .AsNoTracking()
-                    .Where(u => (isAuthenticated || u.IsProfilePublic) && !u.IsWithdrawn && u.UserName != null && EF.Functions.ILike(u.UserName, "%" + keyword + "%"))
+                    .Where(u => (isAuthenticated || u.IsProfilePublic) && !u.IsWithdrawn && u.UserName != null);
+
+                if (_context.Database.IsRelational()) {
+                    var pattern = SearchQueryHelper.ToContainsPattern(keyword);
+                    baseUsersQuery = baseUsersQuery.Where(u => EF.Functions.ILike(u.UserName!, pattern, SearchQueryHelper.EscapeCharacter));
+                } else {
+                    baseUsersQuery = baseUsersQuery.Where(u => u.UserName!.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+                }
+
+                users = await baseUsersQuery
                     .OrderBy(u => u.UserName)
                     .Take(20)
                     .ToListAsync();
@@ -155,30 +178,28 @@ namespace Meguri.Controllers {
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult SetLanguage(string culture, string returnUrl) {
-            // クッキーに言語設定を保存（有効期限: 1年）
-            Response.Cookies.Append(
-                CookieRequestCultureProvider.DefaultCookieName,
-                CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(culture)),
-                new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, SameSite = SameSiteMode.Lax }
-            );
+            if (string.Equals(culture, "ja", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(culture, "en", StringComparison.OrdinalIgnoreCase)) {
+                var normalizedCulture = culture.ToLowerInvariant();
+                // クッキーに言語設定を保存（有効期限: 1年）
+                Response.Cookies.Append(
+                    CookieRequestCultureProvider.DefaultCookieName,
+                    CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(normalizedCulture)),
+                    new CookieOptions {
+                        Expires = DateTimeOffset.UtcNow.AddYears(1),
+                        IsEssential = true,
+                        HttpOnly = true,
+                        Secure = Request.IsHttps,
+                        SameSite = SameSiteMode.Lax
+                    }
+                );
+            }
 
             // ローカルURLであれば元のページへリダイレクト、それ以外はトップページへ
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
                 return Redirect(returnUrl);
             }
             return RedirectToAction(nameof(Index));
-        }
-
-        // アバウト（サイト概要）画面の表示
-        public IActionResult About() {
-            ViewData["Message"] = _sharedLocalizer["Controller_About_Message"];
-            return View();
-        }
-
-        // お問い合わせ画面の表示
-        public IActionResult Contact() {
-            ViewData["Message"] = _sharedLocalizer["Controller_Contact_Message"];
-            return View();
         }
 
         // プライバシーポリシー画面の表示

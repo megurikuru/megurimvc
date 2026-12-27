@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Validation;
 using Meguri.ViewModels.Tag;
 using Meguri.ViewModels.Shared;
 using Meguri.Services;
@@ -152,16 +153,16 @@ namespace Meguri.Controllers {
             if (_context.Database.IsRelational()) {
                 if (!string.IsNullOrWhiteSpace(q)) {
                     var trimmed = q.Trim();
-                    var keywordPattern = $"%{trimmed}%";
-                    var lowerPattern = $"%{trimmed.ToLowerInvariant()}%";
+                    var keywordPattern = SearchQueryHelper.ToContainsPattern(trimmed);
+                    var lowerPattern = SearchQueryHelper.ToContainsPattern(trimmed.ToLowerInvariant());
                     totalCount = await _context.Database
                         .SqlQuery<int>($@"
                             SELECT COUNT(DISTINCT tc.""Id"") AS ""Value""
                             FROM ""TagConcepts"" tc
                             INNER JOIN ""Tags"" t ON tc.""Id"" = t.""TagConceptId""
-                            WHERE t.""TagText"" LIKE {keywordPattern}
-                               OR t.""NormalizedText"" LIKE {lowerPattern}
-                               OR LOWER(COALESCE(tc.""Description"", '')) LIKE {lowerPattern}")
+                            WHERE t.""TagText"" LIKE {keywordPattern} ESCAPE '\'
+                               OR t.""NormalizedText"" LIKE {lowerPattern} ESCAPE '\'
+                               OR LOWER(COALESCE(tc.""Description"", '')) LIKE {lowerPattern} ESCAPE '\'")
                         .SingleAsync();
                 } else {
                     totalCount = await _context.TagConcepts.CountAsync();
@@ -174,8 +175,8 @@ namespace Meguri.Controllers {
 
                 if (!string.IsNullOrWhiteSpace(q)) {
                     var trimmed = q.Trim();
-                    var keywordPattern = $"%{trimmed}%";
-                    var lowerPattern = $"%{trimmed.ToLowerInvariant()}%";
+                    var keywordPattern = SearchQueryHelper.ToContainsPattern(trimmed);
+                    var lowerPattern = SearchQueryHelper.ToContainsPattern(trimmed.ToLowerInvariant());
                     orderedConceptIds = await _context.Database
                         .SqlQuery<long>($@"
                             SELECT tc.""Id"" AS ""Value""
@@ -183,9 +184,9 @@ namespace Meguri.Controllers {
                             INNER JOIN ""Tags"" t ON tc.""Id"" = t.""TagConceptId""
                             LEFT JOIN ""PostTags"" pt ON tc.""Id"" = pt.""TagConceptId""
                             LEFT JOIN ""ImageTags"" it ON tc.""Id"" = it.""TagConceptId""
-                            WHERE t.""TagText"" LIKE {keywordPattern}
-                               OR t.""NormalizedText"" LIKE {lowerPattern}
-                               OR LOWER(COALESCE(tc.""Description"", '')) LIKE {lowerPattern}
+                            WHERE t.""TagText"" LIKE {keywordPattern} ESCAPE '\'
+                               OR t.""NormalizedText"" LIKE {lowerPattern} ESCAPE '\'
+                               OR LOWER(COALESCE(tc.""Description"", '')) LIKE {lowerPattern} ESCAPE '\'
                             GROUP BY tc.""Id""
                             ORDER BY COUNT(DISTINCT pt.""PostId"") DESC, COUNT(DISTINCT it.""Id"") DESC, tc.""Id"" ASC
                             LIMIT {pageSize} OFFSET {resolvedRelSkip}")

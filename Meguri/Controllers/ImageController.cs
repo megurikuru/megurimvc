@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Meguri.Data;
 using Meguri.Models;
 using Meguri.Services;
@@ -25,18 +27,21 @@ namespace Meguri.Controllers {
         private readonly IImageProcessingService _imageProcessingService;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly ILogger<ImageController> _logger;
 
         public ImageController(
             ApplicationDbContext context,
             IR2StorageService r2StorageService,
             IImageProcessingService imageProcessingService,
             UserManager<ApplicationUser> userManager,
-            IStringLocalizer<SharedResource> localizer) {
+            IStringLocalizer<SharedResource> localizer,
+            ILogger<ImageController>? logger = null) {
             _context = context;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _userManager = userManager;
             _localizer = localizer;
+            _logger = logger ?? NullLogger<ImageController>.Instance;
         }
 
         private async Task<(bool CanView, bool Cacheable)> CheckAccessAsync(Image image) {
@@ -69,7 +74,7 @@ namespace Meguri.Controllers {
 
             var commentPosts = await _context.CommentImages
                 .AsNoTracking()
-                .Where(ci => ci.ImageId == image.Id && ci.Comment.Post != null)
+                .Where(ci => ci.ImageId == image.Id && !ci.Comment.IsDeleted && ci.Comment.Post != null)
                 .Select(ci => new { ci.Comment.Post!.IsPublic, ci.Comment.Post.IsSexual, ci.Comment.Post.IsViolence })
                 .ToListAsync();
             if (commentPosts.Any(p => PostFlagsVisible(p.IsPublic, p.IsSexual, p.IsViolence))) {
@@ -80,13 +85,14 @@ namespace Meguri.Controllers {
                 var inMessage = await _context.MessageImages
                     .AsNoTracking()
                     .AnyAsync(mi => mi.ImageId == image.Id &&
+                        !mi.Message.IsDeleted &&
                         mi.Message.Conversation.Members.Any(m => m.UserId == userId));
                 if (inMessage) return (true, false);
             }
 
             var isProfileImage = await _context.Users
                 .AsNoTracking()
-                .AnyAsync(u => u.ActiveAvatarImageId == image.Id || u.HeaderImageId == image.Id);
+                .AnyAsync(u => !u.IsWithdrawn && (u.ActiveAvatarImageId == image.Id || u.HeaderImageId == image.Id));
             if (isProfileImage) return (true, true);
 
             // 画像所有者が自身の投稿・コメント・メッセージ・プロフィール自己紹介文（Markdown）に
@@ -240,8 +246,11 @@ namespace Meguri.Controllers {
             ProcessedImageResult processed;
             try {
                 processed = await _imageProcessingService.ProcessAndOptimizeImageAsync(file);
-            } catch (Exception ex) {
+            } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
                 return BadRequest(new { error = ex.Message });
+            } catch (Exception ex) {
+                _logger.LogError(ex, "Unexpected error processing uploaded image for user {UserId}.", userId);
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = _localizer["Image_Error_UploadFailed"].Value });
             }
 
             var storageKey = $"{userId}/{Guid.NewGuid():N}.webp";
@@ -281,7 +290,8 @@ namespace Meguri.Controllers {
                     createdAt = image.CreatedAt
                 });
             } catch (Exception ex) {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = ex.Message });
+                _logger.LogError(ex, "Failed to upload image to storage for user {UserId}.", userId);
+                return StatusCode(StatusCodes.Status500InternalServerError, new { error = _localizer["Image_Error_UploadFailed"].Value });
             }
         }
 

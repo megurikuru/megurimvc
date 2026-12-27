@@ -137,13 +137,14 @@ Trace image upload, processing, and R2 storage through `ImageController` and the
 
 ## 7. Validation and Submitting Changes
 
-Build the changed project and perform local checks appropriate to the change:
+Build the solution, run the automated test suite (`Meguri.Tests`), and perform local checks appropriate to the change:
 
 ```powershell
 dotnet build Meguri.sln
+dotnet test Meguri.sln
 ```
 
-There does not currently appear to be a dedicated test project in the solution, so do not treat a successful build as sufficient verification: exercise the affected pages locally. If a test project is added, run its tests as well.
+Do not treat passing automated tests alone as sufficient verification for UI or workflow changes: exercise the affected pages and permission boundaries locally as well, and add unit tests to `Meguri.Tests` when introducing or modifying behavior.
 
 Minimum checks:
 
@@ -162,11 +163,11 @@ In the pull request, describe the purpose, changes, whether a database migration
 
 The application runs on Kestrel. The expected setup may include a reverse proxy such as Apache2 or Nginx, PostgreSQL, Cloudflare R2 for images, SMTP for email, and Turnstile if enabled. For the specific host setup, consult the [C104 environment setup document](c104-meguri-setup.pdf) and the runbook for the target environment.
 
-Manage production connection strings and R2, SMTP, and Turnstile secrets using the host's secure configuration mechanism. Set `ForwardedHeaders:KnownProxies` to only the proxies that are actually trusted. Do not trust untrusted forwarded headers or trust every proxy just to relax restrictions.
+Manage production connection strings and R2, SMTP, and Turnstile secrets using the host's secure configuration mechanism. Set `ForwardedHeaders:KnownProxies` to only the proxies that are actually trusted. Do not trust untrusted forwarded headers or trust every proxy just to relax restrictions. Configure `DataProtection:KeysDirectory` to a persistent directory restricted to the service account so authentication cookies and antiforgery tokens survive restarts and deployments, and configure `Moderation:AdminUserNames` to provision `Admin` role accounts.
 
 ### Deployment and Database Changes
 
-[`Meguri/publish.sh`](../publish.sh) is an **environment-specific example** that stops a systemd service, runs `dotnet publish`, deletes and copies the existing deployment directory, and starts the service again. It contains fixed service names and absolute paths and deletes the deployment directory; do not run it in production as-is. Before using it, have the responsible staff verify the target environment, paths, service name, permissions, backups, and recovery procedure, and align it with the approved release process.
+[`Meguri/publish.sh`](../publish.sh) is an **environment-specific example** that builds with `dotnet publish` before stopping the systemd service, backs up the previous directory as `.prev`, deploys the new build, restarts the service, and verifies `/healthz`. Because it contains fixed service names and paths, have the responsible staff verify the target environment, paths, service name, permissions, backups, and recovery procedure before aligning it with the approved release process.
 
 The sitemap and robots.txt are served as static files. Rather than generating the sitemap per request, when `Sitemap:GenerateOnStartup` in `appsettings.json` is set to `true` (default `false`), `Meguri/Services/SitemapGenerator.cs` runs during application startup (right after `DbInitializer.InitializeAsync`), queries public unrestricted posts and valid public profiles from the database, and atomically replaces `wwwroot/sitemap.xml` via a temporary file in the same directory. The base URL comes from `Site:BaseUrl` and defaults to `https://meguri.fans` when omitted. If the domain changes, update both `Site:BaseUrl` and the Sitemap URL in `Meguri/wwwroot/robots.txt`. If generation fails or would exceed the 50,000 URL limit, the error is logged without blocking application startup.
 
@@ -174,7 +175,7 @@ Database schema changes are an operational task separate from copying applicatio
 
 ### Health Checks and Initial Incident Response
 
-1. Check the deployed version, service status, listening port, and response from the reverse proxy.
+1. Check the deployed version, service status, listening port, `/healthz` endpoint (database connectivity check), and response from the reverse proxy.
 2. If the service fails to start, investigate missing or malformed settings, database connectivity, file permissions, and port conflicts.
 3. The systemd service name used in the `publish.sh` example is `kestrel-meguri-fans.service`. Confirm that the deployed environment uses the same name before checking status or recent logs:
 

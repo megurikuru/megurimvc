@@ -59,6 +59,81 @@ namespace Meguri.Tests {
             Assert.Empty(await db.Reactions.ToListAsync());
         }
 
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public async Task Toggle_ForbidsUnderageOrOptedOutViewerOnRestrictedPostAndComment(bool isSexual, bool isViolence) {
+            await using var db = CreateDatabase();
+            var adultOptOut = User("adultOptOut");
+            adultOptOut.ShowSexual = false;
+            adultOptOut.ShowViolence = false;
+            var minor = new ApplicationUser {
+                Id = "minor",
+                UserName = "minor",
+                DateOfBirth = DateOnly.FromDateTime(DateTime.UtcNow),
+                ShowSexual = true,
+                ShowViolence = true
+            };
+            db.Users.AddRange(User("owner"), adultOptOut, minor);
+            db.Posts.Add(new Post {
+                Id = 10,
+                UserId = "owner",
+                FandomId = 1,
+                Subject = "restricted",
+                Body = "body",
+                IsPublic = true,
+                IsSexual = isSexual,
+                IsViolence = isViolence
+            });
+            db.Comments.Add(new Comment {
+                Id = 20,
+                DocId = 10,
+                UserId = "owner",
+                Number = 1,
+                Text = "comment"
+            });
+            await db.SaveChangesAsync();
+
+            Assert.IsType<ForbidResult>(await Controller(db, "adultOptOut").Toggle("Post", 10, (int)ReactionType.Like));
+            Assert.IsType<ForbidResult>(await Controller(db, "minor").Toggle("Post", 10, (int)ReactionType.Like));
+            Assert.IsType<ForbidResult>(await Controller(db, "minor").Toggle("Comment", 20, (int)ReactionType.Like));
+            Assert.Empty(await db.Reactions.ToListAsync());
+        }
+
+        [Fact]
+        public async Task Toggle_ReturnsNotFoundForDeletedCommentAndForbidsNonMemberMessage() {
+            await using var db = CreateDatabase();
+            db.Users.AddRange(User("viewer"), User("owner"));
+            db.Posts.Add(new Post {
+                Id = 1,
+                UserId = "owner",
+                FandomId = 1,
+                Subject = "post",
+                Body = "body",
+                IsPublic = true
+            });
+            db.Comments.Add(new Comment {
+                Id = 5,
+                DocId = 1,
+                UserId = "owner",
+                Number = 1,
+                Text = string.Empty,
+                IsDeleted = true
+            });
+            var conv = new Conversation { Id = 50, Title = "Private" };
+            conv.Members.Add(new ConversationMember { ConversationId = 50, UserId = "owner" });
+            db.Conversations.Add(conv);
+            db.Messages.AddRange(
+                new Message { Id = 60, ConversationId = 50, SenderId = "owner", Body = "secret" },
+                new Message { Id = 61, ConversationId = 50, SenderId = "owner", Body = string.Empty, IsDeleted = true });
+            await db.SaveChangesAsync();
+
+            Assert.IsType<NotFoundResult>(await Controller(db, "viewer").Toggle("Comment", 5, (int)ReactionType.Like));
+            Assert.IsType<ForbidResult>(await Controller(db, "viewer").Toggle("Message", 60, (int)ReactionType.Like));
+            Assert.IsType<NotFoundResult>(await Controller(db, "owner").Toggle("Message", 61, (int)ReactionType.Like));
+            Assert.Empty(await db.Reactions.ToListAsync());
+        }
+
         private static ApplicationDbContext CreateDatabase() =>
             new(new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);

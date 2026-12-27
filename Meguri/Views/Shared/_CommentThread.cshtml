@@ -209,7 +209,7 @@
 								</div>
 								@if (!comment.IsDeleted) {
 									<div id="comment-actions-panel-@comment.Id" class="chat-actions-panel" hidden>
-										@if (isMine || isAuthor) {
+										@if (isMine || isAuthor || (User.Identity?.IsAuthenticated == true && !isMine)) {
 											<div class="inline-actions">
 												@if (isMine) {
 													<a asp-controller="Comment" asp-action="Edit" asp-route-id="@comment.Id" asp-route-returnUrl="@Context.Request.Path" class="button-like btn-sm">@SharedLocalizer["Common_Edit"]</a>
@@ -220,6 +220,9 @@
 														<input type="hidden" name="returnUrl" value="@Context.Request.Path" />
 														<button type="submit" class="btn-sm" aria-label="@SharedLocalizer["Common_Delete"]" title="@SharedLocalizer["Common_Delete"]"><img src="~/icons/trash.svg" class="icon" alt="" aria-hidden="true" /></button>
 													</form>
+												}
+												@if (User.Identity?.IsAuthenticated == true && !isMine) {
+													<a asp-controller="Report" asp-action="Create" asp-route-targetType="Comment" asp-route-targetId="@comment.Id" asp-route-returnUrl="@Context.Request.Path" class="button-like btn-sm">@SharedLocalizer["Report_ActionLink"]</a>
 												}
 											</div>
 										}

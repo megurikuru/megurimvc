@@ -34,6 +34,7 @@ namespace Meguri.Controllers {
         private readonly ApplicationDbContext _context;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly ITurnstileService _turnstileService;
+        private readonly IModerationRoleService? _moderationRoleService;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
@@ -42,7 +43,8 @@ namespace Meguri.Controllers {
             ILogger<AccountController> logger,
             ApplicationDbContext context,
             IStringLocalizer<SharedResource> localizer,
-            ITurnstileService turnstileService) {
+            ITurnstileService turnstileService,
+            IModerationRoleService? moderationRoleService = null) {
             _localizer = localizer;
             _context = context;
             _userManager = userManager;
@@ -50,6 +52,7 @@ namespace Meguri.Controllers {
             _emailSender = emailSender;
             _logger = logger;
             _turnstileService = turnstileService;
+            _moderationRoleService = moderationRoleService;
         }
 
         [TempData]
@@ -87,6 +90,10 @@ namespace Meguri.Controllers {
                 if (existingUser.IsWithdrawn) {
                     ModelState.AddModelError(string.Empty, _localizer["Account_Error_UserWithdrawn"]);
                     return View(model);
+                }
+                if (existingUser.IsSuspended) {
+                    _logger.LogWarning("Suspended user attempted password login.");
+                    return RedirectToAction(nameof(Lockout));
                 }
                 var result = await _signInManager.PasswordSignInAsync(existingUser, model.Password, model.RememberMe, lockoutOnFailure: true);
                 if (result.Succeeded) {
@@ -155,6 +162,10 @@ namespace Meguri.Controllers {
                 ModelState.AddModelError(string.Empty, _localizer["Account_Login_PasskeyFailed"]);
                 return View(nameof(Login), new LoginViewModel { UserName = userName, RememberMe = rememberMe });
             }
+            if (user.IsSuspended) {
+                _logger.LogWarning("Suspended user attempted passkey login.");
+                return RedirectToAction(nameof(Lockout));
+            }
 
             if (!await _signInManager.CanSignInAsync(user)) {
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_EmailNotConfirmed"]);
@@ -200,6 +211,9 @@ namespace Meguri.Controllers {
             if (user == null) {
                 throw new ApplicationException($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
             }
+            if (user.IsSuspended || user.IsWithdrawn) {
+                return RedirectToAction(nameof(Lockout));
+            }
 
             var authenticatorCode = model.TwoFactorCode.Replace(" ", string.Empty).Replace("-", string.Empty);
 
@@ -244,6 +258,9 @@ namespace Meguri.Controllers {
             var user = await _signInManager.GetTwoFactorAuthenticationUserAsync();
             if (user == null) {
                 throw new ApplicationException($"Unable to load two-factor authentication user.");
+            }
+            if (user.IsSuspended || user.IsWithdrawn) {
+                return RedirectToAction(nameof(Lockout));
             }
 
             var recoveryCode = model.RecoveryCode.Replace(" ", string.Empty);
@@ -311,6 +328,10 @@ namespace Meguri.Controllers {
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded) {
                     _logger.LogInformation("User created a new account with password.");
+
+                    if (_moderationRoleService != null) {
+                        await _moderationRoleService.EnsureAdminRoleIfConfiguredAsync(user);
+                    }
 
                     _context.FandomUsers.Add(new FandomUser { FandomId = 1, UserId = user.Id });
                     await _context.SaveChangesAsync();
@@ -436,6 +457,10 @@ namespace Meguri.Controllers {
                 if (result.Succeeded) {
                     _logger.LogInformation("User created a new account with passkey.");
 
+                    if (_moderationRoleService != null) {
+                        await _moderationRoleService.EnsureAdminRoleIfConfiguredAsync(user);
+                    }
+
                     attestation.Passkey.Name = string.IsNullOrWhiteSpace(model.PasskeyName) ? _localizer["Manage_Passkeys_DefaultName"].Value : model.PasskeyName.Trim();
                     var addPasskeyResult = await _userManager.AddOrUpdatePasskeyAsync(user, attestation.Passkey);
                     if (!addPasskeyResult.Succeeded) {
@@ -505,6 +530,9 @@ namespace Meguri.Controllers {
                 ErrorMessage = _localizer["Account_Error_UserWithdrawn"].Value;
                 return RedirectToAction(nameof(Login));
             }
+            if (externalUser != null && externalUser.IsSuspended) {
+                return RedirectToAction(nameof(Lockout));
+            }
 
             // Sign in the user with this external login provider if the user already has a login.
             var result = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
@@ -541,6 +569,9 @@ namespace Meguri.Controllers {
                     await _context.SaveChangesAsync();
                     result = await _userManager.AddLoginAsync(user, info);
                     if (result.Succeeded) {
+                        if (_moderationRoleService != null) {
+                            await _moderationRoleService.EnsureAdminRoleIfConfiguredAsync(user);
+                        }
                         await _signInManager.SignInAsync(user, isPersistent: false);
                         _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
                         return RedirectToLocal(returnUrl);
@@ -566,6 +597,12 @@ namespace Meguri.Controllers {
             var result = await _userManager.ConfirmEmailAsync(user, code);
             if (!result.Succeeded || user.IsWithdrawn) {
                 return ErrorView();
+            }
+            if (user.IsSuspended) {
+                return RedirectToAction(nameof(Lockout));
+            }
+            if (_moderationRoleService != null) {
+                await _moderationRoleService.EnsureAdminRoleIfConfiguredAsync(user);
             }
             await _signInManager.SignInAsync(user, isPersistent: false);
             _logger.LogInformation("User confirmed email and signed in.");
@@ -620,7 +657,7 @@ namespace Meguri.Controllers {
             }
             if (ModelState.IsValid) {
                 var user = await _userManager.FindByEmailAsync(model.Email);
-                if (user == null || !(await _userManager.IsEmailConfirmedAsync(user))) {
+                if (user == null || user.IsWithdrawn || user.IsSuspended || !(await _userManager.IsEmailConfirmedAsync(user))) {
                     // Don't reveal that the user does not exist or is not confirmed
                     return RedirectToAction(nameof(ForgotPasswordConfirmation));
                 }
@@ -664,13 +701,13 @@ namespace Meguri.Controllers {
                 return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
             var user = await _userManager.FindByIdAsync(model.UserId);
-            if (user == null) {
-                // Don't reveal that the user does not exist
+            if (user == null || user.IsWithdrawn || user.IsSuspended) {
+                // Don't reveal that the user does not exist or is suspended
                 return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
             var result = await _userManager.ResetPasswordAsync(user, model.Code, model.Password);
             if (result.Succeeded) {
-                if (await _userManager.IsLockedOutAsync(user)) {
+                if (!user.IsSuspended && await _userManager.IsLockedOutAsync(user)) {
                     await _userManager.SetLockoutEndDateAsync(user, null);
                 }
                 await _userManager.ResetAccessFailedCountAsync(user);

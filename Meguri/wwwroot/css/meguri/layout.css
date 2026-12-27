@@ -21,10 +21,6 @@ body > header {
 	& > :nth-child(3) {
 		padding-left: var(--space-2);
 	}
-
-	& > .in-develop {
-		grid-column: 1 / -1;
-	}
 }
 
 /* ホーム画面（モバイル）：ヘッダー直下のメインナビに余白を付け、続くmainの上余白を0にする */

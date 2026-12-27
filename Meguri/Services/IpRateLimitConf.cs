@@ -45,6 +45,17 @@ namespace Meguri.Services {
     }
 
     /// <summary>
+    /// 書き込み系操作（通報送信など）のレート制限設定
+    /// </summary>
+    public class WriteRateLimitConf {
+        public const string PolicyName = "WritePolicy";
+
+        public bool Enabled { get; set; } = true;
+        public int WindowMinutes { get; set; } = 1;
+        public int MaxAttempts { get; set; } = 10;
+    }
+
+    /// <summary>
     /// ブロック中のIPアドレスを保持する
     /// </summary>
     public class IpBlockList {

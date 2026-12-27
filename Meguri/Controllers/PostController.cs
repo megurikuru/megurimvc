@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Meguri.Data;
 using Meguri.Models;
 using Meguri.ViewModels.Post;
@@ -26,6 +28,7 @@ namespace Meguri.Controllers {
         private readonly IMarkdownService _markdownService;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly INotificationService _notificationService;
+        private readonly ILogger<PostController> _logger;
 
         public PostController(
             ApplicationDbContext context,
@@ -34,7 +37,8 @@ namespace Meguri.Controllers {
             IImageProcessingService imageProcessingService,
             IMarkdownService markdownService,
             IStringLocalizer<SharedResource> localizer,
-            INotificationService? notificationService = null) {
+            INotificationService? notificationService = null,
+            ILogger<PostController>? logger = null) {
             _context = context;
             _tagService = tagService;
             _r2StorageService = r2StorageService;
@@ -42,6 +46,7 @@ namespace Meguri.Controllers {
             _markdownService = markdownService;
             _localizer = localizer;
             _notificationService = notificationService ?? new NotificationService(context);
+            _logger = logger ?? NullLogger<PostController>.Instance;
         }
 
         private static List<TagInputItem> BuildTagInputItems(List<PostTagInputViewModel>? tagItems, List<string>? legacyTags) {
@@ -324,6 +329,8 @@ namespace Meguri.Controllers {
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
+        [RequestSizeLimit(200L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 200L * 1024 * 1024)]
         public async Task<IActionResult> Create(PostCreateViewModel model) {
             if (model.FandomId == 1) return BadRequest();
 
@@ -358,8 +365,11 @@ namespace Meguri.Controllers {
                     try {
                         var processed = await _imageProcessingService.ProcessAndOptimizeImageAsync(file);
                         processedCreateFiles.Add((file, processed));
-                    } catch (Exception ex) {
+                    } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
                         ModelState.AddModelError("ImageFiles", $"{file.FileName}: {ex.Message}");
+                    } catch (Exception ex) {
+                        _logger.LogError(ex, "Unexpected error optimizing image in PostController.Create.");
+                        ModelState.AddModelError("ImageFiles", $"{file.FileName}: {_localizer["Image_Error_UploadFailed"].Value}");
                     }
                 }
                 if (!ModelState.IsValid) {
@@ -413,7 +423,8 @@ namespace Meguri.Controllers {
                             DisplayOrder = order++
                         });
                     } catch (Exception ex) {
-                        ModelState.AddModelError("ImageFiles", $"{file.FileName}: {ex.Message}");
+                        _logger.LogError(ex, "Failed to upload post image to storage in PostController.Create.");
+                        ModelState.AddModelError("ImageFiles", $"{file.FileName}: {_localizer["Image_Error_UploadFailed"].Value}");
                         ViewBag.Fandoms = await GetJoinedFandomsAsync(userId);
                         return View(model);
                     }
@@ -520,6 +531,8 @@ namespace Meguri.Controllers {
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
+        [RequestSizeLimit(200L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 200L * 1024 * 1024)]
         public async Task<IActionResult> Edit(long id, PostEditViewModel model) {
             if (id != model.Id) return NotFound();
             if (model.FandomId == 1) return BadRequest();
@@ -563,8 +576,11 @@ namespace Meguri.Controllers {
                     try {
                         var processed = await _imageProcessingService.ProcessAndOptimizeImageAsync(file);
                         processedNewFiles.Add((file, processed));
-                    } catch (Exception ex) {
+                    } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
                         ModelState.AddModelError("NewImageFiles", $"{file.FileName}: {ex.Message}");
+                    } catch (Exception ex) {
+                        _logger.LogError(ex, "Unexpected error optimizing image in PostController.Edit.");
+                        ModelState.AddModelError("NewImageFiles", $"{file.FileName}: {_localizer["Image_Error_UploadFailed"].Value}");
                     }
                 }
                 if (!ModelState.IsValid) {
@@ -629,7 +645,8 @@ namespace Meguri.Controllers {
                             DisplayOrder = nextOrder++
                         });
                     } catch (Exception ex) {
-                        ModelState.AddModelError("NewImageFiles", $"{file.FileName}: {ex.Message}");
+                        _logger.LogError(ex, "Failed to upload post image to storage in PostController.Edit.");
+                        ModelState.AddModelError("NewImageFiles", $"{file.FileName}: {_localizer["Image_Error_UploadFailed"].Value}");
                         ViewBag.Fandoms = await _context.Fandoms
                             .AsNoTracking()
                             .Include(f => f.Translations)

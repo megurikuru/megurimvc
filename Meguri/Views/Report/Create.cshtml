@@ -1,0 +1,61 @@
+@model Meguri.ViewModels.Moderation.ReportCreateViewModel
+@{
+	ViewData["Title"] = SharedLocalizer["Report_PageTitle"];
+	var cancelUrl = !string.IsNullOrEmpty(Model.ReturnUrl) && Url.IsLocalUrl(Model.ReturnUrl)
+		? Model.ReturnUrl
+		: "/";
+	var targetTypeLabel = Model.TargetType switch {
+		ModerationTargetType.Post => SharedLocalizer["Moderation_TargetType_Post"].Value,
+		ModerationTargetType.Comment => SharedLocalizer["Moderation_TargetType_Comment"].Value,
+		ModerationTargetType.User => SharedLocalizer["Moderation_TargetType_User"].Value,
+		_ => Model.TargetType.ToString()
+	};
+}
+
+<section class="panel">
+	<h1 class="panel-title">@SharedLocalizer["Report_PageTitle"]</h1>
+	<form asp-controller="Report" asp-action="Create" method="post" class="panel-body stack">
+		@Html.AntiForgeryToken()
+		<input type="hidden" asp-for="TargetType" />
+		<input type="hidden" asp-for="TargetId" />
+		<input type="hidden" asp-for="ReturnUrl" />
+		<div asp-validation-summary="ModelOnly"></div>
+
+		<p class="description">@SharedLocalizer["Report_Description"]</p>
+
+		<div class="form-field">
+			<label>@SharedLocalizer["Report_TargetLabel"]</label>
+			<div>
+				<strong>[@targetTypeLabel]</strong>
+				<span>@Model.TargetSummary</span>
+			</div>
+		</div>
+
+		<div class="form-field">
+			<label asp-for="Reason">@SharedLocalizer["Report_ReasonLabel"] <span>*</span></label>
+			<select asp-for="Reason">
+				<option value="@ModerationReportReason.Spam">@SharedLocalizer["Report_Reason_Spam"]</option>
+				<option value="@ModerationReportReason.ZoningViolation">@SharedLocalizer["Report_Reason_ZoningViolation"]</option>
+				<option value="@ModerationReportReason.IllegalOrRights">@SharedLocalizer["Report_Reason_IllegalOrRights"]</option>
+				<option value="@ModerationReportReason.Harassment">@SharedLocalizer["Report_Reason_Harassment"]</option>
+				<option value="@ModerationReportReason.Other">@SharedLocalizer["Report_Reason_Other"]</option>
+			</select>
+			<span asp-validation-for="Reason"></span>
+		</div>
+
+		<div class="form-field">
+			<label asp-for="Details">@SharedLocalizer["Report_DetailsLabel"]</label>
+			<textarea asp-for="Details" rows="4" maxlength="500" placeholder="@SharedLocalizer["Report_DetailsPlaceholder"]"></textarea>
+			<span asp-validation-for="Details"></span>
+		</div>
+
+		<div class="button-wrap">
+			<a href="@cancelUrl" class="button-like">@SharedLocalizer["Common_Cancel"]</a>
+			<button type="submit">@SharedLocalizer["Report_SubmitBtn"]</button>
+		</div>
+	</form>
+</section>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

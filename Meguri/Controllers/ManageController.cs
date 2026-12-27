@@ -224,6 +224,8 @@ namespace Meguri.Controllers {
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [RequestSizeLimit(20L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 20L * 1024 * 1024)]
         public async Task<IActionResult> Index(IndexViewModel model) {
             var user = await _userManager.GetUserAsync(User);
             if (user == null) {
@@ -337,8 +339,13 @@ namespace Meguri.Controllers {
                     user.HeaderImageId = (await SaveProfileImageAsync(user, model.HeaderFile)).Id;
                     isUserModified = isChanged = true;
                 }
-            } catch (Exception ex) {
+            } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
                 ModelState.AddModelError(string.Empty, ex.Message);
+                while (model.ExternalUrls.Count < 5) model.ExternalUrls.Add(null);
+                return View(model);
+            } catch (Exception ex) {
+                _logger.LogError(ex, "Failed to save profile image for user {UserId}.", user.Id);
+                ModelState.AddModelError(string.Empty, _localizer["Image_Error_UploadFailed"].Value);
                 while (model.ExternalUrls.Count < 5) model.ExternalUrls.Add(null);
                 return View(model);
             }
@@ -729,7 +736,8 @@ namespace Meguri.Controllers {
                 currentCulture = "en";
             }
 
-            var colorMode = Request.Cookies["meguri_theme"] ?? "auto";
+            var rawColorMode = Request.Cookies["meguri_theme"];
+            var colorMode = NormalizeColorMode(rawColorMode) ?? "auto";
             var isAdult = user.IsAdult();
 
             var model = new OptionsViewModel {
@@ -755,19 +763,33 @@ namespace Meguri.Controllers {
                 return await SignOutAndRedirectToLoginAsync();
             }
 
-            if (!string.IsNullOrEmpty(model.Culture)) {
+            var normalizedCulture = NormalizeCulture(model.Culture);
+            if (normalizedCulture != null) {
                 Response.Cookies.Append(
                     CookieRequestCultureProvider.DefaultCookieName,
-                    CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(model.Culture)),
-                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, SameSite = SameSiteMode.Lax }
+                    CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(normalizedCulture)),
+                    new CookieOptions {
+                        Expires = DateTimeOffset.UtcNow.AddYears(1),
+                        IsEssential = true,
+                        HttpOnly = true,
+                        Secure = Request.IsHttps,
+                        SameSite = SameSiteMode.Lax
+                    }
                 );
             }
 
-            if (!string.IsNullOrEmpty(model.ColorMode)) {
+            var normalizedColorMode = NormalizeColorMode(model.ColorMode);
+            if (normalizedColorMode != null) {
                 Response.Cookies.Append(
                     "meguri_theme",
-                    model.ColorMode,
-                    new CookieOptions { Expires = DateTimeOffset.UtcNow.AddYears(1), IsEssential = true, SameSite = SameSiteMode.Lax }
+                    normalizedColorMode,
+                    new CookieOptions {
+                        Expires = DateTimeOffset.UtcNow.AddYears(1),
+                        IsEssential = true,
+                        HttpOnly = true,
+                        Secure = Request.IsHttps,
+                        SameSite = SameSiteMode.Lax
+                    }
                 );
             }
 
@@ -1025,6 +1047,19 @@ namespace Meguri.Controllers {
                 PreviewText = previewText,
                 IsTargetAvailable = isTargetAvailable
             };
+        }
+
+        private static string? NormalizeCulture(string? culture) {
+            if (string.Equals(culture, "ja", StringComparison.OrdinalIgnoreCase)) return "ja";
+            if (string.Equals(culture, "en", StringComparison.OrdinalIgnoreCase)) return "en";
+            return null;
+        }
+
+        private static string? NormalizeColorMode(string? colorMode) {
+            if (string.Equals(colorMode, "auto", StringComparison.OrdinalIgnoreCase)) return "auto";
+            if (string.Equals(colorMode, "light", StringComparison.OrdinalIgnoreCase)) return "light";
+            if (string.Equals(colorMode, "dark", StringComparison.OrdinalIgnoreCase)) return "dark";
+            return null;
         }
 
         private static string TruncateText(string text, int maxLength) {

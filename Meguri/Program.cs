@@ -3,6 +3,7 @@ using Meguri.Data;
 using Meguri.Models;
 using Meguri.Services;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
@@ -14,6 +15,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using System.Threading.RateLimiting;
@@ -63,14 +65,34 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();                    // パスワードリセット、2要素認証用のトークン生成機能
 
+// DataProtection鍵の永続化設定（再起動・再デプロイ時の認証Cookie・CSRFトークン失効防止）
+var dataProtectionBuilder = builder.Services.AddDataProtection()
+    .SetApplicationName("meguri");
+var dataProtectionKeysDir = builder.Configuration["DataProtection:KeysDirectory"];
+if (!string.IsNullOrWhiteSpace(dataProtectionKeysDir)) {
+    var keysDirInfo = new System.IO.DirectoryInfo(dataProtectionKeysDir);
+    keysDirInfo.Create();
+    dataProtectionBuilder.PersistKeysToFileSystem(keysDirInfo);
+}
+
+var cookieSecurePolicy = builder.Environment.IsDevelopment()
+    ? CookieSecurePolicy.SameAsRequest
+    : CookieSecurePolicy.Always;
+
 // 認証Cookieのセキュリティ設定
 builder.Services.ConfigureApplicationCookie(options => {
     options.Cookie.HttpOnly = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
     options.SlidingExpiration = true;
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
+builder.Services.AddAntiforgery(options => {
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = cookieSecurePolicy;
 });
 
 // 存在しないユーザーの認証Cookie対策（DB全削除初期化時のみ毎リクエスト検証、通常時は30分間隔でパフォーマンス確保）
@@ -103,6 +125,10 @@ builder.Services.AddScoped<ITagService, TagService>();
 // 通知サービス
 builder.Services.AddScoped<INotificationService, NotificationService>();
 
+// モデレーション・Adminロール自動付与サービス
+builder.Services.Configure<ModerationConf>(builder.Configuration.GetSection("Moderation"));
+builder.Services.AddScoped<IModerationRoleService, ModerationRoleService>();
+
 // Cloudflare R2 ストレージ設定とサービス
 var r2StorageConf = builder.Configuration.GetSection("R2Storage");
 builder.Services.Configure<R2StorageConf>(r2StorageConf);
@@ -119,14 +145,13 @@ builder.Services.AddScoped<IImageProcessingService, ImageProcessingService>();
 // GitHub互換Markdown変換・サニタイズサービス
 builder.Services.AddSingleton<IMarkdownService, MarkdownService>();
 
-// 画像複数枚添付（最大16枚）およびJavaScript無効時のサイズ超過エラー返却のため、
-// KestrelとMultipartフォームの読み取り上限を拡張（個別ファイルの5MB上限はサーバー側で検証）
-const long maxMultipartRequestSizeBytes = 200L * 1024 * 1024; // 200MB
+// 全体の標準リクエスト上限は10MBに抑え、複数画像添付アクションのみ個別に200MBを許可する
+const long defaultMaxRequestSizeBytes = 10L * 1024 * 1024; // 10MB
 builder.WebHost.ConfigureKestrel(options => {
-    options.Limits.MaxRequestBodySize = maxMultipartRequestSizeBytes;
+    options.Limits.MaxRequestBodySize = defaultMaxRequestSizeBytes;
 });
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options => {
-    options.MultipartBodyLengthLimit = maxMultipartRequestSizeBytes;
+    options.MultipartBodyLengthLimit = defaultMaxRequestSizeBytes;
 });
 
 // Cloudflare Turnstile 設定とサービス
@@ -193,6 +218,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options => {
 var ipRateLimitConf = builder.Configuration.GetSection("IpRateLimiting").Get<IpRateLimitConf>() ?? new IpRateLimitConf();
 var passwordLoginRateLimitConf = builder.Configuration.GetSection("PasswordLoginRateLimiting").Get<PasswordLoginRateLimitConf>() ?? new PasswordLoginRateLimitConf();
 var passkeyRateLimitConf = builder.Configuration.GetSection("PasskeyRateLimiting").Get<PasskeyRateLimitConf>() ?? new PasskeyRateLimitConf();
+var writeRateLimitConf = builder.Configuration.GetSection("WriteRateLimiting").Get<WriteRateLimitConf>() ?? new WriteRateLimitConf();
 var ipBlockList = new IpBlockList();
 var blockDuration = TimeSpan.FromMinutes(Math.Max(1, ipRateLimitConf.BlockMinutes));
 const string endpointRateLimitMarkerKey = "EndpointRateLimitPolicy";
@@ -234,6 +260,21 @@ builder.Services.AddRateLimiter(options => {
         return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions {
             PermitLimit = Math.Max(1, passkeyRateLimitConf.MaxAttempts),
             Window = TimeSpan.FromMinutes(Math.Max(1, passkeyRateLimitConf.WindowMinutes)),
+            QueueLimit = 0
+        });
+    });
+
+    options.AddPolicy(WriteRateLimitConf.PolicyName, httpContext => {
+        if (!writeRateLimitConf.Enabled) {
+            return RateLimitPartition.GetNoLimiter("unlimited");
+        }
+        httpContext.Items[endpointRateLimitMarkerKey] = WriteRateLimitConf.PolicyName;
+        var userKey = httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? httpContext.Connection.RemoteIpAddress?.ToString()
+            ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(userKey, _ => new FixedWindowRateLimiterOptions {
+            PermitLimit = Math.Max(1, writeRateLimitConf.MaxAttempts),
+            Window = TimeSpan.FromMinutes(Math.Max(1, writeRateLimitConf.WindowMinutes)),
             QueueLimit = 0
         });
     });
@@ -280,7 +321,16 @@ if (app.Environment.IsDevelopment()) {
     app.UseMigrationsEndPoint();
 } else {
     app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
 }
+
+app.Use(async (context, next) => {
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    await next();
+});
 
 if (ipRateLimitConf.Enabled) {
     app.Use(async (context, next) => {
@@ -304,12 +354,38 @@ app.UseStaticFiles();
 app.UseRouting();
 
 // エンドポイント単位のレート制限属性([EnableRateLimiting])を有効にするためUseRoutingの後に配置
-if (ipRateLimitConf.Enabled || passwordLoginRateLimitConf.Enabled || passkeyRateLimitConf.Enabled) {
+if (ipRateLimitConf.Enabled || passwordLoginRateLimitConf.Enabled || passkeyRateLimitConf.Enabled || writeRateLimitConf.Enabled) {
     app.UseRateLimiter();
 }
 
 // 認証ミドルウェア(ユーザーが誰かを確認)
 app.UseAuthentication();
+
+// 凍結済み・退会済みユーザーの既存セッションを即時遮断
+app.Use(async (context, next) => {
+    if (context.User.Identity?.IsAuthenticated == true) {
+        var userId = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!string.IsNullOrEmpty(userId)) {
+            var db = context.RequestServices.GetRequiredService<ApplicationDbContext>();
+            var userState = await db.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => new { u.IsSuspended, u.IsWithdrawn })
+                .FirstOrDefaultAsync(context.RequestAborted);
+            if (userState == null || userState.IsSuspended || userState.IsWithdrawn) {
+                var signInManager = context.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
+                await signInManager.SignOutAsync();
+                if (!context.Request.Path.StartsWithSegments("/Account/Lockout")) {
+                    context.Response.Redirect("/Account/Lockout");
+                    return;
+                }
+                context.User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity());
+            }
+        }
+    }
+    await next();
+});
+
 // 認可ミドルウェア(ユーザーがアクセス権限を持っているか確認)
 app.UseAuthorization();
 
@@ -317,6 +393,13 @@ app.UseAuthorization();
 // {controller=Home}: デフォルトコントローラーはHome
 // {action=Index}: デフォルトアクションはIndex
 // {id?}: idパラメータは省略可能
+app.MapGet("/healthz", async (ApplicationDbContext db, System.Threading.CancellationToken ct) => {
+    var canConnect = await db.Database.CanConnectAsync(ct);
+    return canConnect
+        ? Results.Ok(new { status = "Healthy" })
+        : Results.Json(new { status = "Unhealthy" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+}).AllowAnonymous();
+
 app.MapControllerRoute(
     name: "profile",
     pattern: "Profile/{id}",
@@ -327,10 +410,10 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// 設定に応じて全データ削除と初期データ登録（シード）を実行
+// 設定に応じて全データ削除（開発環境限定）と初期データ登録（シード）を実行
 using (var scope = app.Services.CreateScope()) {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    if (app.Configuration.GetValue<bool>("DatabaseInitialization:DeleteAllData")) {
+    if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("DatabaseInitialization:DeleteAllData")) {
         await DbInitializer.DeleteAllDataAsync(dbContext);
     }
 
@@ -339,6 +422,14 @@ using (var scope = app.Services.CreateScope()) {
         app.Configuration,
         scope.ServiceProvider.GetService<Meguri.Services.IR2StorageService>(),
         app.Environment.ContentRootPath);
+
+    var moderationLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("ModerationInit");
+    try {
+        var moderationRoleService = scope.ServiceProvider.GetRequiredService<IModerationRoleService>();
+        await moderationRoleService.EnsureAdminRolesOnStartupAsync();
+    } catch (Exception ex) {
+        moderationLogger.LogError(ex, "Failed to synchronize Admin roles on startup.");
+    }
 
     var tagCleanupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("TagCleanup");
     try {

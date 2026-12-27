@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Claims;
@@ -8,6 +9,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Meguri.Data;
 using Meguri.Models;
 using Meguri.Services;
@@ -20,6 +23,7 @@ namespace Meguri.Controllers {
         private readonly IImageProcessingService _imageProcessingService;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly INotificationService _notificationService;
+        private readonly ILogger<CommentController> _logger;
         private const int MaxReplyDepth = 2;
 
         public CommentController(
@@ -27,12 +31,14 @@ namespace Meguri.Controllers {
             IR2StorageService r2StorageService,
             IImageProcessingService imageProcessingService,
             IStringLocalizer<SharedResource> localizer,
-            INotificationService? notificationService = null) {
+            INotificationService? notificationService = null,
+            ILogger<CommentController>? logger = null) {
             _context = context;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _localizer = localizer;
             _notificationService = notificationService ?? new NotificationService(context);
+            _logger = logger ?? NullLogger<CommentController>.Instance;
         }
 
         // POST: /Comment/Create
@@ -40,59 +46,72 @@ namespace Meguri.Controllers {
         [Authorize]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(long? docId, long? imageId, long? parentId, string text, IFormFile? commentImage, string? returnUrl, bool useMarkdown = false) {
-            if (string.IsNullOrWhiteSpace(text) && commentImage == null) {
-                return Redirect(returnUrl ?? "/");
-            }
-
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Challenge();
 
+            if (string.IsNullOrWhiteSpace(text) && (commentImage == null || commentImage.Length == 0)) {
+                return SafeRedirect(returnUrl, docId);
+            }
+
+            // 単独閲覧不可の画像単体コメントは受け付けない
+            if (!docId.HasValue || imageId.HasValue) {
+                return BadRequest();
+            }
+
+            var post = await _context.Posts.FirstOrDefaultAsync(p => p.Id == docId.Value);
+            if (post == null) {
+                return NotFound();
+            }
+
+            if (!await CanViewPostAsync(post, userId) || post.IsLocked) {
+                return Forbid();
+            }
+
             if (commentImage != null && commentImage.Length > ImageProcessingService.MaxInputSizeBytes) {
                 TempData["CommentError"] = $"{commentImage.FileName}: {string.Format(_localizer["Image_Error_MaxSizeExceeded"].Value, commentImage.Length / 1024.0 / 1024.0)}";
-                if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
-                    return Redirect(returnUrl);
-                }
-                if (docId.HasValue) return RedirectToAction("Details", "Post", new { id = docId.Value });
-                if (imageId.HasValue) return RedirectToAction("Details", "Image", new { id = imageId.Value });
-                return RedirectToAction("Index", "Home");
+                return SafeRedirect(returnUrl, docId);
             }
 
             if (parentId.HasValue) {
+                var visited = new HashSet<long>();
                 int parentDepth = 0;
                 var currentId = parentId;
-                while (currentId.HasValue && parentDepth <= MaxReplyDepth) {
-                    var grandParentId = await _context.Comments
+                while (currentId.HasValue) {
+                    if (!visited.Add(currentId.Value)) {
+                        return BadRequest();
+                    }
+                    var currentComment = await _context.Comments
+                        .AsNoTracking()
                         .Where(c => c.Id == currentId.Value)
-                        .Select(c => c.ParentId)
+                        .Select(c => new { c.DocId, c.ParentId, c.IsDeleted })
                         .FirstOrDefaultAsync();
-                    if (grandParentId.HasValue) parentDepth++;
-                    currentId = grandParentId;
-                }
-                if (parentDepth > MaxReplyDepth) {
-                    return BadRequest();
+                    if (currentComment == null || currentComment.DocId != docId.Value) {
+                        return BadRequest();
+                    }
+                    if (currentId.Value == parentId.Value && currentComment.IsDeleted) {
+                        return BadRequest();
+                    }
+                    if (currentComment.ParentId.HasValue) {
+                        parentDepth++;
+                        if (parentDepth > MaxReplyDepth) {
+                            return BadRequest();
+                        }
+                    }
+                    currentId = currentComment.ParentId;
                 }
             }
 
             // スレッド内の通し番号を計算
-            int nextNumber = 1;
-            if (docId.HasValue) {
-                var maxNum = await _context.Comments
-                    .Where(c => c.DocId == docId.Value)
-                    .Select(c => (int?)c.Number)
-                    .MaxAsync();
-                nextNumber = (maxNum ?? 0) + 1;
-            } else if (imageId.HasValue) {
-                var maxNum = await _context.Comments
-                    .Where(c => c.ImageId == imageId.Value)
-                    .Select(c => (int?)c.Number)
-                    .MaxAsync();
-                nextNumber = (maxNum ?? 0) + 1;
-            }
+            var maxNum = await _context.Comments
+                .Where(c => c.DocId == docId.Value)
+                .Select(c => (int?)c.Number)
+                .MaxAsync();
+            int nextNumber = (maxNum ?? 0) + 1;
 
             var comment = new Comment {
                 UserId = userId,
                 DocId = docId,
-                ImageId = imageId,
+                ImageId = null,
                 ParentId = parentId,
                 Number = nextNumber,
                 Text = text ?? string.Empty,
@@ -104,8 +123,19 @@ namespace Meguri.Controllers {
 
             // 画像の添付
             if (commentImage != null && commentImage.Length > 0) {
+                ProcessedImageResult processed;
                 try {
-                    var processed = await _imageProcessingService.ProcessAndOptimizeImageAsync(commentImage);
+                    processed = await _imageProcessingService.ProcessAndOptimizeImageAsync(commentImage);
+                } catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) {
+                    TempData["CommentError"] = $"{commentImage.FileName}: {ex.Message}";
+                    return SafeRedirect(returnUrl, docId);
+                } catch (Exception ex) {
+                    _logger.LogError(ex, "Unexpected error optimizing comment image for post {PostId}.", docId.Value);
+                    TempData["CommentError"] = $"{commentImage.FileName}: {_localizer["Image_Error_UploadFailed"].Value}";
+                    return SafeRedirect(returnUrl, docId);
+                }
+
+                try {
                     var storageKey = $"{userId}/{Guid.NewGuid():N}.webp";
 
                     using var uploadStream = new MemoryStream(processed.Data);
@@ -132,37 +162,20 @@ namespace Meguri.Controllers {
                         DisplayOrder = 0
                     });
                 } catch (Exception ex) {
-                    TempData["CommentError"] = $"{commentImage.FileName}: {ex.Message}";
-                    if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
-                        return Redirect(returnUrl);
-                    }
-                    if (docId.HasValue) return RedirectToAction("Details", "Post", new { id = docId.Value });
-                    if (imageId.HasValue) return RedirectToAction("Details", "Image", new { id = imageId.Value });
-                    return RedirectToAction("Index", "Home");
+                    _logger.LogError(ex, "Failed to upload comment image to storage for post {PostId}.", docId.Value);
+                    TempData["CommentError"] = $"{commentImage.FileName}: {_localizer["Image_Error_UploadFailed"].Value}";
+                    return SafeRedirect(returnUrl, docId);
                 }
             }
 
             _context.Comments.Add(comment);
-
-            // PostのCommentCountとLastCommentedAtを更新
-            if (docId.HasValue) {
-                var post = await _context.Posts.FindAsync(docId.Value);
-                if (post != null) {
-                    post.CommentCount++;
-                    post.LastCommentedAt = DateTime.UtcNow;
-                }
-            }
+            post.CommentCount++;
+            post.LastCommentedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             await _notificationService.NotifyCommentCreatedAsync(comment);
 
-            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
-                return Redirect(returnUrl);
-            }
-
-            if (docId.HasValue) return RedirectToAction("Details", "Post", new { id = docId.Value });
-            if (imageId.HasValue) return RedirectToAction("Details", "Image", new { id = imageId.Value });
-            return RedirectToAction("Index", "Home");
+            return SafeRedirect(returnUrl, docId);
         }
 
         // GET: /Comment/Edit/5
@@ -238,15 +251,36 @@ namespace Meguri.Controllers {
             return RedirectToAction("Index", "Home");
         }
 
+        private IActionResult SafeRedirect(string? returnUrl, long? docId) {
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
+                return Redirect(returnUrl);
+            }
+            if (docId.HasValue) {
+                return RedirectToAction("Details", "Post", new { id = docId.Value });
+            }
+            return RedirectToAction("Index", "Home");
+        }
+
+        private async Task<bool> CanViewPostAsync(Post post, string userId) {
+            if (post.UserId == userId || User.IsInRole("Admin")) {
+                return true;
+            }
+            if (!post.IsSexual && !post.IsViolence) {
+                return true;
+            }
+            var currentUser = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+            if (currentUser == null || currentUser.IsWithdrawn || !currentUser.IsAdult()) {
+                return false;
+            }
+            return (!post.IsSexual || currentUser.ShowSexual) && (!post.IsViolence || currentUser.ShowViolence);
+        }
+
         private string ResolveReturnUrl(Comment comment, string? returnUrl) {
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) {
                 return returnUrl;
             }
             if (comment.DocId.HasValue) {
                 return Url.Action("Details", "Post", new { id = comment.DocId.Value }) ?? "/";
-            }
-            if (comment.ImageId.HasValue) {
-                return Url.Action("Details", "Image", new { id = comment.ImageId.Value }) ?? "/";
             }
             return Url.Action("Index", "Home") ?? "/";
         }

@@ -35,6 +35,7 @@ namespace Meguri.Data {
         public DbSet<Reaction> Reactions { get; set; } = null!;
         public DbSet<BackupRequest> BackupRequests { get; set; } = null!;
         public DbSet<Notification> Notifications { get; set; } = null!;
+        public DbSet<ModerationReport> ModerationReports { get; set; } = null!;
 
         public override int SaveChanges() {
             ApplyAuditFields();
@@ -353,8 +354,33 @@ namespace Meguri.Data {
                 entity.Property(u => u.NotifyMessages).HasDefaultValue(true);
                 entity.Property(u => u.NotifyReplies).HasDefaultValue(true);
                 entity.Property(u => u.NotifyReactions).HasDefaultValue(true);
+                entity.Property(u => u.IsSuspended).HasDefaultValue(false);
 
                 entity.HasIndex(u => u.IsProfilePublic);
+            });
+
+            builder.Entity<ModerationReport>(entity => {
+                entity.HasOne(r => r.TargetUser)
+                    .WithMany()
+                    .HasForeignKey(r => r.TargetUserId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(r => r.ReporterUser)
+                    .WithMany()
+                    .HasForeignKey(r => r.ReporterUserId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasOne(r => r.ResolvedByUser)
+                    .WithMany()
+                    .HasForeignKey(r => r.ResolvedByUserId)
+                    .IsRequired(false)
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                entity.HasIndex(r => new { r.Status, r.CreatedAt });
+                entity.HasIndex(r => new { r.TargetType, r.TargetId, r.Status });
+                entity.HasIndex(r => new { r.ReporterUserId, r.TargetType, r.TargetId, r.Status });
             });
 
             builder.Entity<Notification>(entity => {
