@@ -5,7 +5,7 @@
 	border-top: 1px solid var(--color-border);
 
 	/* 直下の可視要素間に自動で 1px の区切り線を付与 */
-	& > :not([hidden], [type="hidden"], script, template, .validation-summary-valid) ~ :not([hidden], [type="hidden"], script, template, .validation-summary-valid) {
+	& > :not([hidden], [type="hidden"], script, template, .validation-summary-valid, :empty) ~ :not([hidden], [type="hidden"], script, template, .validation-summary-valid, :empty) {
 		border-top: 1px solid var(--color-border);
 	}
 }
@@ -14,7 +14,7 @@
 .panel-sections {
 	min-width: 0;
 
-	& > :not([hidden], [type="hidden"], script, template, .validation-summary-valid) ~ :not([hidden], [type="hidden"], script, template, .validation-summary-valid) {
+	& > :not([hidden], [type="hidden"], script, template, .validation-summary-valid, :empty) ~ :not([hidden], [type="hidden"], script, template, .validation-summary-valid, :empty) {
 		border-top: 1px solid var(--color-border);
 	}
 }

@@ -4,10 +4,17 @@
 	ViewData["IsHomePage"] = true;
 	var topFandoms = Model?.TopFandoms ?? new List<Meguri.Models.Fandom>();
 	var rootFandom = topFandoms.FirstOrDefault(f => f.Id == 1);
+	var childFandoms = rootFandom?.ChildFandoms.OrderBy(f => f.Id).ToList() ?? [];
 }
 
 <!-- サイドバー：界隈（Fandom）一覧 -->
 <aside class="panel nav-sub">
 	<h2 class="panel-title">@SharedLocalizer["Nav_Fandom"]</h2>
-	<partial name="_Finder" model="new FinderViewModel { ChildFandoms = rootFandom?.ChildFandoms.OrderBy(f => f.Id).ToList() ?? [] }" />
+	@if (childFandoms.Count == 0) {
+		<div class="panel-body">
+			<p>@SharedLocalizer["Common_NoItems"]</p>
+		</div>
+	} else {
+		<partial name="_Finder" model="new FinderViewModel { ChildFandoms = childFandoms }" />
+	}
 </aside>

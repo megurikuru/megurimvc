@@ -87,8 +87,14 @@ function handleCommonUiClick(e) {
     // 親要素の削除（ステータスメッセージの閉じるボタン等）
     const dismissBtn = target.closest('[data-dismiss-parent]');
     if (dismissBtn) {
-        if (dismissBtn.parentElement) {
-            dismissBtn.parentElement.remove();
+        const selector = dismissBtn.getAttribute('data-dismiss-parent');
+        const targetEl = selector ? dismissBtn.closest(selector) : dismissBtn.parentElement;
+        if (targetEl) {
+            const parentPanel = targetEl.parentElement?.closest('.panel');
+            targetEl.remove();
+            if (parentPanel && parentPanel.children.length === 0) {
+                parentPanel.remove();
+            }
         }
         return;
     }

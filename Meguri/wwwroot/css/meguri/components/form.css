@@ -32,6 +32,27 @@
 	border-radius: var(--radius-sm);
 }
 
+select.form-control:not([multiple], [size]),
+:where(form, .form-field) select:not([multiple], [size]) {
+	-webkit-appearance: none;
+	appearance: none;
+	min-height: max(var(--control-height), 2.75rem);
+	padding-right: calc(var(--space-3) * 2 + 1.25rem);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+	background-image: url("/icons/chevron-down.svg");
+	background-repeat: no-repeat;
+	background-position: right var(--space-3) center;
+	background-size: 1.25rem 1.25rem;
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+}
+
 textarea.form-control,
 :where(form, .form-field) textarea {
 	min-height: 6rem;

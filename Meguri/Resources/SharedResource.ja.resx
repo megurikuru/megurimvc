@@ -949,7 +949,7 @@
     <value>性的コンテンツ（R-18）</value>
   </data>
   <data name="Post_NSFW_Violence" xml:space="preserve">
-    <value>暴力表現・グロテスク</value>
+    <value>暴力表現・グロテスク（R-18G）</value>
   </data>
   <data name="Post_Public" xml:space="preserve">
     <value>インターネット公開</value>
@@ -1449,9 +1449,6 @@ meguri - 『好き』がめぐるSNS</value>
   </data>
   <data name="Image_Error_WebpConversionFailed" xml:space="preserve">
     <value>WebPへの変換に失敗しました。</value>
-  </data>
-  <data name="Image_Error_UploadFailed" xml:space="preserve">
-    <value>画像のアップロードに失敗しました。時間をおいて再度お試しください。</value>
   </data>
   <data name="Reaction_Like_Label" xml:space="preserve">
     <value>好き</value>
@@ -2046,12 +2043,6 @@ meguri - 『好き』がめぐるSNS</value>
   <data name="Terms_Prohibited_Body" xml:space="preserve">
     <value>ユーザーは、本サービスの利用にあたり、法令または公序良俗に違反する行為、他のユーザーや第三者の著作権・プライバシーその他の権利を侵害する行為、誹謗中傷・嫌がらせ・スパム行為、不正アクセスや本サービスの運営を妨害する行為を行ってはなりません。</value>
   </data>
-  <data name="Terms_Zoning_Title" xml:space="preserve">
-    <value>ゾーニングおよびモデレーション措置</value>
-  </data>
-  <data name="Terms_Zoning_Body" xml:space="preserve">
-    <value>性的な表現（R-18）または強い暴力・グロテスク表現（R-18G）を含む投稿には、必ず該当するコンテンツ区分（ゾーニング設定）を指定してください。本規約への違反やゾーニング未設定が確認された場合、運営者は事前の通知なく、投稿の公開範囲・ゾーニング設定の変更、投稿・コメントの削除、またはアカウントの凍結等の措置を講じることがあります。</value>
-  </data>
   <data name="Terms_ServiceChanges_Title" xml:space="preserve">
     <value>サービスの変更・中断・終了</value>
   </data>
@@ -2437,6 +2428,15 @@ meguri - 『好き』がめぐるSNS</value>
   </data>
   <data name="Tag_DeleteUsedByOthers" xml:space="preserve">
     <value>他のユーザーの投稿または画像で使用されているため削除できません。</value>
+  </data>
+  <data name="Image_Error_UploadFailed" xml:space="preserve">
+    <value>画像のアップロードに失敗しました。時間をおいて再度お試しください。</value>
+  </data>
+  <data name="Terms_Zoning_Title" xml:space="preserve">
+    <value>ゾーニングおよびモデレーション措置</value>
+  </data>
+  <data name="Terms_Zoning_Body" xml:space="preserve">
+    <value>性的な表現（R-18）または強い暴力・グロテスク表現（R-18G）を含む投稿には、必ず該当するコンテンツ区分（ゾーニング設定）を指定してください。本規約への違反やゾーニング未設定が確認された場合、運営者は事前の通知なく、投稿の公開範囲・ゾーニング設定の変更、投稿・コメントの削除、またはアカウントの凍結等の措置を講じることがあります。</value>
   </data>
   <data name="Manage_Nav_Moderation" xml:space="preserve">
     <value>通報管理</value>
