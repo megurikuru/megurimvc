@@ -23,12 +23,17 @@ chown -R www-data:www-data "$DEPLOY_DIR"
 systemctl start "$SERVICE_NAME"
 
 for i in $(seq 1 30); do
-    if curl -fsS -H "Host: $HEALTH_HOST" "$HEALTH_URL" >/dev/null; then
+    if curl -fs -H "Host: $HEALTH_HOST" "$HEALTH_URL" >/dev/null 2>&1; then
         echo "Health check passed."
         exit 0
     fi
     sleep 1
 done
+
+if curl -fsS -H "Host: $HEALTH_HOST" "$HEALTH_URL" >/dev/null; then
+    echo "Health check passed."
+    exit 0
+fi
 
 echo "Health check failed after deployment." >&2
 exit 1
