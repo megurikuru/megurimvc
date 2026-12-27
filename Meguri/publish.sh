@@ -6,6 +6,7 @@ DEPLOY_DIR="/var/www/meguri-fans"
 BACKUP_DIR="/var/www/meguri-fans.prev"
 SERVICE_NAME="kestrel-meguri-fans.service"
 HEALTH_URL="http://127.0.0.1:5000/healthz"
+HEALTH_HOST="${HEALTH_HOST:-meguri.fans}"
 
 dotnet publish --configuration Release
 
@@ -21,8 +22,8 @@ chown -R www-data:www-data "$DEPLOY_DIR"
 
 systemctl start "$SERVICE_NAME"
 
-for i in $(seq 1 15); do
-    if curl -fsS "$HEALTH_URL" >/dev/null; then
+for i in $(seq 1 30); do
+    if curl -fsS -H "Host: $HEALTH_HOST" "$HEALTH_URL" >/dev/null; then
         echo "Health check passed."
         exit 0
     fi
