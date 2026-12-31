@@ -173,18 +173,27 @@ Pull Request には目的、変更内容、DBマイグレーションの有無�
 
 DBスキーマ変更はアプリのファイル配置とは別の運用作業です。マイグレーション内容と互換性を確認し、DBバックアップと復旧可能性、適用タイミングを確かめたうえで、環境ごとの承認済み手順で適用してください。C104 資料やスクリプトがカバーしていないバックアップ・復旧手順は、インフラの正式なランブックに従います。
 
+### ログ設計と監査ログ（Debian 12 運用）
+
+- **Kestrel 構造化ログ（`journald`）:** `Development` 以外の環境では Kestrel 標準出力が 1 行 UTC JSON 形式（`AddJsonConsole`、`IncludeScopes = true`）に切り替わり、`appsettings.Production.json` によりフレームワークや EF Core SQL ログが `Warning` 以上に絞られます。全応答に `X-Trace-Id` ヘッダーが付与され、エラー画面の `RequestId` および Apache2 アクセスログと突合できます。
+- **監査ログ（`Meguri.Audit` / JSONL）:** `IAuditLogger`（`Meguri/Services/AuditLogger.cs`）が認証成功・失敗（`1001` / `1002`）、アカウント変更（`1003`）、投稿・コメント・メッセージ・画像・界隈作成削除（`2001`）、通報・モデレーション操作（`3001`）、レート制限拒否（`4001`、同一ポリシー・IP 単位で集約）、停止・退会セッション失効（`4002`）を記録します。`AuditLogging:Directory`（例: `/var/log/meguri`）を設定すると、デプロイディレクトリ外に UTC 日次ローテーションの `audit-YYYYMMDD.jsonl` を出力し、`RetentionDays`（既定 90 日）を超えた `audit-*` ファイルを自動削除します。
+- **送信元ポートとプロキシ信頼境界:** CGNAT 環境での発信者情報開示請求に備え、信頼済みプロキシ（`ForwardedHeaders:KnownProxies`）からの接続時に限り `X-Client-Port` ヘッダーを採用します。信頼外接続からの `X-Client-Port` は偽装防止のため破棄されます。
+- **PII 非記録の原則:** パスワード、認証コード、メールアドレス、クエリ文字列内の確認トークン、投稿・メッセージ・通報の本文はログに出力せず、`UserId` やエンティティ ID のみを記録します。新しいログを追加する際もこの原則を守ってください。
+- **Debian 12 設定テンプレート:** `systemd`・`journald`・`Apache2`・`logrotate`・`PostgreSQL` の設定例は [`Meguri/Deploy/debian12/`](../Deploy/debian12/) を参照してください。
+
 ### 起動確認と障害時の初動
 
 1. デプロイしたバージョン、サービス状態、待受ポート、`/healthz` エンドポイント（DB疎通確認）およびリバースプロキシの応答を確認します。
 2. サービスが起動しない場合は、設定値の不足・形式、DB接続、ファイル権限、ポート競合を切り分けます。
-3. `publish.sh` の例で使われる systemd サービス名は `kestrel-meguri-fans.service` です。実環境で同じ名前か確認したうえで、次のように状態や直近ログを確認できます。
+3. `publish.sh` の例で使われる systemd サービス名は `kestrel-meguri-fans.service` です。実環境で同じ名前か確認したうえで、次のように状態や直近ログ・エラーログを確認できます。
 
    ```sh
    systemctl status kestrel-meguri-fans.service
    journalctl -u kestrel-meguri-fans.service -n 100 --no-pager
+   journalctl -u kestrel-meguri-fans.service -p warning --since "1 hour ago" --no-pager
    ```
 
-4. エラー時刻と相関するアプリ・DB・プロキシのログを確認し、秘密情報や個人情報をマスキングしてから共有します。
+4. エラー時刻や `X-Trace-Id`（エラー画面の `RequestId`）を手がかりにアプリ・監査 JSONL（`/var/log/meguri/audit-YYYYMMDD.jsonl`）・DB・プロキシのログを確認し、秘密情報や個人情報をマスキングしてから共有します。
 5. DB、認証、画像ストレージに影響する障害やデータ損失の恐れがある場合は、独断で削除・初期化・再試行を繰り返さず、運用責任者へ連絡します。
 
 ## 9. 用語集・参照先
@@ -198,3 +207,4 @@ DBスキーマ変更はアプリのファイル配置とは別の運用作業で
 - [C104 本番環境構築](c104-meguri-setup.pdf)
 - [設定サンプル](../appsettings.json.sample)
 - [デプロイ例](../publish.sh)
+- [Debian 12 ログ・運用設定例](../Deploy/debian12/)

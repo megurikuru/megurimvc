@@ -35,6 +35,7 @@ namespace Meguri.Controllers {
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly ITurnstileService _turnstileService;
         private readonly IModerationRoleService? _moderationRoleService;
+        private readonly IAuditLogger _auditLogger;
 
         public AccountController(
             UserManager<ApplicationUser> userManager,
@@ -44,7 +45,8 @@ namespace Meguri.Controllers {
             ApplicationDbContext context,
             IStringLocalizer<SharedResource> localizer,
             ITurnstileService turnstileService,
-            IModerationRoleService? moderationRoleService = null) {
+            IModerationRoleService? moderationRoleService = null,
+            IAuditLogger? auditLogger = null) {
             _localizer = localizer;
             _context = context;
             _userManager = userManager;
@@ -53,6 +55,7 @@ namespace Meguri.Controllers {
             _logger = logger;
             _turnstileService = turnstileService;
             _moderationRoleService = moderationRoleService;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         [TempData]
@@ -75,6 +78,7 @@ namespace Meguri.Controllers {
         public async Task<IActionResult> Login(LoginViewModel model, [FromForm(Name = "cf-turnstile-response")] string? turnstileToken = null, string returnUrl = null) {
             ViewData["ReturnUrl"] = returnUrl;
             if (!await _turnstileService.VerifyAsync(turnstileToken, "login", HttpContext.Connection.RemoteIpAddress?.ToString(), HttpContext.RequestAborted)) {
+                _auditLogger.LogAuthFailure(HttpContext, "PasswordLogin", userId: null, reason: "TurnstileFailed");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_TurnstileFailed"]);
                 return View(model);
             }
@@ -84,20 +88,24 @@ namespace Meguri.Controllers {
                 if (existingUser == null) {
                     // ユーザー存在有無による応答時間差（タイミング攻撃）を防ぐためダミーハッシュを検証する
                     _userManager.PasswordHasher.VerifyHashedPassword(DummyTimingUser, DummyPasswordHash, model.Password);
+                    _auditLogger.LogAuthFailure(HttpContext, "PasswordLogin", userId: null, reason: "UserNotFound");
                     ModelState.AddModelError(string.Empty, _localizer["Account_InvalidLoginAttempt"]);
                     return View(model);
                 }
                 if (existingUser.IsWithdrawn) {
+                    _auditLogger.LogAuthFailure(HttpContext, "PasswordLogin", existingUser.Id, reason: "UserWithdrawn");
                     ModelState.AddModelError(string.Empty, _localizer["Account_Error_UserWithdrawn"]);
                     return View(model);
                 }
                 if (existingUser.IsSuspended) {
                     _logger.LogWarning("Suspended user attempted password login.");
+                    _auditLogger.LogAuthFailure(HttpContext, "PasswordLogin", existingUser.Id, reason: "UserSuspended");
                     return RedirectToAction(nameof(Lockout));
                 }
                 var result = await _signInManager.PasswordSignInAsync(existingUser, model.Password, model.RememberMe, lockoutOnFailure: true);
                 if (result.Succeeded) {
                     _logger.LogInformation("User logged in.");
+                    _auditLogger.LogAuthSuccess(HttpContext, "PasswordLogin", existingUser.Id);
                     return RedirectToLocal(returnUrl);
                 }
                 if (result.RequiresTwoFactor) {
@@ -105,14 +113,17 @@ namespace Meguri.Controllers {
                 }
                 if (result.IsLockedOut) {
                     _logger.LogWarning("User account locked out.");
+                    _auditLogger.LogAuthFailure(HttpContext, "PasswordLogin", existingUser.Id, reason: "LockedOut");
                     return RedirectToAction(nameof(Lockout));
                 }
                 if (result.IsNotAllowed) {
                     // E-Mail未確認のユーザーがログインしようとした場合
+                    _auditLogger.LogAuthFailure(HttpContext, "PasswordLogin", existingUser.Id, reason: "EmailNotConfirmed");
                     ModelState.AddModelError(string.Empty, _localizer["Account_Error_EmailNotConfirmed"]);
                     return View(model);
                 }
                 else {
+                    _auditLogger.LogAuthFailure(HttpContext, "PasswordLogin", existingUser.Id, reason: "InvalidPassword");
                     ModelState.AddModelError(string.Empty, _localizer["Account_InvalidLoginAttempt"]);
                     return View(model);
                 }
@@ -142,11 +153,13 @@ namespace Meguri.Controllers {
         public async Task<IActionResult> PasskeyLogin(string credentialJson, string? userName = null, [FromForm(Name = "cf-turnstile-response")] string? turnstileToken = null, bool rememberMe = false, string returnUrl = null) {
             ViewData["ReturnUrl"] = returnUrl;
             if (!await _turnstileService.VerifyAsync(turnstileToken, "login", HttpContext.Connection.RemoteIpAddress?.ToString(), HttpContext.RequestAborted)) {
+                _auditLogger.LogAuthFailure(HttpContext, "PasskeyLogin", userId: null, reason: "TurnstileFailed");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_TurnstileFailed"]);
                 return View(nameof(Login), new LoginViewModel { UserName = userName, RememberMe = rememberMe });
             }
 
             if (string.IsNullOrEmpty(credentialJson)) {
+                _auditLogger.LogAuthFailure(HttpContext, "PasskeyLogin", userId: null, reason: "MissingCredential");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Login_PasskeyFailed"]);
                 return View(nameof(Login), new LoginViewModel { UserName = userName, RememberMe = rememberMe });
             }
@@ -159,19 +172,23 @@ namespace Meguri.Controllers {
             }
             var user = assertion?.Succeeded == true ? assertion.User : null;
             if (user == null || user.IsWithdrawn) {
+                _auditLogger.LogAuthFailure(HttpContext, "PasskeyLogin", user?.Id, reason: user?.IsWithdrawn == true ? "UserWithdrawn" : "InvalidAssertion");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Login_PasskeyFailed"]);
                 return View(nameof(Login), new LoginViewModel { UserName = userName, RememberMe = rememberMe });
             }
             if (user.IsSuspended) {
                 _logger.LogWarning("Suspended user attempted passkey login.");
+                _auditLogger.LogAuthFailure(HttpContext, "PasskeyLogin", user.Id, reason: "UserSuspended");
                 return RedirectToAction(nameof(Lockout));
             }
 
             if (!await _signInManager.CanSignInAsync(user)) {
+                _auditLogger.LogAuthFailure(HttpContext, "PasskeyLogin", user.Id, reason: "EmailNotConfirmed");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_EmailNotConfirmed"]);
                 return View(nameof(Login), new LoginViewModel { UserName = userName, RememberMe = rememberMe });
             }
             if (await _userManager.IsLockedOutAsync(user)) {
+                _auditLogger.LogAuthFailure(HttpContext, "PasskeyLogin", user.Id, reason: "LockedOut");
                 return RedirectToAction(nameof(Lockout));
             }
 
@@ -179,6 +196,7 @@ namespace Meguri.Controllers {
             await _userManager.AddOrUpdatePasskeyAsync(user, assertion!.Passkey);
             await _signInManager.SignInAsync(user, rememberMe, "passkey");
             _logger.LogInformation("User logged in with a passkey.");
+            _auditLogger.LogAuthSuccess(HttpContext, "PasskeyLogin", user.Id);
             return RedirectToLocal(returnUrl);
         }
 
@@ -212,6 +230,7 @@ namespace Meguri.Controllers {
                 throw new ApplicationException($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
             }
             if (user.IsSuspended || user.IsWithdrawn) {
+                _auditLogger.LogAuthFailure(HttpContext, "TwoFactorLogin", user.Id, reason: user.IsSuspended ? "UserSuspended" : "UserWithdrawn");
                 return RedirectToAction(nameof(Lockout));
             }
 
@@ -221,12 +240,15 @@ namespace Meguri.Controllers {
 
             if (result.Succeeded) {
                 _logger.LogInformation("User with ID {UserId} logged in with 2fa.", user.Id);
+                _auditLogger.LogAuthSuccess(HttpContext, "TwoFactorLogin", user.Id);
                 return RedirectToLocal(returnUrl);
             } else if (result.IsLockedOut) {
                 _logger.LogWarning("User with ID {UserId} account locked out.", user.Id);
+                _auditLogger.LogAuthFailure(HttpContext, "TwoFactorLogin", user.Id, reason: "LockedOut");
                 return RedirectToAction(nameof(Lockout));
             } else {
                 _logger.LogWarning("Invalid authenticator code entered for user with ID {UserId}.", user.Id);
+                _auditLogger.LogAuthFailure(HttpContext, "TwoFactorLogin", user.Id, reason: "InvalidAuthenticatorCode");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_InvalidAuthenticatorCode"]);
                 return View();
             }
@@ -260,6 +282,7 @@ namespace Meguri.Controllers {
                 throw new ApplicationException($"Unable to load two-factor authentication user.");
             }
             if (user.IsSuspended || user.IsWithdrawn) {
+                _auditLogger.LogAuthFailure(HttpContext, "RecoveryCodeLogin", user.Id, reason: user.IsSuspended ? "UserSuspended" : "UserWithdrawn");
                 return RedirectToAction(nameof(Lockout));
             }
 
@@ -269,13 +292,16 @@ namespace Meguri.Controllers {
 
             if (result.Succeeded) {
                 _logger.LogInformation("User with ID {UserId} logged in with a recovery code.", user.Id);
+                _auditLogger.LogAuthSuccess(HttpContext, "RecoveryCodeLogin", user.Id);
                 return RedirectToLocal(returnUrl);
             }
             if (result.IsLockedOut) {
                 _logger.LogWarning("User with ID {UserId} account locked out.", user.Id);
+                _auditLogger.LogAuthFailure(HttpContext, "RecoveryCodeLogin", user.Id, reason: "LockedOut");
                 return RedirectToAction(nameof(Lockout));
             } else {
                 _logger.LogWarning("Invalid recovery code entered for user with ID {UserId}", user.Id);
+                _auditLogger.LogAuthFailure(HttpContext, "RecoveryCodeLogin", user.Id, reason: "InvalidRecoveryCode");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_InvalidRecoveryCode"]);
                 return View();
             }
@@ -300,6 +326,7 @@ namespace Meguri.Controllers {
         public async Task<IActionResult> Register(RegisterViewModel model, [FromForm(Name = "cf-turnstile-response")] string? turnstileToken = null, string returnUrl = null) {
             ViewData["ReturnUrl"] = returnUrl;
             if (!await _turnstileService.VerifyAsync(turnstileToken, "signup", HttpContext.Connection.RemoteIpAddress?.ToString(), HttpContext.RequestAborted)) {
+                _auditLogger.LogAuthFailure(HttpContext, "Register", userId: null, reason: "TurnstileFailed");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_TurnstileFailed"]);
                 return View(model);
             }
@@ -322,12 +349,14 @@ namespace Meguri.Controllers {
                     _userManager.PasswordHasher.HashPassword(DummyTimingUser, model.Password);
                     await SendAlreadyRegisteredEmailAsync(existingByEmail.Email ?? model.Email);
                     _logger.LogInformation("Registration attempted with an already registered email address.");
+                    _auditLogger.LogAccountLifecycle(HttpContext, "RegisterDuplicateEmail", existingByEmail.Id);
                     return RedirectToAction(nameof(RegisterConfirmation));
                 }
 
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (result.Succeeded) {
                     _logger.LogInformation("User created a new account with password.");
+                    _auditLogger.LogAccountLifecycle(HttpContext, "AccountRegistered", user.Id, "User", user.Id, "Method=Password");
 
                     if (_moderationRoleService != null) {
                         await _moderationRoleService.EnsureAdminRoleIfConfiguredAsync(user);
@@ -403,6 +432,7 @@ namespace Meguri.Controllers {
         public async Task<IActionResult> PasskeyRegister(PasskeyRegisterViewModel model, [FromForm(Name = "cf-turnstile-response")] string? turnstileToken = null, string returnUrl = null) {
             ViewData["ReturnUrl"] = returnUrl;
             if (!await _turnstileService.VerifyAsync(turnstileToken, "signup", HttpContext.Connection.RemoteIpAddress?.ToString(), HttpContext.RequestAborted)) {
+                _auditLogger.LogAuthFailure(HttpContext, "PasskeyRegister", userId: null, reason: "TurnstileFailed");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_TurnstileFailed"]);
                 return View(nameof(Register), new RegisterViewModel { UserName = model.UserName, Email = model.Email, BirthYear = model.BirthYear, BirthMonth = model.BirthMonth, BirthDay = model.BirthDay, PasskeyName = model.PasskeyName, AgreeToTerms = model.AgreeToTerms });
             }
@@ -450,12 +480,14 @@ namespace Meguri.Controllers {
                 if (existingByEmail != null) {
                     await SendAlreadyRegisteredEmailAsync(existingByEmail.Email ?? model.Email);
                     _logger.LogInformation("Passkey registration attempted with an already registered email address.");
+                    _auditLogger.LogAccountLifecycle(HttpContext, "RegisterDuplicateEmail", existingByEmail.Id);
                     return RedirectToAction(nameof(RegisterConfirmation));
                 }
 
                 var result = await _userManager.CreateAsync(user);
                 if (result.Succeeded) {
                     _logger.LogInformation("User created a new account with passkey.");
+                    _auditLogger.LogAccountLifecycle(HttpContext, "AccountRegistered", user.Id, "User", user.Id, "Method=Passkey");
 
                     if (_moderationRoleService != null) {
                         await _moderationRoleService.EnsureAdminRoleIfConfiguredAsync(user);
@@ -496,8 +528,10 @@ namespace Meguri.Controllers {
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout() {
+            var userId = _userManager.GetUserId(User);
             await _signInManager.SignOutAsync();
             _logger.LogInformation("User logged out.");
+            _auditLogger.LogAccountLifecycle(HttpContext, "Logout", userId);
             return RedirectToAction(nameof(HomeController.Index), "Home");
         }
 
@@ -606,6 +640,7 @@ namespace Meguri.Controllers {
             }
             await _signInManager.SignInAsync(user, isPersistent: false);
             _logger.LogInformation("User confirmed email and signed in.");
+            _auditLogger.LogAccountLifecycle(HttpContext, "EmailConfirmed", user.Id, "User", user.Id);
             return RedirectToAction(nameof(HomeController.Index), "Home");
         }
 
@@ -633,6 +668,7 @@ namespace Meguri.Controllers {
                 return ErrorView();
             }
             _logger.LogInformation("User with ID '{UserId}' confirmed email change.", user.Id);
+            _auditLogger.LogAccountLifecycle(HttpContext, "EmailChangeConfirmed", user.Id, "User", user.Id);
             if (User.Identity?.IsAuthenticated == true && _userManager.GetUserId(User) == user.Id) {
                 await _signInManager.RefreshSignInAsync(user);
                 TempData["StatusMessage"] = _localizer["Manage_EmailChanged"].Value;
@@ -652,6 +688,7 @@ namespace Meguri.Controllers {
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model, [FromForm(Name = "cf-turnstile-response")] string? turnstileToken = null) {
             if (!await _turnstileService.VerifyAsync(turnstileToken, "forgot_password", HttpContext.Connection.RemoteIpAddress?.ToString(), HttpContext.RequestAborted)) {
+                _auditLogger.LogAuthFailure(HttpContext, "ForgotPassword", userId: null, reason: "TurnstileFailed");
                 ModelState.AddModelError(string.Empty, _localizer["Account_Error_TurnstileFailed"]);
                 return View(model);
             }
@@ -667,6 +704,7 @@ namespace Meguri.Controllers {
                 var code = await _userManager.GeneratePasswordResetTokenAsync(user);
                 var callbackUrl = Url.ResetPasswordCallbackLink(user.Id, code, Request.Scheme);
                 await _emailSender.SendPasswordResetLinkAsync(user, model.Email, callbackUrl);
+                _auditLogger.LogAccountLifecycle(HttpContext, "PasswordResetRequested", user.Id, "User", user.Id);
                 return RedirectToAction(nameof(ForgotPasswordConfirmation));
             }
 
@@ -711,6 +749,7 @@ namespace Meguri.Controllers {
                     await _userManager.SetLockoutEndDateAsync(user, null);
                 }
                 await _userManager.ResetAccessFailedCountAsync(user);
+                _auditLogger.LogAccountLifecycle(HttpContext, "PasswordResetCompleted", user.Id, "User", user.Id);
                 return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
             AddErrors(result);

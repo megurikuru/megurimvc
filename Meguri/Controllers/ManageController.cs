@@ -41,6 +41,7 @@ namespace Meguri.Controllers {
         private readonly BackupConf _backupConf;
         private readonly IMarkdownService _markdownService;
         private readonly INotificationService _notificationService;
+        private readonly IAuditLogger _auditLogger;
 
         private const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
         private const string RecoveryCodesKey = nameof(RecoveryCodesKey);
@@ -57,7 +58,8 @@ namespace Meguri.Controllers {
           IImageProcessingService imageProcessingService,
           IOptions<BackupConf>? backupOptions = null,
           IMarkdownService? markdownService = null,
-          INotificationService? notificationService = null) {
+          INotificationService? notificationService = null,
+          IAuditLogger? auditLogger = null) {
             _imageProcessingService = imageProcessingService;
             _context = context;
             _r2StorageService = r2StorageService;
@@ -70,6 +72,7 @@ namespace Meguri.Controllers {
             _backupConf = backupOptions?.Value ?? new BackupConf();
             _markdownService = markdownService ?? new MarkdownService();
             _notificationService = notificationService ?? new NotificationService(context);
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         [TempData]
@@ -138,6 +141,9 @@ namespace Meguri.Controllers {
             }
             attestation.Passkey.Name = string.IsNullOrWhiteSpace(name) ? _localizer["Manage_Passkeys_DefaultName"].Value : name.Trim();
             var result = await _userManager.AddOrUpdatePasskeyAsync(user, attestation.Passkey);
+            if (result.Succeeded) {
+                _auditLogger.LogAccountLifecycle(HttpContext, "PasskeyAdded", user.Id, "User", user.Id);
+            }
             StatusMessage = result.Succeeded ? _localizer["Manage_Passkeys_Added"].Value : _localizer["Manage_Passkeys_Failed"].Value;
             return RedirectToAction(nameof(Passkeys));
         }
@@ -156,6 +162,9 @@ namespace Meguri.Controllers {
                 return RedirectToAction(nameof(Passkeys));
             }
             var result = await _userManager.RemovePasskeyAsync(user, Base64Url.DecodeFromChars(id));
+            if (result.Succeeded) {
+                _auditLogger.LogAccountLifecycle(HttpContext, "PasskeyRemoved", user.Id, "User", user.Id);
+            }
             StatusMessage = result.Succeeded ? _localizer["Manage_Passkeys_Removed"].Value : _localizer["Manage_Passkeys_Failed"].Value;
             return RedirectToAction(nameof(Passkeys));
         }
@@ -190,6 +199,7 @@ namespace Meguri.Controllers {
 
             await _signInManager.RefreshSignInAsync(user);
             _logger.LogInformation("User with ID {UserId} removed password and 2FA.", user.Id);
+            _auditLogger.LogAccountLifecycle(HttpContext, "PasswordAnd2faRemoved", user.Id, "User", user.Id);
             StatusMessage = _localizer["Manage_Passkeys_PasswordAnd2faRemoved"].Value;
             return RedirectToAction(nameof(Passkeys));
         }
@@ -279,6 +289,7 @@ namespace Meguri.Controllers {
             }
 
             bool isChanged = false;
+            bool isUsernameChanged = false;
             var username = user.UserName;
             if (model.Username != username) {
                 isChanged = true;
@@ -291,6 +302,7 @@ namespace Meguri.Controllers {
                     while (model.ExternalUrls.Count < 5) model.ExternalUrls.Add(null);
                     return View(model);
                 }
+                isUsernameChanged = true;
             }
 
             var phoneNumber = user.PhoneNumber;
@@ -357,10 +369,15 @@ namespace Meguri.Controllers {
                 }
             }
 
+            if (isUsernameChanged) {
+                _auditLogger.LogAccountLifecycle(HttpContext, "UserNameChanged", user.Id, "User", user.Id);
+            }
+
             if (isEmailChangeRequested) {
                 var code = await _userManager.GenerateChangeEmailTokenAsync(user, newEmail!);
                 var callbackUrl = Url.EmailChangeConfirmationLink(user.Id, newEmail!, code, Request.Scheme);
                 await _emailSender.SendEmailChangeConfirmationLinkAsync(user, newEmail!, callbackUrl);
+                _auditLogger.LogAccountLifecycle(HttpContext, "EmailChangeRequested", user.Id, "User", user.Id);
             }
 
             if (isEmailChangeRequested && isChanged) {
@@ -433,6 +450,7 @@ namespace Meguri.Controllers {
 
             await _signInManager.SignInAsync(user, isPersistent: false);
             _logger.LogInformation("User changed their password successfully.");
+            _auditLogger.LogAccountLifecycle(HttpContext, "PasswordChanged", user.Id, "User", user.Id);
             StatusMessage = _localizer["Manage_PasswordChanged"].Value;
 
             return RedirectToAction(nameof(ChangePassword));
@@ -484,6 +502,7 @@ namespace Meguri.Controllers {
             }
 
             await _signInManager.SignInAsync(user, isPersistent: false);
+            _auditLogger.LogAccountLifecycle(HttpContext, "PasswordSet", user.Id, "User", user.Id);
             StatusMessage = _localizer["Manage_PasswordSet"].Value;
 
             return RedirectToAction(nameof(SetPassword));
@@ -608,6 +627,7 @@ namespace Meguri.Controllers {
             }
 
             _logger.LogInformation("User with ID {UserId} has disabled 2fa.", user.Id);
+            _auditLogger.LogAccountLifecycle(HttpContext, "TwoFactorDisabled", user.Id, "User", user.Id);
             return RedirectToAction(nameof(TwoFactorAuthentication));
         }
 
@@ -651,6 +671,7 @@ namespace Meguri.Controllers {
 
             await _userManager.SetTwoFactorEnabledAsync(user, true);
             _logger.LogInformation("User with ID {UserId} has enabled 2FA with an authenticator app.", user.Id);
+            _auditLogger.LogAccountLifecycle(HttpContext, "TwoFactorEnabled", user.Id, "User", user.Id);
             var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
             TempData[RecoveryCodesKey] = recoveryCodes.ToArray();
 
@@ -684,6 +705,7 @@ namespace Meguri.Controllers {
             await _userManager.SetTwoFactorEnabledAsync(user, false);
             await _userManager.ResetAuthenticatorKeyAsync(user);
             _logger.LogInformation("User with id '{UserId}' has reset their authentication app key.", user.Id);
+            _auditLogger.LogAccountLifecycle(HttpContext, "AuthenticatorReset", user.Id, "User", user.Id);
 
             return RedirectToAction(nameof(EnableAuthenticator));
         }
@@ -716,6 +738,7 @@ namespace Meguri.Controllers {
 
             var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
             _logger.LogInformation("User with ID {UserId} has generated new 2FA recovery codes.", user.Id);
+            _auditLogger.LogAccountLifecycle(HttpContext, "RecoveryCodesGenerated", user.Id, "User", user.Id);
 
             var model = new ShowRecoveryCodesViewModel { RecoveryCodes = recoveryCodes.ToArray() };
 
@@ -1208,6 +1231,7 @@ namespace Meguri.Controllers {
                 return RedirectToAction(nameof(Backup));
             }
 
+            _auditLogger.LogAccountLifecycle(HttpContext, "BackupRequested", user.Id, "BackupRequest", request.Id.ToString());
             StatusMessage = _localizer["Manage_Backup_Requested"];
             return RedirectToAction(nameof(Backup));
         }
@@ -1241,6 +1265,7 @@ namespace Meguri.Controllers {
             var completedDate = (backup.CompletedAt ?? now).ToUniversalTime();
             var fileName = $"meguri-backup-{completedDate:yyyyMMdd}.zip";
             var signedUrl = await _r2StorageService.GetPreSignedDownloadUrlAsync(backup.ArchiveStorageKey, expiry, fileName);
+            _auditLogger.LogAccountLifecycle(HttpContext, "BackupDownloaded", user.Id, "BackupRequest", backup.Id.ToString());
             return Redirect(signedUrl);
         }
 
@@ -1372,6 +1397,7 @@ namespace Meguri.Controllers {
             await _userManager.UpdateSecurityStampAsync(user);
             await _signInManager.SignOutAsync();
             _logger.LogInformation("User with ID '{UserId}' withdrew.", user.Id);
+            _auditLogger.LogAccountLifecycle(HttpContext, "AccountWithdrawn", user.Id, "User", user.Id);
             return RedirectToAction(nameof(HomeController.Index), "Home");
         }
 

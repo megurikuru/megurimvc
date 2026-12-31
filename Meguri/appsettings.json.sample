@@ -105,21 +105,26 @@
       "::1"
     ]
   },
-  // ロギング（運用）
-  //"Logging": {
-  //  "LogLevel": {
-  //    "Default": "Information",
-  //    "Microsoft.AspNetCore": "Warning"
-  //  }
-  //},
-  // ロギング（開発）
+  // ロギング（本番環境では appsettings.Production.json の設定が優先され、1行UTC JSON形式で journald 等へ出力されます）
   "Logging": {
     "LogLevel": {
       "Default": "Information",
       "Microsoft": "Warning",
       "Microsoft.Hosting.Lifetime": "Information",
-      "Microsoft.AspNetCore": "Information"
+      "Microsoft.AspNetCore": "Information",
+      "Meguri.Audit": "Information"
     }
+  },
+  // セキュリティ・発信者情報開示請求対応の監査ログ設定（Meguri.Audit カテゴリ出力に加え、Directory 指定時は日次 JSONL ファイルを出力）
+  "AuditLogging": {
+    // true の場合、認証・投稿/コメント/メッセージ操作・通報/モデレーション・レート制限拒否の監査ログを出力します
+    "Enabled": true,
+    // JSONL ファイル（audit-YYYYMMDD.jsonl）の出力先ディレクトリ（空文字の場合は ILogger / journald 出力のみ。本番 Debian 12 では "/var/log/meguri" を推奨）
+    "Directory": "",
+    // 日次 JSONL ファイルの保持日数（0 以下の場合は自動削除を行いません）
+    "RetentionDays": 90,
+    // 同一ポリシー・同一IPからのレート制限拒否ログを集約するウィンドウ秒数（ログフラッド対策）
+    "RateLimitLogWindowSeconds": 60
   },
   "SMTPServerConf": {
     "HostName": "",

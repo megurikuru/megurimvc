@@ -37,27 +37,27 @@ public class EmailSender : IAppEmailSender {
 
     public async Task SendConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) {
         var textMessage = string.Format(_localizer["Email_ConfirmAccount_Body"].Value, confirmationLink);
-        await Execute(_localizer["Email_ConfirmAccount_Subject"].Value, textMessage, email);
+        await ExecuteCoreAsync(_localizer["Email_ConfirmAccount_Subject"].Value, textMessage, email, "ConfirmAccount", user?.Id);
     }
 
     public async Task SendPasswordResetLinkAsync(ApplicationUser user, string email, string resetLink) {
         var textMessage = string.Format(_localizer["Email_ResetPassword_Body"].Value, resetLink);
-        await Execute(_localizer["Email_ResetPassword_Subject"].Value, textMessage, email);
+        await ExecuteCoreAsync(_localizer["Email_ResetPassword_Subject"].Value, textMessage, email, "ResetPassword", user?.Id);
     }
 
     public async Task SendPasswordResetCodeAsync(ApplicationUser user, string email, string resetCode) {
         var textMessage = string.Format(_localizer["Email_ResetPasswordCode_Body"].Value, resetCode);
-        await Execute(_localizer["Email_ResetPasswordCode_Subject"].Value, textMessage, email);
+        await ExecuteCoreAsync(_localizer["Email_ResetPasswordCode_Subject"].Value, textMessage, email, "ResetPasswordCode", user?.Id);
     }
 
     public async Task SendAlreadyRegisteredNoticeAsync(string email, string loginLink, string forgotPasswordLink) {
         var textMessage = string.Format(_localizer["Email_AlreadyRegistered_Body"].Value, loginLink, forgotPasswordLink);
-        await Execute(_localizer["Email_AlreadyRegistered_Subject"].Value, textMessage, email);
+        await ExecuteCoreAsync(_localizer["Email_AlreadyRegistered_Subject"].Value, textMessage, email, "AlreadyRegisteredNotice", null);
     }
 
     public async Task SendEmailChangeConfirmationLinkAsync(ApplicationUser user, string email, string confirmationLink) {
         var textMessage = string.Format(_localizer["Email_ChangeEmail_Body"].Value, confirmationLink);
-        await Execute(_localizer["Email_ChangeEmail_Subject"].Value, textMessage, email);
+        await ExecuteCoreAsync(_localizer["Email_ChangeEmail_Subject"].Value, textMessage, email, "ChangeEmail", user?.Id);
     }
 
     public async Task SendBackupReadyAsync(ApplicationUser user, string backupPageUrl, DateTime expiresAt, bool isTruncated = false) {
@@ -73,10 +73,13 @@ public class EmailSender : IAppEmailSender {
             backupPageUrl,
             expiresText,
             truncatedNote);
-        await Execute(_localizer["Email_BackupReady_Subject"].Value, textMessage, user.Email);
+        await ExecuteCoreAsync(_localizer["Email_BackupReady_Subject"].Value, textMessage, user.Email, "BackupReady", user.Id);
     }
 
-    public async Task Execute(string subject, string message, string toEmail) {
+    public Task Execute(string subject, string message, string toEmail) =>
+        ExecuteCoreAsync(subject, message, toEmail, "General", null);
+
+    private async Task ExecuteCoreAsync(string subject, string message, string toEmail, string emailPurpose, string? userId) {
         var mimeMessage = new MimeMessage();
         mimeMessage.From.Add(new MailboxAddress(
             Options.FromName, Options.Account)
@@ -89,32 +92,40 @@ public class EmailSender : IAppEmailSender {
             Text = message
         };
 
+        var resolvedUserId = string.IsNullOrWhiteSpace(userId) ? "anonymous" : userId;
         try {
-            using (var client = new SmtpClient()) {
-                client.LocalDomain = Options.LocalDomain;
-                await client.ConnectAsync(
-                    Options.HostName, Options.Port, SecureSocketOptions.SslOnConnect
-                );
-
-                // 認証方式を PLAIN または LOGIN にする。
-                client.AuthenticationMechanisms.Clear();
-                client.AuthenticationMechanisms.Add("PLAIN");
-                client.AuthenticationMechanisms.Add("LOGIN");
-
-                await client.AuthenticateAsync(
-                    Options.Account, Options.Password
-                );
-                await client.SendAsync(mimeMessage);
-                await client.DisconnectAsync(true);
-            }
+            await SendMimeMessageAsync(mimeMessage);
         } catch (Exception ex) {
             _logger.LogError(
-                "Failure Email to {ToEmail}. {ExMessage}", toEmail, ex.Message
-            );
+                ex,
+                "Failed to send email (Purpose={EmailPurpose}, UserId={UserId}).",
+                emailPurpose,
+                resolvedUserId);
             return;
         }
+
         _logger.LogInformation(
-            "Email to {ToEmail} queued successfully!", toEmail
+            "Email sent successfully (Purpose={EmailPurpose}, UserId={UserId}).",
+            emailPurpose,
+            resolvedUserId);
+    }
+
+    protected virtual async Task SendMimeMessageAsync(MimeMessage mimeMessage) {
+        using var client = new SmtpClient();
+        client.LocalDomain = Options.LocalDomain;
+        await client.ConnectAsync(
+            Options.HostName, Options.Port, SecureSocketOptions.SslOnConnect
         );
+
+        // 認証方式を PLAIN または LOGIN にする。
+        client.AuthenticationMechanisms.Clear();
+        client.AuthenticationMechanisms.Add("PLAIN");
+        client.AuthenticationMechanisms.Add("LOGIN");
+
+        await client.AuthenticateAsync(
+            Options.Account, Options.Password
+        );
+        await client.SendAsync(mimeMessage);
+        await client.DisconnectAsync(true);
     }
 }

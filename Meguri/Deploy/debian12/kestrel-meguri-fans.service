@@ -1,0 +1,43 @@
+# /etc/systemd/system/kestrel-meguri-fans.service
+# Debian 12 (bookworm) 用 Kestrel サービス定義例
+# 配置後: sudo systemctl daemon-reload && sudo systemctl enable --now kestrel-meguri-fans.service
+
+[Unit]
+Description=meguri ASP.NET Core Web Application (Kestrel)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/meguri-fans
+ExecStart=/usr/bin/dotnet /var/www/meguri-fans/Meguri.dll
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+User=www-data
+Group=www-data
+
+# systemd が /var/log/meguri (0750, www-data:www-data) と /var/lib/meguri を自動作成・維持します（publish.sh による /var/www/meguri-fans 置換の影響を受けません）
+LogsDirectory=meguri
+LogsDirectoryMode=0750
+StateDirectory=meguri
+StateDirectoryMode=0700
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_PRINT_TELEMETRY_MESSAGE=false
+Environment=AuditLogging__Directory=/var/log/meguri
+Environment=DataProtection__KeysDirectory=/var/lib/meguri/keys
+
+# Kestrel の JSON 構造化ログを systemd-journald へ集約
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=meguri-fans
+
+# セキュリティ強化設定
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

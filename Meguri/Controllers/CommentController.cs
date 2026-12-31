@@ -24,6 +24,7 @@ namespace Meguri.Controllers {
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly INotificationService _notificationService;
         private readonly ILogger<CommentController> _logger;
+        private readonly IAuditLogger _auditLogger;
         private const int MaxReplyDepth = 2;
 
         public CommentController(
@@ -32,13 +33,15 @@ namespace Meguri.Controllers {
             IImageProcessingService imageProcessingService,
             IStringLocalizer<SharedResource> localizer,
             INotificationService? notificationService = null,
-            ILogger<CommentController>? logger = null) {
+            ILogger<CommentController>? logger = null,
+            IAuditLogger? auditLogger = null) {
             _context = context;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _localizer = localizer;
             _notificationService = notificationService ?? new NotificationService(context);
             _logger = logger ?? NullLogger<CommentController>.Instance;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         // POST: /Comment/Create
@@ -173,6 +176,7 @@ namespace Meguri.Controllers {
             post.LastCommentedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
+            _auditLogger.LogContentMutation(HttpContext, "CommentCreated", userId, "Comment", comment.Id.ToString(), $"PostId={docId.Value}");
             await _notificationService.NotifyCommentCreatedAsync(comment);
 
             return SafeRedirect(returnUrl, docId);
@@ -222,6 +226,7 @@ namespace Meguri.Controllers {
             comment.UseMarkdown = model.UseMarkdown;
             comment.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
+            _auditLogger.LogContentMutation(HttpContext, "CommentUpdated", userId, "Comment", comment.Id.ToString(), comment.DocId.HasValue ? $"PostId={comment.DocId.Value}" : null);
 
             var redirectUrl = resolvedReturnUrl.Contains('#')
                 ? resolvedReturnUrl
@@ -238,9 +243,16 @@ namespace Meguri.Controllers {
             if (comment != null) {
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 if (comment.UserId == userId || User.IsInRole("Admin")) {
+                    var ownerUserId = comment.UserId;
+                    var commentDocId = comment.DocId;
                     comment.IsDeleted = true;
                     comment.Text = string.Empty;
                     await _context.SaveChangesAsync();
+                    if (ownerUserId != userId && User.IsInRole("Admin")) {
+                        _auditLogger.LogModeration(HttpContext, "AdminCommentDeleted", userId, "Comment", comment.Id.ToString(), $"OwnerUserId={ownerUserId};PostId={commentDocId}", LogLevel.Warning);
+                    } else {
+                        _auditLogger.LogContentMutation(HttpContext, "CommentDeleted", userId, "Comment", comment.Id.ToString(), commentDocId.HasValue ? $"PostId={commentDocId.Value}" : null);
+                    }
                     await _notificationService.HandleCommentDeletedAsync(comment.Id);
                 }
             }

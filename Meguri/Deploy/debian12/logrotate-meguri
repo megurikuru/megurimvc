@@ -1,0 +1,23 @@
+# /etc/logrotate.d/meguri-apache2
+# Apache2 の meguri 専用アクセス・エラーログを90日保持（監査ログの保持期間と揃える設定例）
+#
+# ※ /var/log/meguri/audit-YYYYMMDD.jsonl はアプリ側（AuditLogger）が UTC 日次で自動切り替えし、
+#    AuditLogging:RetentionDays（既定90日）を超えた audit-* ファイルを自動削除するため logrotate 対象外とします。
+#    過去日の JSONL を gzip 圧縮したい場合は cron.daily 等で当日分を除外して圧縮してください:
+#    find /var/log/meguri -maxdepth 1 -type f -name 'audit-*.jsonl' ! -name "audit-$(date -u +%Y%m%d).jsonl" -mtime +1 -exec gzip -9 {} +
+
+/var/log/apache2/meguri-*.log {
+	daily
+	missingok
+	rotate 90
+	compress
+	delaycompress
+	notifempty
+	create 640 root adm
+	sharedscripts
+	postrotate
+		if systemctl is-active --quiet apache2; then
+			systemctl reload apache2 > /dev/null 2>&1 || true
+		fi
+	endscript
+}

@@ -10,6 +10,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Meguri.Data;
 using Meguri.Models;
 using Meguri.Validation;
@@ -26,6 +28,8 @@ namespace Meguri.Controllers {
         private readonly IMarkdownService _markdownService;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly INotificationService _notificationService;
+        private readonly ILogger<MessageController> _logger;
+        private readonly IAuditLogger _auditLogger;
 
         public MessageController(
             ApplicationDbContext context,
@@ -34,7 +38,9 @@ namespace Meguri.Controllers {
             IImageProcessingService imageProcessingService,
             IMarkdownService markdownService,
             IStringLocalizer<SharedResource> localizer,
-            INotificationService? notificationService = null) {
+            INotificationService? notificationService = null,
+            ILogger<MessageController>? logger = null,
+            IAuditLogger? auditLogger = null) {
             _context = context;
             _userManager = userManager;
             _r2StorageService = r2StorageService;
@@ -42,6 +48,8 @@ namespace Meguri.Controllers {
             _markdownService = markdownService;
             _localizer = localizer;
             _notificationService = notificationService ?? new NotificationService(context);
+            _logger = logger ?? NullLogger<MessageController>.Instance;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         // GET: /Message
@@ -393,6 +401,7 @@ namespace Meguri.Controllers {
 
             _context.Conversations.Add(conv);
             await _context.SaveChangesAsync();
+            _auditLogger.LogContentMutation(HttpContext, "ConversationCreated", currentUserId, "Conversation", conv.Id.ToString(), $"IsGroup={conv.IsGroup};MemberCount={conv.Members.Count}");
 
             await SendMessageInternal(conv.Id, currentUserId, model.InitialMessage, model.ImageFiles, model.Subject, null, model.UseMarkdown);
 
@@ -441,6 +450,7 @@ namespace Meguri.Controllers {
             message.UseMarkdown = model.UseMarkdown;
             message.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
+            _auditLogger.LogContentMutation(HttpContext, "MessageUpdated", currentUserId, "Message", message.Id.ToString(), $"ConversationId={message.ConversationId}");
 
             return RedirectToAction(nameof(Details), new { id = message.ConversationId });
         }
@@ -460,8 +470,9 @@ namespace Meguri.Controllers {
             if (message.SenderId != currentUserId) return Forbid();
 
             var conversationId = message.ConversationId;
+            var wasAlreadyDeleted = message.IsDeleted;
 
-            if (!message.IsDeleted) {
+            if (!wasAlreadyDeleted) {
                 message.IsDeleted = true;
                 message.Subject = string.Empty;
                 message.Body = string.Empty;
@@ -470,6 +481,9 @@ namespace Meguri.Controllers {
                 _context.Reactions.RemoveRange(message.Reactions);
             }
             await _context.SaveChangesAsync();
+            if (!wasAlreadyDeleted) {
+                _auditLogger.LogContentMutation(HttpContext, "MessageDeleted", currentUserId, "Message", message.Id.ToString(), $"ConversationId={conversationId}");
+            }
             await _notificationService.HandleMessageDeletedAsync(message.Id);
 
             return RedirectToAction(nameof(Details), new { id = conversationId });
@@ -622,8 +636,8 @@ namespace Meguri.Controllers {
                                 ImageId = img.Id,
                                 DisplayOrder = order++
                             });
-                        } catch {
-                            // 画像処理失敗時はスキップ
+                        } catch (Exception ex) {
+                            _logger.LogWarning(ex, "Failed to process or upload message attachment in conversation {ConversationId}.", conversationId);
                         }
                     }
                 }
@@ -637,6 +651,7 @@ namespace Meguri.Controllers {
             }
 
             await _context.SaveChangesAsync();
+            _auditLogger.LogContentMutation(HttpContext, "MessageSent", senderId, "Message", message.Id.ToString(), $"ConversationId={conversationId};Images={message.MessageImages.Count}");
             await _notificationService.NotifyMessageSentAsync(message);
         }
     }

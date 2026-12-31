@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Services;
 using Meguri.Validation;
 using Meguri.ViewModels.Home;
 using Meguri.ViewModels.Shared;
@@ -219,7 +220,10 @@ namespace Meguri.Controllers {
 
         // エラー画面の表示
         public IActionResult Error() {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            var requestId = ClientConnectionMetadata.ResolveTraceId(HttpContext)
+                ?? Activity.Current?.Id
+                ?? HttpContext?.TraceIdentifier;
+            return View(new ErrorViewModel { RequestId = requestId });
         }
     }
 }

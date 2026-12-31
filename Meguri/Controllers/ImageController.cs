@@ -28,6 +28,7 @@ namespace Meguri.Controllers {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly ILogger<ImageController> _logger;
+        private readonly IAuditLogger _auditLogger;
 
         public ImageController(
             ApplicationDbContext context,
@@ -35,13 +36,15 @@ namespace Meguri.Controllers {
             IImageProcessingService imageProcessingService,
             UserManager<ApplicationUser> userManager,
             IStringLocalizer<SharedResource> localizer,
-            ILogger<ImageController>? logger = null) {
+            ILogger<ImageController>? logger = null,
+            IAuditLogger? auditLogger = null) {
             _context = context;
             _r2StorageService = r2StorageService;
             _imageProcessingService = imageProcessingService;
             _userManager = userManager;
             _localizer = localizer;
             _logger = logger ?? NullLogger<ImageController>.Instance;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         private async Task<(bool CanView, bool Cacheable)> CheckAccessAsync(Image image) {
@@ -279,6 +282,7 @@ namespace Meguri.Controllers {
                 });
                 _context.Images.Add(image);
                 await _context.SaveChangesAsync();
+                _auditLogger.LogContentMutation(HttpContext, "ImageUploaded", userId, "Image", image.Id.ToString(), $"StorageKey={storageKey}");
 
                 return Json(new {
                     id = image.Id,

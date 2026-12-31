@@ -25,6 +25,17 @@ using Microsoft.AspNetCore.Http;
 // ビルダーを作成
 var builder = WebApplication.CreateBuilder(args);
 
+if (!builder.Environment.IsDevelopment()) {
+    builder.Logging.AddJsonConsole(options => {
+        options.IncludeScopes = true;
+        options.UseUtcTimestamp = true;
+        options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+        options.JsonWriterOptions = new System.Text.Json.JsonWriterOptions {
+            Indented = false
+        };
+    });
+}
+
 // appsettings.jsonや環境変数のURLを最優先として
 // KestralのデフォルトのURL（http://localhost:5000）が使われないようにする
 builder.WebHost.UseSetting(WebHostDefaults.PreferHostingUrlsKey, "true");
@@ -129,6 +140,10 @@ builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.Configure<ModerationConf>(builder.Configuration.GetSection("Moderation"));
 builder.Services.AddScoped<IModerationRoleService, ModerationRoleService>();
 
+// セキュリティ・発信者情報監査ログ設定とサービス
+builder.Services.Configure<AuditLogConf>(builder.Configuration.GetSection("AuditLogging"));
+builder.Services.AddSingleton<IAuditLogger, AuditLogger>();
+
 // Cloudflare R2 ストレージ設定とサービス
 var r2StorageConf = builder.Configuration.GetSection("R2Storage");
 builder.Services.Configure<R2StorageConf>(r2StorageConf);
@@ -187,6 +202,9 @@ builder.Services
 // Apacheなどのリバースプロキシ対応設定
 // リバースプロキシ経由でアクセスされた際に、クライアントの実際のIPアドレスやプロトコル(HTTP/HTTPS)を
 // 正しく取得できるようにする設定
+var configuredKnownProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>();
+var trustedProxies = ClientConnectionMetadata.ParseTrustedProxies(configuredKnownProxies);
+
 builder.Services.Configure<ForwardedHeadersOptions>(options => {
     // X-Forwarded-For: クライアントの実IPアドレスを取得
     // X-Forwarded-Proto: クライアントが使用したプロトコル(http/https)を取得
@@ -199,18 +217,8 @@ builder.Services.Configure<ForwardedHeadersOptions>(options => {
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 
-    // appsettings.jsonから信頼するプロキシIPアドレスのリストを取得
-    // 例: "ForwardedHeaders": { "KnownProxies": ["192.168.1.1", "10.0.0.1"] }
-    var knownProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>();
-    if (knownProxies != null) {
-        // 設定されている各プロキシIPアドレスを信頼リストに追加
-        foreach (var proxy in knownProxies) {
-            // IPアドレスとして正しい形式かチェック
-            if (IPAddress.TryParse(proxy, out var ipAddress)) {
-                // 有効なIPアドレスの場合、信頼するプロキシリストに追加
-                options.KnownProxies.Add(ipAddress);
-            }
-        }
+    foreach (var proxyIp in trustedProxies) {
+        options.KnownProxies.Add(proxyIp);
     }
 });
 
@@ -280,17 +288,27 @@ builder.Services.AddRateLimiter(options => {
     });
 
     options.OnRejected = (context, _) => {
-        var isEndpointPolicy = context.HttpContext.Items.ContainsKey(endpointRateLimitMarkerKey);
+        var auditLogger = context.HttpContext.RequestServices.GetService<IAuditLogger>();
+        var isEndpointPolicy = context.HttpContext.Items.TryGetValue(endpointRateLimitMarkerKey, out var policyObj)
+            && policyObj is string endpointPolicyName
+            && !string.IsNullOrEmpty(endpointPolicyName);
         if (!isEndpointPolicy && ipRateLimitConf.Enabled) {
             var ip = context.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             ipBlockList.Block(ip, blockDuration);
+            string? blockedDetail = null;
             if (ipBlockList.TryGetBlockedUntil(ip, out var until)) {
                 var retryAfter = (int)Math.Ceiling((until - DateTimeOffset.UtcNow).TotalSeconds);
                 context.HttpContext.Response.Headers.RetryAfter = Math.Max(retryAfter, 1).ToString();
+                blockedDetail = $"BlockedUntilUtc={until.UtcDateTime:yyyy-MM-ddTHH:mm:ssZ}";
             }
-        } else if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfterSpan)) {
-            var retryAfter = (int)Math.Ceiling(retryAfterSpan.TotalSeconds);
-            context.HttpContext.Response.Headers.RetryAfter = Math.Max(retryAfter, 1).ToString();
+            auditLogger?.LogRateLimitRejected(context.HttpContext, "GlobalIpBlocked", "GlobalIp", blockedDetail);
+        } else {
+            if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfterSpan)) {
+                var retryAfter = (int)Math.Ceiling(retryAfterSpan.TotalSeconds);
+                context.HttpContext.Response.Headers.RetryAfter = Math.Max(retryAfter, 1).ToString();
+            }
+            var policyName = isEndpointPolicy ? (string)policyObj! : "Unknown";
+            auditLogger?.LogRateLimitRejected(context.HttpContext, "RateLimited", policyName);
         }
         return ValueTask.CompletedTask;
     };
@@ -311,6 +329,12 @@ var localizationOptions = new RequestLocalizationOptions {
 };
 
 localizationOptions.ApplyCurrentCultureToResponseHeaders = true;
+
+// UseForwardedHeaders() による RemoteIpAddress 書き換え前にプロキシ検証と TraceId / X-Client-Port 取得を行う
+app.Use((context, next) => {
+    ClientConnectionMetadata.CaptureBeforeForwardedHeaders(context, trustedProxies);
+    return next(context);
+});
 
 // リバースプロキシのヘッダーを処理（UseRouting()より前に配置）
 app.UseForwardedHeaders();
@@ -373,6 +397,11 @@ app.Use(async (context, next) => {
                 .Select(u => new { u.IsSuspended, u.IsWithdrawn })
                 .FirstOrDefaultAsync(context.RequestAborted);
             if (userState == null || userState.IsSuspended || userState.IsWithdrawn) {
+                var auditLogger = context.RequestServices.GetService<IAuditLogger>();
+                var reason = userState == null ? "UserMissing" : userState.IsSuspended ? "UserSuspended" : "UserWithdrawn";
+                var logLevel = userState?.IsSuspended == true ? LogLevel.Warning : LogLevel.Information;
+                auditLogger?.LogSessionRevoked(context, userId, reason, logLevel);
+
                 var signInManager = context.RequestServices.GetRequiredService<SignInManager<ApplicationUser>>();
                 await signInManager.SignOutAsync();
                 if (!context.Request.Path.StartsWithSegments("/Account/Lockout")) {
@@ -393,11 +422,19 @@ app.UseAuthorization();
 // {controller=Home}: デフォルトコントローラーはHome
 // {action=Index}: デフォルトアクションはIndex
 // {id?}: idパラメータは省略可能
-app.MapGet("/healthz", async (ApplicationDbContext db, System.Threading.CancellationToken ct) => {
-    var canConnect = await db.Database.CanConnectAsync(ct);
-    return canConnect
-        ? Results.Ok(new { status = "Healthy" })
-        : Results.Json(new { status = "Unhealthy" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+app.MapGet("/healthz", async (ApplicationDbContext db, ILoggerFactory loggerFactory, System.Threading.CancellationToken ct) => {
+    try {
+        var canConnect = await db.Database.CanConnectAsync(ct);
+        if (!canConnect) {
+            loggerFactory.CreateLogger("HealthCheck").LogError("Database connectivity check (/healthz) returned false.");
+        }
+        return canConnect
+            ? Results.Ok(new { status = "Healthy" })
+            : Results.Json(new { status = "Unhealthy" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    } catch (Exception ex) when (ex is not OperationCanceledException) {
+        loggerFactory.CreateLogger("HealthCheck").LogError(ex, "Database connectivity check (/healthz) failed with an exception.");
+        return Results.Json(new { status = "Unhealthy" }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
 }).AllowAnonymous();
 
 app.MapControllerRoute(

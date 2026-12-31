@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Meguri.Data;
 using Meguri.Models;
+using Meguri.Services;
 using Meguri.ViewModels.Fandom;
 using Meguri.ViewModels.Shared;
 
@@ -16,12 +17,15 @@ namespace Meguri.Controllers {
     public class FandomController : Controller {
         private readonly ApplicationDbContext _context;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly IAuditLogger _auditLogger;
 
         public FandomController(
             ApplicationDbContext context,
-            IStringLocalizer<SharedResource> localizer) {
+            IStringLocalizer<SharedResource> localizer,
+            IAuditLogger? auditLogger = null) {
             _context = context;
             _localizer = localizer;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         // GET: /Fandom/Details/5
@@ -266,6 +270,8 @@ namespace Meguri.Controllers {
                     _context.FandomUsers.Add(new FandomUser { FandomId = fandom.Id, UserId = userId });
                     await _context.SaveChangesAsync();
                 }
+
+                _auditLogger.LogContentMutation(HttpContext, "FandomCreated", userId, "Fandom", fandom.Id.ToString(), model.ParentFandomId.HasValue ? $"ParentFandomId={model.ParentFandomId.Value}" : null);
 
                 return RedirectToAction(nameof(Details), new { id = fandom.Id });
             }

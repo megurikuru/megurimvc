@@ -29,6 +29,7 @@ namespace Meguri.Controllers {
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly INotificationService _notificationService;
         private readonly ILogger<PostController> _logger;
+        private readonly IAuditLogger _auditLogger;
 
         public PostController(
             ApplicationDbContext context,
@@ -38,7 +39,8 @@ namespace Meguri.Controllers {
             IMarkdownService markdownService,
             IStringLocalizer<SharedResource> localizer,
             INotificationService? notificationService = null,
-            ILogger<PostController>? logger = null) {
+            ILogger<PostController>? logger = null,
+            IAuditLogger? auditLogger = null) {
             _context = context;
             _tagService = tagService;
             _r2StorageService = r2StorageService;
@@ -47,6 +49,7 @@ namespace Meguri.Controllers {
             _localizer = localizer;
             _notificationService = notificationService ?? new NotificationService(context);
             _logger = logger ?? NullLogger<PostController>.Instance;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         private static List<TagInputItem> BuildTagInputItems(List<PostTagInputViewModel>? tagItems, List<string>? legacyTags) {
@@ -445,6 +448,7 @@ namespace Meguri.Controllers {
 
             _context.Posts.Add(post);
             await _context.SaveChangesAsync();
+            _auditLogger.LogContentMutation(HttpContext, "PostCreated", userId, "Post", post.Id.ToString(), $"FandomId={post.FandomId};Images={post.PostImages.Count}");
 
             return RedirectToAction(nameof(Details), new { id = post.Id });
         }
@@ -687,6 +691,7 @@ namespace Meguri.Controllers {
             }
 
             await _context.SaveChangesAsync();
+            _auditLogger.LogContentMutation(HttpContext, "PostUpdated", userId, "Post", post.Id.ToString(), $"FandomId={post.FandomId}");
             return RedirectToAction(nameof(Details), new { id = post.Id });
         }
 
@@ -817,6 +822,7 @@ namespace Meguri.Controllers {
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 if (post.UserId == userId || User.IsInRole("Admin")) {
                     var fandomId = post.FandomId;
+                    var ownerUserId = post.UserId;
                     foreach (var pi in post.PostImages) {
                         if (pi.Image != null && !string.IsNullOrEmpty(pi.Image.StorageKey)) {
                             await _r2StorageService.DeleteFileAsync(pi.Image.StorageKey);
@@ -824,6 +830,11 @@ namespace Meguri.Controllers {
                     }
                     _context.Posts.Remove(post);
                     await _context.SaveChangesAsync();
+                    if (ownerUserId != userId && User.IsInRole("Admin")) {
+                        _auditLogger.LogModeration(HttpContext, "AdminPostDeleted", userId, "Post", id.ToString(), $"OwnerUserId={ownerUserId};FandomId={fandomId}", LogLevel.Warning);
+                    } else {
+                        _auditLogger.LogContentMutation(HttpContext, "PostDeleted", userId, "Post", id.ToString(), $"FandomId={fandomId}");
+                    }
                     return RedirectToAction(nameof(FandomController.Details), "Fandom", new { id = fandomId });
                 }
             }

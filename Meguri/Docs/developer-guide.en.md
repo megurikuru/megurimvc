@@ -173,6 +173,14 @@ The sitemap and robots.txt are served as static files. Rather than generating th
 
 Database schema changes are an operational task separate from copying application files. Review the migration and compatibility, confirm backups and recoverability, and agree on timing before applying it using the approved procedure for each environment. For backup and recovery steps not covered by the C104 document or script, follow the official infrastructure runbook.
 
+### Logging and Audit Trail (Debian 12 Operations)
+
+- **Kestrel structured logs (`journald`):** Outside `Development`, Kestrel writes single-line UTC JSON logs (`AddJsonConsole` with `IncludeScopes = true`), and `appsettings.Production.json` filters framework and EF Core SQL chatter to `Warning` and above. Every response includes an `X-Trace-Id` header matching the error page `RequestId` and Apache2 access logs.
+- **Audit logs (`Meguri.Audit` / JSONL):** `IAuditLogger` (`Meguri/Services/AuditLogger.cs`) records authentication successes and failures (`1001` / `1002`), account lifecycle changes (`1003`), content mutations across posts, comments, messages, images, and fandoms (`2001`), reports and moderation actions (`3001`), rate-limit rejections (`4001`, throttled per policy and client IP), and suspended/withdrawn session revocations (`4002`). When `AuditLogging:Directory` (for example `/var/log/meguri`) is configured, it also writes daily UTC `audit-YYYYMMDD.jsonl` files outside the deploy directory and automatically prunes `audit-*` files older than `RetentionDays` (default 90 days).
+- **Client source port and proxy trust boundary:** To support sender-information disclosure under CGNAT, `X-Client-Port` is accepted only when the TCP peer matches `ForwardedHeaders:KnownProxies`; untrusted client-supplied `X-Client-Port` headers are ignored.
+- **No-PII logging rule:** Never log passwords, verification codes, email addresses, query-string tokens, or post/message/report body text—record only `UserId` and entity IDs.
+- **Debian 12 configuration templates:** Reference templates for `systemd`, `journald`, `Apache2`, `logrotate`, and `PostgreSQL` live under [`Meguri/Deploy/debian12/`](../Deploy/debian12/).
+
 ### Health Checks and Initial Incident Response
 
 1. Check the deployed version, service status, listening port, `/healthz` endpoint (database connectivity check), and response from the reverse proxy.
@@ -182,9 +190,10 @@ Database schema changes are an operational task separate from copying applicatio
    ```sh
    systemctl status kestrel-meguri-fans.service
    journalctl -u kestrel-meguri-fans.service -n 100 --no-pager
+   journalctl -u kestrel-meguri-fans.service -p warning --since "1 hour ago" --no-pager
    ```
 
-4. Correlate application, database, and proxy logs by timestamp. Mask secrets and personal information before sharing logs.
+4. Correlate application, audit JSONL (`/var/log/meguri/audit-YYYYMMDD.jsonl`), database, and proxy logs using timestamps and `X-Trace-Id` (`RequestId`). Mask secrets and personal information before sharing logs.
 5. If an incident affects the database, authentication, or image storage, or could cause data loss, do not independently delete data, reinitialize, or repeatedly retry. Contact the operations lead.
 
 ## 9. Glossary and References
@@ -198,3 +207,4 @@ Database schema changes are an operational task separate from copying applicatio
 - [C104 production environment setup](c104-meguri-setup.pdf) (Japanese)
 - [Sample configuration](../appsettings.json.sample)
 - [Deployment example](../publish.sh)
+- [Debian 12 logging & ops templates](../Deploy/debian12/)

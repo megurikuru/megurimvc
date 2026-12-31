@@ -25,16 +25,19 @@ namespace Meguri.Controllers {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IStringLocalizer<SharedResource> _localizer;
         private readonly ILogger<ModerationController> _logger;
+        private readonly IAuditLogger _auditLogger;
 
         public ModerationController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             IStringLocalizer<SharedResource> localizer,
-            ILogger<ModerationController>? logger = null) {
+            ILogger<ModerationController>? logger = null,
+            IAuditLogger? auditLogger = null) {
             _context = context;
             _userManager = userManager;
             _localizer = localizer;
             _logger = logger ?? NullLogger<ModerationController>.Instance;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         [HttpGet]
@@ -111,6 +114,7 @@ namespace Meguri.Controllers {
             }
 
             await _context.SaveChangesAsync();
+            _auditLogger.LogModeration(HttpContext, "ReportStatusUpdated", adminUserId, "ModerationReport", report.Id.ToString(), $"Status={status};TargetType={report.TargetType};TargetId={report.TargetId}");
             TempData["ModerationNotice"] = _localizer["Moderation_ReportStatusUpdated"].Value;
 
             var normalizedFilter = string.Equals(filter, "all", StringComparison.OrdinalIgnoreCase) ? "all" : "open";
@@ -150,6 +154,7 @@ namespace Meguri.Controllers {
             await _userManager.UpdateSecurityStampAsync(targetUser);
 
             _logger.LogWarning("Admin '{AdminId}' suspended user '{TargetUserId}' ({TargetUserName}).", adminUserId, targetUser.Id, targetUser.UserName);
+            _auditLogger.LogModeration(HttpContext, "UserSuspended", adminUserId, "User", targetUser.Id, level: LogLevel.Warning);
             TempData["ModerationNotice"] = _localizer["Moderation_UserSuspended"].Value;
 
             return Redirect(GetSafeReturnUrl(returnUrl, fallbackUrl));
@@ -179,6 +184,7 @@ namespace Meguri.Controllers {
             await _userManager.UpdateSecurityStampAsync(targetUser);
 
             _logger.LogInformation("Admin '{AdminId}' unsuspended user '{TargetUserId}' ({TargetUserName}).", adminUserId, targetUser.Id, targetUser.UserName);
+            _auditLogger.LogModeration(HttpContext, "UserUnsuspended", adminUserId, "User", targetUser.Id);
             TempData["ModerationNotice"] = _localizer["Moderation_UserUnsuspended"].Value;
 
             var fallbackUrl = !string.IsNullOrWhiteSpace(targetUser.UserName)

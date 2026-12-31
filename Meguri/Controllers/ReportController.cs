@@ -17,10 +17,15 @@ namespace Meguri.Controllers {
     public class ReportController : Controller {
         private readonly ApplicationDbContext _context;
         private readonly IStringLocalizer<SharedResource> _localizer;
+        private readonly IAuditLogger _auditLogger;
 
-        public ReportController(ApplicationDbContext context, IStringLocalizer<SharedResource> localizer) {
+        public ReportController(
+            ApplicationDbContext context,
+            IStringLocalizer<SharedResource> localizer,
+            IAuditLogger? auditLogger = null) {
             _context = context;
             _localizer = localizer;
+            _auditLogger = auditLogger ?? NullAuditLogger.Instance;
         }
 
         [HttpGet]
@@ -120,6 +125,7 @@ namespace Meguri.Controllers {
 
             _context.ModerationReports.Add(report);
             await _context.SaveChangesAsync();
+            _auditLogger.LogModeration(HttpContext, "ReportSubmitted", currentUserId, model.TargetType.ToString(), resolved.CanonicalTargetId, $"ReportId={report.Id};Reason={model.Reason}");
 
             TempData["ModerationNotice"] = _localizer["Report_Submitted"].Value;
             return Redirect(model.ReturnUrl);
