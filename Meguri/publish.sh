@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PUBLISH_SRC="/home/meguri/repos/megurimvc/Meguri/bin/Release/net10.0/publish"
+PROJECT_DIR="/home/meguri/repos/megurimvc/Meguri"
+PUBLISH_SRC="$PROJECT_DIR/bin/Release/net10.0/publish"
 DEPLOY_DIR="/var/www/meguri-fans"
 BACKUP_DIR="/var/www/meguri-fans.prev"
 SERVICE_NAME="kestrel-meguri-fans.service"
 HEALTH_URL="http://127.0.0.1:5000/healthz"
 HEALTH_HOST="${HEALTH_HOST:-meguri.fans}"
 
-dotnet publish --configuration Release
+rm -rf "$PUBLISH_SRC"
+dotnet publish "$PROJECT_DIR/Meguri.csproj" --configuration Release -o "$PUBLISH_SRC"
 
 systemctl stop "$SERVICE_NAME"
 
@@ -19,6 +21,7 @@ fi
 
 cp -pr "$PUBLISH_SRC" "$DEPLOY_DIR"
 chown -R www-data:www-data "$DEPLOY_DIR"
+chmod 640 "$DEPLOY_DIR"/appsettings*.json
 
 systemctl start "$SERVICE_NAME"
 
@@ -35,5 +38,6 @@ if curl -fsS -H "Host: $HEALTH_HOST" "$HEALTH_URL" >/dev/null; then
     exit 0
 fi
 
-echo "Health check failed after deployment." >&2
+echo "Health check failed after deployment. Recent service logs:" >&2
+journalctl -u "$SERVICE_NAME" -n 30 --no-pager >&2 || true
 exit 1
